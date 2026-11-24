@@ -6639,3 +6639,17 @@ Its original D-181 identifier overlaps the independently maintained server log.
   authorization. Put this standing instruction in CLAUDE.md, which AGENTS.md
   directs all coding agents to read. This approved documentation update is being
   prepared on docs/development-workflow from current main; no site deployment.
+
+- **D-236 — Start November 24 content pull with fresh discovery.**
+  User requests the next pull of latest forum data after the verified application
+  deployment. Keep the deployment checkout on main; record this work on fresh
+  content/pull-20261124 from current main in the staging worktree under D-235.
+  Obtain a consistent fresh production snapshot under the import lock, verify
+  its hash, integrity, schema and live published release IDs, then run listing-only
+  discovery locally. Compare activity against each topic's published snapshot;
+  review new topics and prior deferrals. Preserve Radbro, brief replies, grouped
+  membership, existing history limits, accounts and saved topics. Present a
+  readable concrete download proposal before full histories under D-166; analysis
+  spending and publication remain separate approvals. No model calls, production
+  content changes or checkpoint advancement are included in discovery.
+  Private operational artifacts remain under /home/sandsharks/zforum/work/pull-20261124.
