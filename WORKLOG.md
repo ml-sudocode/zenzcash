@@ -6630,3 +6630,12 @@ Its original D-181 identifier overlaps the independently maintained server log.
   references: work/deploy-20261124-final.json and adjacent deployment artifacts.
   Documentation-only commit security review found no secrets or new issues;
   configured identity/signing retained. User visual verification remains pending.
+
+- **D-235 — Remember the agreed branch, staging and deployment workflow.**
+  User explicitly asks to persist the agreed workflow: start each new change on
+  a fresh branch from the latest main, implement and test on staging, obtain user
+  review, then merge into main when ready for release. Deploy main separately via
+  the Deployer tmux session; a merge is not a production deployment or deployment
+  authorization. Put this standing instruction in CLAUDE.md, which AGENTS.md
+  directs all coding agents to read. This approved documentation update is being
+  prepared on docs/development-workflow from current main; no site deployment.
