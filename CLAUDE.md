@@ -316,6 +316,19 @@ changes.
 Adopted 2026-10-31. Everything above applies as written. This section only pins down the
 project-specific choices the general rules leave open. It never relaxes a rule.
 
+**Branch, staging and deployment workflow (D-235).** For each new change, create
+a fresh branch from the latest main; do not continue an already-merged feature
+branch. Fetch and reconcile upstream main without discarding local work first.
+Implement and test in the staging worktree, and preview the changes on
+https://sandlab.zenzcash.com for user review. Preserve staging authentication and
+its separate database. After user approval, merge the reviewed branch into main.
+Deploy main as a separate, explicitly authorized step through the `deployer`
+tmux session, using the existing production checks and backup/migration procedure.
+A merge or push alone neither deploys production nor authorizes deployment.
+The deployment checkout is `/home/sandsharks/zforum` on main; the staging worktree
+is `/home/sandsharks/zenzcash-sandlab` on the current change branch. They share Git
+history but have separate checked-out files. Keep the deployment checkout on main.
+
 **Mandatory selection before full downloads (D-166).** Start each future pull with
 `scripts/zforum import discover --db LOCAL_SNAPSHOT` (also the default import stage).
 Use a fresh verified local production copy. Discovery reads forum listings and local
