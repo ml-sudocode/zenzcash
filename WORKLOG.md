@@ -6933,3 +6933,19 @@ Its original D-181 identifier overlaps the independently maintained server log.
   procedure and avoids increasing the provisioned volume. Record reclaimed space.
   The merge also preserves the independently recorded D-236 ClickUp instruction;
   its identifier collision with this pull's D-236 is historical, not supersession.
+
+- **D-242 — Recover interrupted staging bookkeeping before publication retry.**
+  The isolated local publication/API/browser checks pass. In the read-only
+  staging container, default Node heap exhaustion occurred before database writes;
+  streaming row hashing and an explicit 1280 MiB heap resolved that limit.
+  The subsequent staging attempt stopped with SQLite disk I/O error 6410 during
+  recordSource; the container needs a writable SQLite temporary directory. The
+  original exception was masked by a second rollback error. An explicit resume
+  then refused the incomplete pending run's identity, before further staging.
+  Production remains unpublished. Preserve the interrupted staging database,
+  verify personal/public tables against its pre-import backup, and atomically
+  restore only import bookkeeping and source-pull/revision tables from that
+  backup. Preserve the existing backup, accounts, saved data and published content.
+  Retry the same approved bundle with SQLITE_TMPDIR under /data and an explicit
+  heap limit. Keep production's first attempt guarded by the same settings;
+  do not bypass candidate identity, baseline checks or the exact scan acknowledgment.
