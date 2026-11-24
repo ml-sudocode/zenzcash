@@ -6573,3 +6573,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   and common credential-pattern checks pass. Private ignored development data and
   credentials remain on the migrated server. Synchronize the server checkout with
   the published main afterward; no production deployment is requested.
+
+- **D-234 — Deploy the reviewed main updates to production.**
+  User explicitly requests redeployment after pushing the site updates to GitHub.
+  Fetched origin; main matches origin/main at 6e69a1d. Deploy this reviewed design,
+  Saved topics and navigation work to Fly zencash, preserving production content
+  and accounts. Run the full deployment gate and Saved/history browser checks,
+  preview against a separate full-catalog database, and create a verified local
+  production backup before the additive schema-12 migration. Production startup
+  also requires an offsite backup before opening/migrating SQLite. Verify live
+  health, assets, full catalog, account preservation and desktop/phone rendering.
+  Old schema-11 images cannot open schema 12; do not blindly roll back the image
+  or restore an old database over subsequent account changes. No forum downloads,
+  analysis spending or content publication are included in this deployment.
