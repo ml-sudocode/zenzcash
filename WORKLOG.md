@@ -6949,3 +6949,28 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Retry the same approved bundle with SQLITE_TMPDIR under /data and an explicit
   heap limit. Keep production's first attempt guarded by the same settings;
   do not bypass candidate identity, baseline checks or the exact scan acknowledgment.
+
+- **F-285 — November 24 publication rehearsal and Sandlab verification pass.**
+  The actual app on the isolated full-catalog database serves all 363 expected
+  release IDs and the November 24 06:12 UTC refresh date. API checks cover retained
+  Radbro, the new Radbro topic, new grant topics, retractions, hidden posts and the
+  removed screenshots. Desktop 1600x1100 and phone 390x844 browser checks pass
+  without runtime exceptions; screenshots were visually inspected. The first
+  browser run used a catalog card title where the detail page uses its longer
+  headline; correcting that expected value preserved the existing assertions.
+  D-242 recovery restored only staging import/source tables and verified all
+  personal/public/history tables against the backup, preserving both accounts.
+  The retry using a writable SQLite temp directory and explicit Node heap passed
+  publication, all 15 personal-table checks and all four prior-history checks.
+  Sandlab now serves the exact 363 rehearsal releases with authentication available
+  for its own origin; external unauthenticated requests still receive 401.
+  D-241 compressed all six named snapshots, verifying decompressed hashes and
+  retaining ownership; production free space increased from 1.6 to 3.7 GiB.
+  Production still has the 332 reviewed baseline releases and matching runtime,
+  import-transfer and content-review code hashes. A transient Fly tunnel timeout
+  before publication was retried successfully. Main incorporates the approved
+  branch and concurrent workflow documentation. Publication will run from main
+  in a dedicated deployer tmux window with a fresh backup, exact bundle/scan
+  checks, the import lock and bounded execution; no model calls or image rebuild.
+  Private evidence uses the work/release-20261124 prefix, including local and
+  staging publication, API/browser, recovery, storage and transfer reports.
