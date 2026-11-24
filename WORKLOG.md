@@ -6895,3 +6895,19 @@ Its original D-181 identifier overlaps the independently maintained server log.
   state, back up, publish atomically through the established staging/deployer
   workflow and verify live data/date/accounts/browser behavior and backup restore.
   No application image change is required for this content-only update.
+
+- **D-240 — Approve November 24 content publication and reviewed scan acknowledgment.**
+  In response to F-284's concrete proposal to acknowledge the 16 ordinary
+  formatting flags and publish the prepared 67-topic update, the user says
+  "go ahead". Authorize the exact bundle with SHA-256
+  42f12d731e72c65c8f167e6806693a9eb6f8799f1baa5add9f304d8d885ce190,
+  candidate digest a67e92aca1b45662271cbe14515aec1968633c482919bb35495e3b40a83fe65a,
+  and reviewed staged report f16a7ed02f6c3ee4ab82028a940ac1a63e59c3d60d70ce71b889f4a67d6b4c86.
+  Rehearse actual application publication, preserve staging authentication and
+  accounts, reconcile the approved branch into main, and perform production
+  publication through the deployer tmux session after fresh baseline and backup
+  checks. Verify the live catalog/date, account preservation, browser behavior
+  and backup restore. No new source downloads, model calls or application-image
+  changes are needed or authorized by this publication step. Identical findings
+  may be acknowledged under the production staging scan's new report identity
+  only after verifying exact source/candidate digests and findings equality.
