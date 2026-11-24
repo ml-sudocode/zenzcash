@@ -6812,3 +6812,34 @@ Its original D-181 identifier overlaps the independently maintained server log.
   token ranges, with final ZCG synthesis size provisional. Prepare the complete
   publication review after analysis and validation. This approves analysis only;
   security acknowledgment and production publication remain separate controls.
+
+- **F-283 — November 24 full analysis launched with pilot reuse and quota checks.**
+  D-239 preparation creates work/pull-20261124-analysis/zforum.sqlite and its
+  imports directory from the original frozen 67-topic draft. The source-transfer
+  boundary checks all snapshots/settings; the three pilot candidates are checked
+  against their exact original snapshots and carry all nine attempts unchanged.
+  The full spending review binds all 67 topics and 188 total attempts; 179 remain
+  at launch. No source fetch or publication path is available to this runner.
+  Analysis started November 24 at 07:02 UTC under the shared import.lock, with
+  an eight-hour outer bound and the existing 15-minute per-call bounds. The
+  subscription-only runner checks quota before starting and before new calls
+  when its last reading is over 15 minutes old. It refuses unavailable quota
+  without using reset credits. Plan: work/pull-20261124-analysis-plan.json;
+  execution status: work/pull-20261124-analysis-execution.json; log:
+  work/pull-20261124-analysis.log. Status command: node
+  work/pull-20261124-pilot-status.mjs work/pull-20261124-analysis-plan.json.
+  The run helper recomputes unspent attempts from manifests on every resume;
+  never rerun prepare-analysis or reset its spending policy/history.
+  At 07:50 UTC, 15/67 topics are complete, 34 calls accepted, one rejected
+  exact-quotation attempt corrected successfully, and one call running. No
+  failed calls, unknown usage or holds. Quota reads 54% used at 07:02/07:18,
+  and 55% at 07:34; this is whole-account usage, not exact run attribution.
+  Output spot-checks for completed topics are recorded privately in
+  work/pull-20261124-output-spotchecks.json. After all topics finish, run the
+  prepared review-results helper to validate artifacts, source preservation,
+  hidden bodies, retained assessments, pilot identity, 26 protected tables and
+  the expected catalog, then create the readable results review/prepared bundle.
+  The rehearse helper stages that bundle in a separate full-catalog database
+  without publication or security acknowledgment. Both helpers are syntax-checked
+  but have not yet run against completed results. Editorial review, scan findings
+  review and publication approval remain outstanding; production is unchanged.
