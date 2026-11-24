@@ -6653,3 +6653,39 @@ Its original D-181 identifier overlaps the independently maintained server log.
   spending and publication remain separate approvals. No model calls, production
   content changes or checkpoint advancement are included in discovery.
   Private operational artifacts remain under /home/sandsharks/zforum/work/pull-20261124.
+
+- **F-280 — November 24 discovery verified; propose 67 topics for download.**
+  Fresh local production snapshot verifies schema 12, 332 topics, 15,024 records,
+  8 accounts, no active import, SQLite integrity/foreign keys and every live
+  release ID. SHA-256 9890a2ad0bc61748beaf9b4d7628397c526529a84f8404a829845ef15fd4616d.
+  Server transfer copy is retained, hash-verified, as
+  /data/transfers/pull-20261124-production.sqlite.gz; local private copy and
+  compressed archive are work/pull-20261124-production.sqlite and .sqlite.gz.
+  Discovery through 2026-11-24T05:23:29.875Z used two matching twelve-page passes:
+  24 listing requests, no retries, rate limits or model calls; 320 source threads,
+  316 grouped candidates and one configured music exclusion (20456).
+  Recommend 67 topics / 72 source threads: 36 existing topics with activity newer
+  than their own published snapshots and 31 new-to-site topics, including revived
+  histories. Priorities: 43 high, 24 normal. Listings show 184 positive count
+  differences in existing selections and 280 posts in new selections; these are
+  not verified new-reply counts or model-cost estimates. Include new Radbro 54755;
+  retain unchanged Radbro 53598/58709/59311 and all six ZCG members. Brief replies
+  remain included. Short ambiguous new topics 59549/59567/59569 need original-text
+  relevance review before any proposed model work. Preserve partial histories.
+  Defer 235 candidates without newer listed activity (relative to individual
+  snapshots, not initial deployment). Retain 13 prior scope deferrals:
+  8,16488,29765,34554,40744,56460,56891,57228,58858,59199,59330,59457,59462.
+  Welcome 8, price 16488 and viewing 34554 have newer listings; disclose rather
+  than call unchanged. Price now lists 7,485 versus 7,441 published records.
+  Also propose deferring newly surfaced standalone June user-award thank-you
+  56485 (four posts). This does not omit brief replies inside selected threads.
+  Readable proposal: work/pull-20261124-selection-review.txt. Machine companions:
+  work/pull-20261124-{candidate-comparison,recommendations,proposed-selection,
+  current-plan}.json. Discovery review resides in work/imports/discovery-
+  6926adf9-932e-46e4-b09d-e97c229d7ee0/selection-review.json; parsed SHA-256
+  25743437a106bd43f8035014a6fda3cc7086817440681d5cbadffbfe1eefbf4a.
+  Scope/schema, releases, grouped membership, exclusions and unchanged snapshot
+  hash checks pass. No full history downloads, import run, cutoff advancement,
+  production mutation or analysis calls. Await D-166 download selection, then
+  present the separate D-146 analysis/spending review. Documentation-only commit
+  security review found no secrets or new issues; configured identity retained.
