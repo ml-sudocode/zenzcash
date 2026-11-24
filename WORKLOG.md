@@ -6974,3 +6974,34 @@ Its original D-181 identifier overlaps the independently maintained server log.
   checks, the import lock and bounded execution; no model calls or image rebuild.
   Private evidence uses the work/release-20261124 prefix, including local and
   staging publication, API/browser, recovery, storage and transfer reports.
+
+- **F-286 — November 24 production publication and backup restore verified.**
+  D-240 publication completed at 2026-11-24T12:07:11.723Z: 31 new topics and
+  36 refreshed, with 296 retained (363 topics, 15,483 posts, schema 12).
+  All 15 personal tables, including eight accounts, are unchanged; all four
+  prior release/rendition/source-history tables are preserved. Production serves
+  the exact rehearsal releases and latest content refresh 2026-11-24T06:12:04.955Z.
+  The internal full-poll cutoff remains unchanged for this selected pull.
+  Live API checks pass for authentication, runtime identity, retained and new
+  Radbro, new grants, corrections, withdrawals and hidden/removed source material.
+  Desktop 1600x1100 and phone 390x844 browser checks pass without runtime
+  exceptions or horizontal overflow; catalog and phone screenshots were inspected.
+  The existing application image and production machine are unchanged.
+  A first Fly connection stopped on terminal job control before import began;
+  its failure log is retained. Running the bounded tmux command with foreground
+  timeout and stdin from /dev/null resolved that connection issue. Publication
+  and the subsequent backup command both completed with exit status zero.
+  Fresh pre-publication recovery copy: /data/backups/release-20261124-before.sqlite.
+  Offsite backup completed at 2026-11-24T12:09:17.735Z, key
+  zforum/2026-11-24T12-07-44.237Z-70d619aa-1c22-4634-b854-7d75355a2709.tar.gz,
+  SHA-256 576374b87af58638423be5a242597ff6d20ef5a897c318ba7909d58ab3bf2f1c.
+  Download and actual temporary local restore passed: database integrity,
+  all published releases, accounts, import artifacts and the exact D-240 scan
+  acknowledgment are preserved. Temporary extraction was removed after checking.
+  Final production volume: 9.8 GiB total, 7.9 GiB used, 1.5 GiB available (85%).
+  Earlier compression reclaimed space, but new recovery/transfer artifacts consume
+  some of it; 3.7 GiB was the pre-publication measurement, not current free space.
+  Private final evidence: work/release-20261124-final.json and the matching
+  published, production-verification, production-browser, offsite-backup and
+  restored reports. Pull plans now record published-verified rather than awaiting
+  approval. No additional model calls or application build were needed.
