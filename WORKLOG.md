@@ -6702,3 +6702,45 @@ Its original D-181 identifier overlaps the independently maintained server log.
   originals and produce readable source and per-topic analysis/cost reviews.
   This approval does not authorize analysis model calls, security acknowledgment
   or publication. Keep the deployment checkout and production data unchanged.
+
+- **F-281 — November 24 sources verified; analysis proposal ready.**
+  D-237's exact 67 topics / 72 source threads downloaded to the separate local
+  draft in 8.39 minutes. Run 08bd759e-5f97-43cc-b3f9-b70b565e7bd8 used 234 thread
+  and 238 profile requests, zero retries/rate limits and zero model calls.
+  All 26 non-staging tables exactly match the verified production snapshot,
+  including accounts, saved_topics, published content and history. Snapshot hash
+  and full-poll cutoff remain unchanged. Draft integrity/foreign keys pass:
+  schema 12, 332 published topics, 15,024 published records, eight accounts.
+  Selected snapshots contain 2,282 records / 2,262 visible posts. All 20 hidden
+  records have null body fields. Additions: 459 originals, of which 352 were
+  posted after the prior site refresh and 107 are earlier backfill; one arrived
+  after discovery. There are five raw-text edits and one metadata-only change.
+  Newly unavailable 59420/3 must be reconciled at publication. Text edit 59420/27
+  removes private-message screenshots after moderation; do not restore them.
+  Other text edits add election candidates (59350/2), change the React Native
+  module license from MIT to Apache-2.0 (59428/1), add image links (59153/2), and
+  revise an RPC-experience description (59478/2).
+  Bounded source excerpts inspected for all 67 topics; recommend analyzing all,
+  including Radbro, brief replies, and community posts after resolving ambiguous
+  titles. Source notes preserve pending outcomes, release-candidate/experimental
+  status, grant service periods, unresolved licensing, reported claims, and the
+  iOS memo applicant's independence from Zignal/no adoption commitment. Keep
+  existing source visibility restrictions and all approved deferrals.
+  Proposed work: 69 summary/section/synthesis jobs plus 87 reply batches for 389
+  posts = 156 base calls; proposed total allowance 188 attempts (32 contingency
+  for failed/invalid output and additional synthesis merges, not planned retries).
+  Retain 1,797 accepted assessments; 76 dated originals remain readable and feed
+  summaries without individual analysis. Empirical planning range from 1,428
+  measured accepted requests: 3,240,430–5,261,418 input tokens including cached
+  input, 576,673–1,016,964 output tokens, 226–405 minutes with two reply workers.
+  One final synthesis size is unknown until sections exist; its estimate is
+  provisional. Ranges exclude retry tokens and are not guarantees; dollar cost
+  and subscription quota are unknown. No API-key billing proposed.
+  Readable, wrapped reviews: work/pull-20261124-source-review.txt and
+  work/pull-20261124-analysis-review.txt; JSON companions and fetch-verification
+  retain exact per-topic membership, costs and preservation checks. Six source
+  formatting flags across two retained posts are invisible spacing/emoji joining;
+  no security acknowledgment or publication approval has been manufactured.
+  Await explicit D-146 analysis scope/spending approval before any model job.
+  Evidence remains private under work/pull-20261124*. Documentation-only commit
+  reviewed without secrets/security findings; identity/signing retained.
