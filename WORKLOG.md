@@ -6797,3 +6797,18 @@ Its original D-181 identifier overlaps the independently maintained server log.
   synthesis size remains provisional; retries are not included in token/time
   estimates. Recommend continuing with quota monitoring, subject to explicit
   remaining-scope/spending approval; publication remains a separate approval.
+
+- **D-239 — Approve the remaining November 24 analysis.**
+  After F-282 and an explanation that the pilot completed three topics while
+  64 still need analysis, the user says "Okay, let's go ahead and do it."
+  Approve those remaining 64 topics and 147 planned calls, with at most 179
+  additional attempts / 188 total including the nine accepted pilot calls.
+  Reuse and validate all pilot artifacts against the original frozen snapshots;
+  never reset their attempt history. Preserve the full approved 67-topic scope,
+  source restrictions, brief replies, Radbro inclusion and original deferrals.
+  Use the configured subscription runner with two reply workers and the existing
+  per-job/per-topic spending controls. Monitor weekly quota; do not consume reset
+  credits or use API-key billing. Estimates remain 213–382 minutes and the F-282
+  token ranges, with final ZCG synthesis size provisional. Prepare the complete
+  publication review after analysis and validation. This approves analysis only;
+  security acknowledgment and production publication remain separate controls.
