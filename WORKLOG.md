@@ -6689,3 +6689,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   production mutation or analysis calls. Await D-166 download selection, then
   present the separate D-146 analysis/spending review. Documentation-only commit
   security review found no secrets or new issues; configured identity retained.
+
+- **D-237 — Approve the November 24 download proposal.**
+  User says "ok yes" to F-280's exact 67-topic download scope: 36 existing and
+  31 new-to-site topics, 72 source threads, including new Radbro 54755, all six
+  ZCG source members and brief replies. Retain the 14 explicit deferrals, music
+  exclusion and existing history limits. Bind to discovery review SHA-256
+  25743437a106bd43f8035014a6fda3cc7086817440681d5cbadffbfe1eefbf4a and verified
+  production snapshot SHA-256
+  9890a2ad0bc61748beaf9b4d7628397c526529a84f8404a829845ef15fd4616d.
+  Download into a separate local draft, validate sources, inspect new/changed
+  originals and produce readable source and per-topic analysis/cost reviews.
+  This approval does not authorize analysis model calls, security acknowledgment
+  or publication. Keep the deployment checkout and production data unchanged.
