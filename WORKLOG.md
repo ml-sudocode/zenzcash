@@ -6911,3 +6911,25 @@ Its original D-181 identifier overlaps the independently maintained server log.
   changes are needed or authorized by this publication step. Identical findings
   may be acknowledged under the production staging scan's new report identity
   only after verifying exact source/candidate digests and findings equality.
+
+- **D-236 — Post a ClickUp recap after each task work session.**
+  User designates the Zenzcash ClickUp channel “Msg from Codex” for Codex and
+  explicitly authorizes a summary after every work session involving ClickUp
+  tasks, so both collaborators can follow progress remotely. Save this as a
+  standing instruction in CLAUDE.md and send a recap of this session. Summaries
+  should name tasks, explain actual changes and verification, and identify
+  blockers or next decisions. Distinguish recommendations, implementation,
+  merging and deployment; include relevant task links and omit credentials.
+  No separate permission is needed for these authorized session recaps.
+
+- **D-241 — Preserve old production snapshots compressed to make publication space.**
+  Preflight finds only 1.6 GiB free on the production data volume. Before the
+  authorized publication backup, gzip the three unused November 12/13/16 transfer
+  snapshots and November 12/13/16 pre-publication backups. Require empty WALs,
+  verify decompressed SHA-256 against each original, and verify unchanged original
+  size/mtime before removing only the redundant uncompressed file. Retain every
+  backup in verified compressed form; do not touch the live database or imports.
+  This bounded storage preparation uses the existing approved backup-preservation
+  procedure and avoids increasing the provisioned volume. Record reclaimed space.
+  The merge also preserves the independently recorded D-236 ClickUp instruction;
+  its identifier collision with this pull's D-236 is historical, not supersession.
