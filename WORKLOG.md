@@ -6843,3 +6843,55 @@ Its original D-181 identifier overlaps the independently maintained server log.
   without publication or security acknowledgment. Both helpers are syntax-checked
   but have not yet run against completed results. Editorial review, scan findings
   review and publication approval remain outstanding; production is unchanged.
+
+- **F-284 — November 24 analysis and isolated staging complete; publication pending.**
+  D-239's remaining analysis finished at 11:34 UTC after starting at 07:02,
+  approximately 4 hours 32 minutes in addition to the pilot. All 67 topics / 72
+  source threads pass canonical candidate validation: 156 accepted model calls,
+  163 total attempts including the nine reused pilot calls, within 188 approved.
+  Seven rejected attempts corrected successfully: four citation-order failures,
+  one claim-count limit, one exact-quote failure and one quote/context failure.
+  No process failures, unknown usage, spending holds or allowance extensions.
+  Usage is 4,185,747 input tokens (1,609,472 cached subset) and 807,804 output.
+  Weekly usage displayed 54% at full-analysis launch and 73% at completion,
+  leaving 27%; whole-account readings include concurrent use and reporting
+  imprecision, so the 19-point change is not exact forum-pull attribution.
+  No reset credit or API-key billing was used.
+  Final checks preserve source text/segments, all 20 hidden records' null bodies
+  and analysis, 1,797 retained assessments, 76 dated originals and all three
+  pilot outputs/attempt histories. There are 389 fresh post assessments. All 26
+  protected analysis-database tables match the baseline, including eight accounts,
+  saved data, published data, history and the full-poll checkpoint; integrity and
+  foreign-key checks pass. The original production-backup hash is unchanged.
+  All 67 overviews/points and 510 uncertainty flags were reviewed against source
+  notes, with targeted original-text checks; unavailable evidence stays qualified.
+  In particular, 59420/3 stays hidden and 59420/27's removed private-message
+  screenshots are absent from its updated source and regenerated assessment.
+  Source note 58105 was corrected after reading post 10: it explicitly reports
+  full recovery after about ten days; the suspected AML trigger remains uncertain.
+  The complete prepared bundle stages successfully into a separate full-catalog
+  database at work/rehearsals/pull-20261124-5WoMSi/zforum.sqlite. All 24 protected
+  tables outside source-pull bookkeeping remain unchanged; integrity/foreign keys
+  pass. This is staging only, not a published/rendered application preview.
+  Expected catalog: 363 topics and 15,483 records, comprising 31 new topics,
+  36 refreshed and 296 retained. Added posts total 459: 351 in-window, one just
+  after discovery and 107 historical backfill. Five source edits, one metadata
+  change and one newly unavailable post are reconciled. Radbro/brief replies and
+  all six grouped grants threads remain included; original deferrals remain.
+  Latest published-content refresh would become 2026-11-24T06:12:04.955Z;
+  the selected pull leaves full-poll cutoff 2026-11-06T03:51:56.235Z unchanged.
+  The exact staged scan has 16 repeated formatting flags across 56890/25
+  (zero-width spaces) and 58656/169 (emoji joiner). Full originals and flagged
+  excerpts reviewed; no unresolved findings. Pattern review does not establish
+  absence of every possible injection or semantic error. Neither security
+  acknowledgment nor publication approval has been recorded or inferred.
+  Bundle SHA-256: 42f12d731e72c65c8f167e6806693a9eb6f8799f1baa5add9f304d8d885ce190.
+  Private review artifacts: work/pull-20261124-publication-review.txt (concise
+  proposal), -results-review.txt/.json (detailed outputs), -final-verification.json,
+  -rehearsal.json, -prepared.json and work/release-20261124-content-review.json.
+  Current/analysis plans now say ready-for-publication-review. Next, request
+  approval for the exact reviewed formatting findings and content publication;
+  after approval, rehearse actual application publication, verify fresh production
+  state, back up, publish atomically through the established staging/deployer
+  workflow and verify live data/date/accounts/browser behavior and backup restore.
+  No application image change is required for this content-only update.
