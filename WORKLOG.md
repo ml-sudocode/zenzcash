@@ -6639,3 +6639,13 @@ Its original D-181 identifier overlaps the independently maintained server log.
   authorization. Put this standing instruction in CLAUDE.md, which AGENTS.md
   directs all coding agents to read. This approved documentation update is being
   prepared on docs/development-workflow from current main; no site deployment.
+
+- **D-236 — Post a ClickUp recap after each task work session.**
+  User designates the Zenzcash ClickUp channel “Msg from Codex” for Codex and
+  explicitly authorizes a summary after every work session involving ClickUp
+  tasks, so both collaborators can follow progress remotely. Save this as a
+  standing instruction in CLAUDE.md and send a recap of this session. Summaries
+  should name tasks, explain actual changes and verification, and identify
+  blockers or next decisions. Distinguish recommendations, implementation,
+  merging and deployment; include relevant task links and omit credentials.
+  No separate permission is needed for these authorized session recaps.
