@@ -6586,3 +6586,24 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Old schema-11 images cannot open schema 12; do not blindly roll back the image
   or restore an old database over subsequent account changes. No forum downloads,
   analysis spending or content publication are included in this deployment.
+
+- **F-278 — Production deployment preflight for D-234 passes.**
+  Full check-deploy gate passes: 64 Rust and 270 Node tests, auth build, runtime
+  smoke, general desktop/phone browser checks and passkeys. Separate Saved/history
+  browser checks pass. Fresh production backup has schema 11, 332 topics, 15,024
+  posts and 8 accounts. Downloaded private backup matches the server's verified
+  compressed copy (SHA-256 b321d0723c02d09b1050a1b2cebb73f03a8d9ca8a37ba3d249a28876ae1f1720).
+  Retained server backup: /data/backups/deploy-20261124-before.sqlite.gz.
+  Local migration to schema 12 preserves every row in all 29 existing tables;
+  saved_topics is empty. Actual localhost server passes complete release-ID and
+  15-topic content checks, catalog/refresh/auth checks and desktop/phone browser
+  checks. Inspected screenshots; no runtime exceptions or horizontal overflow.
+  The old release helper referenced a removed layout selector; updated only that
+  scratch helper to the current post navigation and reran successfully. No product
+  tests or assertions were weakened. Evidence: work/deploy-20261124-*.
+  One healthy production machine in sjc retains its current volume; previous image
+  is deployment-01M76NZQD6YFP03KXNCGBTN30F (schema-11 only). Execute the same remote
+  build/rolling deployment as scripts/fly-deploy after its gate and machine checks,
+  already completed here. Docker context excludes private work, data and secrets.
+  Account endpoint review found existing session/CSRF/origin checks and bounded,
+  parameterized writes; no new security issues identified.
