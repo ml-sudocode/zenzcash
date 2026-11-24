@@ -6607,3 +6607,26 @@ Its original D-181 identifier overlaps the independently maintained server log.
   already completed here. Docker context excludes private work, data and secrets.
   Account endpoint review found existing session/CSRF/origin checks and bounded,
   parameterized writes; no new security issues identified.
+
+- **F-279 — D-234 production deployment is live and verified.**
+  Fly deployed image deployment-01M85VKDZPHJQ861C9GWPH873K to the existing sjc
+  machine e823213f175598 (version 12), retaining its volume, origin and secrets.
+  Source application is reviewed main 6e69a1d; runtime asset digest is
+  6a8e28ea5b7bff472d6c89062be24295999f24763267b977dc6807c4373223b8.
+  Startup offsite backup completed 2026-11-24T04:08:41.102Z before schema migration:
+  zforum/2026-11-24T04-07-11.991Z-c94d6384-ab78-4039-8fa7-85340c1bc374.tar.gz,
+  SHA-256 e75712aa5a07ab019d552deebeb29c4d0226bae834531511e8796d10e47b6f6f.
+  Public health and Fly checks pass. Production now uses schema 12; transactional
+  fingerprints prove all 29 existing tables exactly match the fresh predeployment
+  backup, including 8 accounts, 332 topics and 15,024 current posts. The added
+  saved_topics table is empty. Integrity and foreign-key checks pass.
+  Public API verification checks all release IDs, 15 sampled topics, hidden-body
+  handling, auth availability/origin and exact runtime shell. Production Chrome
+  checks pass at desktop and phone sizes with no runtime exceptions; inspected
+  both screenshots. Content refresh remains November 21 02:35 UTC, correctly
+  reflecting the latest content pull rather than this application deployment.
+  Server has 1.7 GiB free after startup backup cleanup. Local preview stopped;
+  no content imports or model calls performed. Evidence and private backup
+  references: work/deploy-20261124-final.json and adjacent deployment artifacts.
+  Documentation-only commit security review found no secrets or new issues;
+  configured identity/signing retained. User visual verification remains pending.
