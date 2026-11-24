@@ -6744,3 +6744,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Await explicit D-146 analysis scope/spending approval before any model job.
   Evidence remains private under work/pull-20261124*. Documentation-only commit
   reviewed without secrets/security findings; identity/signing retained.
+
+- **D-238 — Approve a small quota-measurement batch before the full analysis.**
+  After asking how much weekly quota F-281 would consume, the user says "ok lets
+  go for it" to the proposal to run a small first batch, measure quota impact and
+  estimate the remainder. Interpret this as the calibration batch, not approval
+  of all 156 calls/188 attempts. Select three representative reviewed topics:
+  thread-59428 (edited React Native grant, 2 jobs), thread-59500 (expanded community
+  infrastructure discussion, 5 jobs), thread-59543 (new client dashboard, 2 jobs).
+  Authorize 9 planned calls with an 11-attempt total ceiling; retain F-281's
+  per-job twice-upper and per-topic 150%-upper token anomaly controls. Keep the
+  original 67-topic fetch intact and isolate only these three frozen snapshots.
+  Use the configured gpt-6.1-sol subscription runner, two reply workers, no new
+  downloads and no API-key billing. Preserve accepted artifacts for later reuse;
+  stop after this batch and present measured quota change and revised estimate
+  before requesting any remaining-scope approval. No publication is authorized.
+  A read-only Codex app-server account/rateLimits/read call at 06:33:30 UTC shows
+  52% of the weekly window used, reset 2026-11-25T00:42:23Z. Capture quota again
+  immediately before/after model work. Whole-account percentage changes include
+  concurrent use and integer rounding; do not claim exact attribution or derive
+  a false fixed tokens-per-percent conversion. Never consume reset credits.
