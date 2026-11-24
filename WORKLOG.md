@@ -6764,3 +6764,36 @@ Its original D-181 identifier overlaps the independently maintained server log.
   immediately before/after model work. Whole-account percentage changes include
   concurrent use and integer rounding; do not claim exact attribution or derive
   a false fixed tokens-per-percent conversion. Never consume reset credits.
+
+- **F-282 — November 24 quota pilot complete; full analysis still unapproved.**
+  D-238's three isolated topics completed in approximately 14 minutes: nine
+  accepted calls, zero retries/rejections/failures, zero unknown-usage calls and
+  no spending holds, within the 11-attempt ceiling. All three candidates pass
+  the canonical identity, source, artifact and rebuilt-site validation. Usage:
+  189,393 input tokens (including 57,216 cached) plus 57,060 output tokens.
+  The source backup hash still matches F-281; all 26 non-staging tables match
+  the baseline, including accounts, published data, history and cutoff. Database
+  integrity/foreign keys pass. No publication or reset credit was used.
+  Output spot-checks preserve the Apache-2.0 edit and unresolved underlying SDK
+  licensing, ZecLens census/benchmark limits, and infrastructure-discussion
+  corrections, competing positions and unsettled outcomes. Eight human-review
+  flags in the longer discussion retain limits from unverified financial inputs,
+  contested characterizations, unavailable images or links, and metaphor
+  interpretation; no missing evidence was invented or independently verified.
+  Weekly quota reads 53% used at 06:35:25 UTC immediately before the pilot,
+  53% at 06:49:12 after completion, and 53% at 06:50:10 on follow-up: zero
+  displayed percentage-point change, 47% remaining, same reset November 25 at
+  00:42:23 UTC. This does not establish zero consumption: integer resolution,
+  possible reporting delay and whole-account concurrent use prevent precise
+  attribution or a reliable extrapolation of the full pull's weekly percentage.
+  Preserve the paid artifacts under work/pull-20261124-pilot/imports/
+  08bd759e-5f97-43cc-b3f9-b70b565e7bd8 for reuse. Verification and raw quota reads
+  are private work/pull-20261124-pilot-verification.json and quota-{before,after,
+  followup}.json. Both pilot and current plans now say pilot-complete-awaiting-
+  remainder-approval. The unchanged original fetch still has all 67 topics.
+  Remaining proposal: 64 topics, 147 planned calls, up to 179 additional attempts
+  (188 total including nine already used), 3.07–4.97 million input and
+  0.532–0.942 million output tokens, approximately 213–382 minutes. Final ZCG
+  synthesis size remains provisional; retries are not included in token/time
+  estimates. Recommend continuing with quota monitoring, subject to explicit
+  remaining-scope/spending approval; publication remains a separate approval.
