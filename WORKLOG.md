@@ -7017,3 +7017,42 @@ Its original D-181 identifier overlaps the independently maintained server log.
   fetching histories; analysis spending and publication require their separate
   reviews. No model calls or production content/checkpoint changes at this stage.
   Private artifacts use /home/sandsharks/zforum/work/pull-20261128.
+
+- **F-287 — November 28 discovery verified; propose 128 topics for download.**
+  Fresh production snapshot: schema 12, 363 topics, 15,483 posts, eight accounts,
+  no active import, integrity/foreign keys valid and every live release matching.
+  SHA-256 845103d37fc66e96eb554931b4eb1b4c989c49e1c9df6323eb028e062b76b430.
+  Remote transfer copy is retained compressed at
+  /data/transfers/pull-20261128-production.sqlite.gz; local archive and database
+  use work/pull-20261128-production.sqlite[.gz]. Verified decompressed hash before
+  removing only the redundant remote uncompressed transfer. Preflight space was
+  1.7 GiB; the retained archive is 122,908,717 bytes.
+  Discovery through 2026-11-28T07:11:33.578Z used two matching fourteen-page
+  passes: 28 requests, no retries/rate limits/model calls, 370 source threads,
+  366 grouped candidates and configured music exclusion 20456.
+  Recommend 128 topics / 133 source threads: 88 existing with activity newer
+  than their own published snapshots and 40 new-to-site; 90 high/38 normal
+  priorities. Include new Radbro 53916 and updates 54755/58709, brief replies,
+  all six grouped ZCG threads and existing history limits. New discussions cover
+  grants elections/minutes, wallets, security, migration, governance and tooling.
+  Ambiguous 59698 and extraordinary-claim 59672 require original-text relevance
+  checks before proposing any model work. Titles are not verified factual claims.
+  Existing selections show 365 positive listed-count differences and new selections
+  list 277 posts; these are not verified reply counts or token estimates. Zingo-PC
+  45359 lists 150 versus 11 retained, including 137 previously omitted historical
+  posts; preserve its opening-and-latest-10 scope rather than backfilling that gap.
+  Defer 220 candidates without newer listed activity relative to individual
+  published snapshots, retain 14 prior deferrals, and propose four more:
+  41213 promotional music, 53515/59668 standalone Thanksgiving threads, and
+  59725 price-prediction page. Existing content is retained, not deleted.
+  Canonical selection validation passed on a disposable writable database copy:
+  its registration dry run rolls back writes and therefore cannot run against
+  the read-only baseline. The initial read-only attempt failed explicitly;
+  no live or baseline content changed. Hash and cutoff remain unchanged.
+  Readable review: work/pull-20261128-selection-review.txt. Machine companions:
+  work/pull-20261128-{candidate-comparison,recommendations,proposed-selection,
+  current-plan,discovery-verification}.json. Discovery packet:
+  work/imports/discovery-871fc896-6b5a-452a-b0c6-5da33d040bf8/selection-review.json,
+  parsed SHA-256 656689a4ff65c0647e6c21b0c5b93f89c69e0c74c03309cdba27bafe638b2ea9.
+  Await D-166 download selection; D-146 analysis/spending review follows actual
+  source comparison. No full histories, model jobs or production publication.
