@@ -7005,3 +7005,15 @@ Its original D-181 identifier overlaps the independently maintained server log.
   published, production-verification, production-browser, offsite-backup and
   restored reports. Pull plans now record published-verified rather than awaiting
   approval. No additional model calls or application build were needed.
+
+- **D-243 — Start November 28 pull with fresh production discovery.**
+  User requests another content pull. Start content/pull-20261128 from current
+  main in the staging worktree after fetching upstream (no incoming main changes).
+  Obtain a fresh consistent production copy under the import lock; verify hash,
+  integrity, schema and live release IDs. Run listing-only discovery locally and
+  compare each candidate with its own published snapshot, including new topics
+  and previous deferrals. Preserve Radbro, brief replies, grouped membership and
+  existing history limits. Present a readable download proposal under D-166 before
+  fetching histories; analysis spending and publication require their separate
+  reviews. No model calls or production content/checkpoint changes at this stage.
+  Private artifacts use /home/sandsharks/zforum/work/pull-20261128.
