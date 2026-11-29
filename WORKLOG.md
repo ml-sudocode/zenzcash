@@ -7187,3 +7187,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   are analyzed and 72 jobs accepted; one citation-order rejection was retried
   successfully, with no spending hold or failed invocation. Final candidate and
   publication checks remain pending.
+
+- **F-292 — November 29 analysis reaches 68 of 136 topics.**
+  At 09:59 UTC the bounded run has 135 accepted jobs, two rejected attempts
+  (earliest-citation ordering, both subsequently accepted), zero failed
+  invocations and no spending holds. One job is in flight; 138 of the 357 total
+  attempts have been used. All 68 completed topic overviews have been reviewed
+  against source notes, with detailed point checks for corrections and material
+  qualifications. SHA-bound notes are in work/pull-20261129-editorial-notes.json;
+  use work/inspect-pull-results.mjs for pending reviews and guarded recording.
+  A live retained-topic response exactly matched its stored publication, confirming
+  the full-content API verification contract. Production content is unchanged.
+  Final validation, exact candidate scan, rehearsal, staging, main merge,
+  production publication and offsite restore remain pending under D-244/D-246.
