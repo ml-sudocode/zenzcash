@@ -7253,3 +7253,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   scan. It has not invoked a model or changed a candidate. The final readable
   review helper requires the correction, live verification and restore to
   succeed. Production remains unchanged; all publication gates are pending.
+
+- **D-248 — Accept a small completed-topic overrun without more analysis.**
+  Topic 57655 completed after one citation-order retry, using 82,254 reported
+  input-plus-output tokens against a 77,991 topic ceiling (about 5.5% over).
+  Its summary and new reply assessment are accepted; no jobs remain for this
+  topic. Under D-171/D-173 and D-244/D-246, release this hold after the main
+  runner exits with a topic ceiling of exactly 82,254, unchanged per-job ceilings
+  and no additional calls for this topic. Preserve all four actual attempts,
+  original outputs, usage and the hold/release ledger. The run allowance remains
+  357; this does not authorize new scope or reset counters. At 12:49 UTC,
+  124 of 136 topics are analyzed and four schema rejections have each passed
+  on retry, with zero failed invocations or unknown usage. D-247's separate
+  one-summary correction remains pending after main analysis.
