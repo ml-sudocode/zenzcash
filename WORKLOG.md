@@ -7239,3 +7239,17 @@ Its original D-181 identifier overlaps the independently maintained server log.
   claims. Review the corrected result and refresh the exact candidate scan before
   publication. No new topics, source fetches or prompt-policy changes are authorized
   by this correction. Leave its editorial review pending until corrected.
+
+- **F-295 — November 29 analysis reaches 110 topics; one editorial correction pending.**
+  At 11:52 UTC, 110 of 136 topics are analyzed with 224 accepted jobs and 228
+  attempts including one in flight. Three schema rejections were retried
+  successfully: two citation-order errors and one 303-character point against
+  the 300-character limit. No failed invocations, unknown usage or spending
+  holds. There are 109 SHA-bound editorial notes; 59545 deliberately remains
+  pending D-247. Private work/correct-reviewed-summary.mjs is syntax-checked
+  and guarded to run only after the main analysis completes: generate one
+  correction, retain the original and actual attempts, review the prepared
+  candidate, then apply/rebuild through canonical validation and refresh the
+  scan. It has not invoked a model or changed a candidate. The final readable
+  review helper requires the correction, live verification and restore to
+  succeed. Production remains unchanged; all publication gates are pending.
