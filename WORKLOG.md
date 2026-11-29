@@ -7273,3 +7273,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   attempts" is a transcription error; four is the run-wide rejection count at
   that checkpoint. The 82,254-token total and bounded release decision are
   unchanged. Preserve all three topic attempts and every other run attempt.
+
+- **F-297 — November 29 analysis reaches 130 of 136 topics.**
+  At 13:28 UTC, 280 jobs are accepted and 286 attempts include one in flight.
+  Five schema rejections have passed on retry; zero invocations failed and no
+  usage is unknown. SHA-bound editorial notes cover 129 completed topics;
+  59545 remains pending the D-247 summary correction. Recent reviews preserve
+  Konclave's non-adoption correction, the GitHub application requirement,
+  advocacy recusal and funding corrections, project custody/security limits,
+  and attributed ZECsy staffing claims. Every displayed overview and summary
+  point for topics completed since the earlier checkpoint was read, with
+  additional issue/assessment checks recorded individually; this does not claim
+  review of every reply assessment. D-248's completed-topic hold remains active
+  until the runner exits. The guarded private release-completed-topic-hold.mjs
+  checks all topics complete, the exact three attempts and 82,254-token total,
+  releases only that hold and preserves the manifest hash and total allowance.
+  After main completion, use that helper under work/import.lock, then D-247's
+  generate/review/apply workflow. Final validation, exact content scan review,
+  local rehearsal, staging, main merge, production publication and offsite
+  restore are still pending. The latest account-wide ordinary quota reading
+  was 25% used. A fresh upstream fetch found no incoming main commits.
