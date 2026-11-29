@@ -7266,3 +7266,10 @@ Its original D-181 identifier overlaps the independently maintained server log.
   124 of 136 topics are analyzed and four schema rejections have each passed
   on retry, with zero failed invocations or unknown usage. D-247's separate
   one-summary correction remains pending after main analysis.
+
+- **F-296 — Correct the D-248 topic attempt count.**
+  The canonical 57655 manifest has three attempts: rejected summary, accepted
+  corrected summary and accepted reply batch. D-248's phrase "four actual
+  attempts" is a transcription error; four is the run-wide rejection count at
+  that checkpoint. The 82,254-token total and bounded release decision are
+  unchanged. Preserve all three topic attempts and every other run attempt.
