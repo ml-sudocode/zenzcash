@@ -7075,3 +7075,24 @@ Its original D-181 identifier overlaps the independently maintained server log.
   fresh backups, check live API/browser/accounts/date, and verify offsite restore.
   Provide readable source, analysis and publication review files after completion.
   This is a task-specific instruction, not standing approval for future pulls.
+
+- **F-288 — Refreshed November 29 selection: 137 topics under D-244.**
+  Fresh verified production snapshot has the same SHA-256 as November 28:
+  845103d37fc66e96eb554931b4eb1b4c989c49e1c9df6323eb028e062b76b430,
+  schema 12, 363 topics, 15,483 posts and eight accounts, matching all live releases.
+  Discovery through 2026-11-29T07:43:34.410Z uses two matching fourteen-page passes,
+  377 source threads / 373 grouped candidates and one configured exclusion.
+  Follow revised scope: 137 topics / 142 source threads, 91 existing and 46 new;
+  priorities 96 high/41 normal. Compared with F-287 add existing 58105,59298,59512
+  and new 54674,54886,59737,59743,59744,59753. Defer new general welcome/help
+  thread 59757 consistently with welcome 8. Retain other prior deferrals, Radbro,
+  brief replies, the six-member ZCG group and Zingo-PC's partial history.
+  Keep 217 candidates without newer listed activity and 19 explicit deferrals
+  untouched. Listed differences (388 existing; 329 new-topic posts) are not
+  verified new-reply counts or analysis estimates. Canonical scope validation
+  passes on a disposable copy. Use work/pull-20261129 artifacts; preserve the
+  November 28 proposal as historical. Initial weekly subscription usage is 1%
+  used; ordinary usage is available, with no reset credits or API billing.
+  D-244 authorizes following this updated recommendation without another selection
+  checkpoint. Download into a separate local draft, inspect originals and produce
+  readable reviews before bounded analysis. Production remains unchanged.
