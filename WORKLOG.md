@@ -7107,3 +7107,42 @@ Its original D-181 identifier overlaps the independently maintained server log.
   follows D-241's verified compression procedure within D-244's deployment scope.
   F-288 timestamp correction: the exact refreshed discovery cutoff is
   2026-11-29T07:43:34.349Z, as recorded in the frozen packet (not .410Z).
+
+- **F-289 — November 29 originals and finite analysis plan reviewed.**
+  All 137 selected topics downloaded successfully into run
+  c277c69d-3b20-4288-bb2a-d6dea9fcbb93, with zero model calls and no production
+  content changes. Read originals/excerpts and wrote readable source notes for
+  every topic. Defer newly discovered 41618: substantive material is from May
+  2022 and the two November 28 bumps add no substantive update. Retain brief
+  replies in current discussions and Radbro. Analyze 136 topics (91 existing,
+  45 new; 141 source threads), preserving grouped membership and partial history.
+  Selected sources contain 538 additions, seven raw edits and five newly
+  unavailable posts; hidden bodies remain null. 458 additions postdate the last
+  site refresh; 80 are earlier originals. The pipeline's different per-topic
+  analysis windows count 459 in-window additions and 79 backfill originals.
+  Reuse 2,213 prior reply assessments. Plan 138 summary/section jobs and 159
+  reply batches, 297 calls total. Empirical estimates: 5.63–8.80M input tokens,
+  0.87–1.63M output tokens and 360–671 minutes, with uncertainty, not guarantees.
+  Review special attention: disputed AI-assisted accusations (59549), grant
+  declines, pending features, unverified mathematical/security claims (59672),
+  explicit Tachyon auditing correction (59726), and payment-gap tracker limits
+  (59737). External claims are attributed, not independently verified.
+  Readable files: work/pull-20261129-source-review.txt and
+  work/pull-20261129-analysis-review.txt. D-245 compression succeeded; all four
+  backups retained with verified content and production now has 4.0 GiB free.
+
+- **D-246 — Execute refreshed analysis within 357 total attempts under D-244.**
+  Follow the reviewed 136-topic recommendation using the user's task-specific
+  instruction to revise the recommendation and carry it through deployment,
+  with reviews afterward. Set a finite total allowance of 357 attempts: 297
+  planned jobs plus 60 contingency attempts. An attempt is one actual model
+  invocation; a retry may be needed for a timeout or output rejected by schema
+  or source validation. Headroom is not a target. Preserve per-job twice-upper
+  and per-topic 150%-upper token guards, snapshot binding, all paid outputs and
+  attempt history. Use ordinary subscription quota only; no API billing or
+  reset credits. This records the operator's bounded plan under the user's
+  authorization, not a claim the user reviewed these newly computed numbers.
+  Prepare an isolated analysis database, then run bounded analysis. Inspect
+  held work and exact output/security findings before any acknowledgment or
+  publication. Continue staging, main merge, publication and backup verification
+  under D-244 after the gates pass; deliver reviews afterward.
