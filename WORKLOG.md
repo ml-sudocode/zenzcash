@@ -7056,3 +7056,22 @@ Its original D-181 identifier overlaps the independently maintained server log.
   parsed SHA-256 656689a4ff65c0647e6c21b0c5b93f89c69e0c74c03309cdba27bafe638b2ea9.
   Await D-166 download selection; D-146 analysis/spending review follows actual
   source comparison. No full histories, model jobs or production publication.
+
+- **D-244 — Refresh recommendations and complete this pull through deployment.**
+  User approves proceeding all the way to deployment with review material afterward,
+  then directs a new forum scan because the previous recommendation is stale:
+  "make a new recommendation by looking at what's changed and follow that".
+  This explicitly moves the remaining selection, analysis/spending and publication
+  reviews to after completion for this pull; do not ask again at routine checkpoints.
+  Continue this unmerged pull branch. Take a fresh verified production snapshot,
+  refresh listing discovery, record the revised recommendation, fetch only that
+  scope, and inspect originals before choosing analysis work. Keep prior scope
+  deferrals, Radbro, brief replies and partial/grouped history constraints.
+  Compute and record a finite attempt allowance from actual jobs before starting
+  analysis, retain spending guards and paid results, and use subscription usage
+  only. Review exact scan findings and outputs; acknowledge only findings actually
+  resolved by review under this authorization, never pretend the user saw them.
+  Rehearse and verify on staging, merge into main, publish via deployer tmux with
+  fresh backups, check live API/browser/accounts/date, and verify offsite restore.
+  Provide readable source, analysis and publication review files after completion.
+  This is a task-specific instruction, not standing approval for future pulls.
