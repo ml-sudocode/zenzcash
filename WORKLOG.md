@@ -7096,3 +7096,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   D-244 authorizes following this updated recommendation without another selection
   checkpoint. Download into a separate local draft, inspect originals and produce
   readable reviews before bounded analysis. Production remains unchanged.
+
+- **D-245 — Preserve four old backups compressed for the authorized publication.**
+  Production has 2.2 GiB free after the fresh snapshot. Preserve the four unused
+  pre-publication databases from November 16b, 18, 21 and 24 in gzip form before
+  the next publication needs fresh backup, import and restore-transfer space.
+  Require each WAL to be empty; verify decompressed SHA-256, unchanged original
+  size/mtime and preserved ownership before unlinking only the redundant plain
+  file. Do not touch the live database, source history or offsite backups. This
+  follows D-241's verified compression procedure within D-244's deployment scope.
+  F-288 timestamp correction: the exact refreshed discovery cutoff is
+  2026-11-29T07:43:34.349Z, as recorded in the frozen packet (not .410Z).
