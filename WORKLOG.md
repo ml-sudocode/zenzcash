@@ -7146,3 +7146,29 @@ Its original D-181 identifier overlaps the independently maintained server log.
   held work and exact output/security findings before any acknowledgment or
   publication. Continue staging, main merge, publication and backup verification
   under D-244 after the gates pass; deliver reviews afterward.
+
+- **F-290 — November 29 bounded analysis running; publication preflight verified.**
+  Isolated setup at work/pull-20261129-analysis/zforum.sqlite preserved all 26
+  non-import tables and the full-poll cutoff. The scoped policy binds 136 topics
+  and 141 source threads to the reviewed source hashes, with zero initial calls
+  and the D-246 limit of 357 total attempts. Analysis started at 08:06 UTC in
+  tmux forum-analysis-20261129, bounded to 18 hours; the wrapper records its exit
+  status and preserves attempts/results for a guarded resume. At 08:21 UTC,
+  ten topics are analyzed, 20 jobs accepted, with no retries or spending holds;
+  ordinary weekly subscription usage is 4%. No production publication occurred.
+  All 114 shipped site/tool/model source files match in staging and production,
+  all 363 baseline release IDs match, and neither has an unfinished import.
+  The initial preflight manifest mistakenly included historical model/results
+  files intentionally omitted by .dockerignore; corrected the manifest to the
+  image's actual source inputs and reran successfully. Sandlab has two accounts
+  and its public endpoints require authentication; production has eight accounts.
+  Only a hashed Sandlab gate credential is persisted. Verify its actual app
+  over the private Docker address, plus the public 401 gate; browser origin will
+  differ from public Sandlab and does not exercise its passkey flow. This does
+  not alter or reset authentication. Final production checks will use HTTPS.
+  Preliminary source scan review covers 104 findings: ordinary format/joiner
+  characters and a negative code comment about sending JWT credentials. Exact
+  final candidate scan review and acknowledgment remain pending. Incremental
+  editorial notes bind reviewed candidate bytes under work/pull-20261129;
+  claims requiring specialist verification stay attributed and listed for the
+  after-publication review. Recheck production state immediately before publish.
