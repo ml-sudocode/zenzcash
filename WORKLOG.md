@@ -7369,3 +7369,41 @@ Its original D-181 identifier overlaps the independently maintained server log.
   partial transfer. Proceed under D-244 through the deployer tmux session from
   clean main, with a fresh pre-publication backup, live API/browser verification
   and an offsite backup download/restore before reporting completion.
+
+- **F-300 — Complete November 29 production publication and verified restore.**
+  From clean main at 34f17c3, deployer tmux published the reviewed content at
+  2026-11-29T14:20:41.384Z; the bounded production command exited zero. The
+  catalog contains 408 topics and 16,021 posts, with 45 new topics, 91 refreshed
+  topics and 272 retained topics. Latest forum content refresh is November 29,
+  07:59:21.988 UTC; the separate full-poll cutoff remains November 6. All 15
+  personal-data tables were unchanged, all prior rows in four history tables
+  were preserved, and the eight production accounts remain. No application code
+  or production image changed. Live HTTPS checks matched every release ID and
+  all 136 selected topics plus six retained samples, including hidden content,
+  runtime identity, authentication availability and zero unavailable topics.
+  Desktop/phone browser checks passed with no runtime exceptions or horizontal
+  overflow; catalog, sensitive-discussion and phone screenshots were inspected.
+  The displayed refresh is November 29, 07:59 AM UTC.
+
+  The fresh pre-publication backup matches the initial baseline SHA-256
+  845103d37fc66e96eb554931b4eb1b4c989c49e1c9df6323eb028e062b76b430.
+  The canonical offsite backup completed at 14:23 UTC, was downloaded back from
+  storage and hash-verified, then transferred here and restored independently.
+  Archive: zforum/2026-11-29T14-21-51.359Z-fecbe2c3-bf2d-463e-a222-adba320b3f22.tar.gz.
+  SHA-256: 9cf58d5756c4810f3b32e8f51a1982f18de60b62f9864d8c6591b5fd7a1b33cd.
+  At 14:24 UTC the restore passed integrity/foreign-key checks, schema/counts,
+  all release IDs, cutoff, completed-import state and exact review/publication
+  acknowledgment checks. Temporary extraction was removed. The backup workflow
+  exited zero, a subsequent live health/catalog check passed, and production
+  has 2.6 GiB free. Existing backups were retained.
+
+  Readable after-publication review:
+  work/release-20261129-publication-review.txt (with a JSON companion).
+  Source/analysis/results detail remains in work/pull-20261129-*-review.txt.
+  The final review explains included/deferred topics, the D-247 correction,
+  303 attempts within 357, D-248's small completed-topic overrun, 222 reviewed
+  content-scan findings, and 632 content-review reasons versus 24 rubric-process
+  reasons. Those reason counts include retained assessments and multiple reasons
+  per post; external claims and image content retain their verification limits.
+  Current and analysis plans are marked published-verified. No further import or
+  deployment step is pending for this pull; no issue or external task was closed.
