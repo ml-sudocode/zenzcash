@@ -7215,3 +7215,11 @@ Its original D-181 identifier overlaps the independently maintained server log.
   readable publication review only after live checks and offsite restore succeed;
   it separates rubric-access process warnings from source-content review reasons.
   Production is unchanged; final validation and the publication gates remain.
+
+- **F-294 — Clarify F-293 review coverage.**
+  The SHA-bound notes cover every completed topic overview. For the first 70,
+  detailed point checks focused on material corrections and qualifications;
+  this does not claim that every point or every reply assessment was read.
+  Topics 71 through 90 received full displayed overview/summary-point review.
+  F-293's wording about all 90 overviews and their points was too broad. Retain
+  the per-topic notes as the precise record of actual review coverage.
