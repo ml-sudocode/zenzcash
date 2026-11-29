@@ -7331,3 +7331,21 @@ Its original D-181 identifier overlaps the independently maintained server log.
   that the user read the new findings. Prepare the exact approval artifact, then
   verify local publication, authenticated staging protection and private staging
   content before merging main and publishing production through deployer tmux.
+
+- **D-250 — Use loopback for staging browser checks after diagnosing origin failure.**
+  Staging publication completed at 14:13 UTC with exact rehearsal releases and
+  all personal/history checks passing, although its host client exited with
+  signal 143. The container process continued and was monitored to completion;
+  publication was not repeated. The production transfer client also exited 143
+  after a partial transfer. A bounded tmux transfer of the compressed bundle
+  completed; decompressed bundle and all helper/approval hashes match locally.
+  Staging API checks passed all 142 selected/retained samples and the public
+  401 authentication gate. Browser checks at the private plain-HTTP Docker IP
+  failed before rendering. Added failure diagnostics without changing assertions;
+  reproduction shows isSecureContext=false, crypto.randomUUID undefined and a
+  NavigationHistory TypeError. Localhost rehearsal already passed. Under D-244,
+  use a temporary, loopback-only TCP forward to the same staging app for browser
+  checks, then stop it. Keep all content, date, viewport, overflow and exception
+  assertions. Do not change application code, public authentication or browser
+  security flags. Record this origin difference; public staging passkey flows
+  are not exercised. Production browser checks remain on public HTTPS.
