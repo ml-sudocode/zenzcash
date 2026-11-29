@@ -7349,3 +7349,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   assertions. Do not change application code, public authentication or browser
   security flags. Record this origin difference; public staging passkey flows
   are not exercised. Production browser checks remain on public HTTPS.
+
+- **F-299 — Verify local and staging publication before production.**
+  Both publications match all 408 rehearsal release IDs, with 136 selected
+  topics, 45 new topics and 91 refreshes. All 15 personal-data tables are
+  unchanged and all prior rows in four history tables are preserved. Local
+  and staging APIs passed 142 full-content comparisons including six retained
+  samples, hidden-field checks, runtime identity and authentication availability.
+  Sandlab's public root, health and catalog endpoints return 401. After D-250's
+  diagnosed origin adjustment, staging browser checks passed with a secure
+  localhost context, unchanged application code, no security overrides and all
+  existing assertions. Desktop 1600x1100 and phone 390x844 screenshots were
+  inspected for both environments. The catalog displays November 29, 07:59 UTC.
+  The temporary server and loopback forward are stopped. Production's baseline
+  remains 363 topics/eight accounts with no active import; all 114 runtime source
+  files and the expected image match. Preflight found 4.0 GiB free on /data.
+  Production transfer hashes match the prepared bundle, approval, rehearsal and
+  helper files; the verified complete bundle replaced only the interrupted
+  partial transfer. Proceed under D-244 through the deployer tmux session from
+  clean main, with a fresh pre-publication backup, live API/browser verification
+  and an offsite backup download/restore before reporting completion.
