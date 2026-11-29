@@ -7200,3 +7200,18 @@ Its original D-181 identifier overlaps the independently maintained server log.
   the full-content API verification contract. Production content is unchanged.
   Final validation, exact candidate scan, rehearsal, staging, main merge,
   production publication and offsite restore remain pending under D-244/D-246.
+
+- **F-293 — November 29 editorial review reaches 90 completed topics.**
+  At 10:52 UTC, 90 of 136 topics are analyzed, with 181 accepted jobs and
+  184 total attempts including one in flight. The two earlier citation-order
+  rejections remain the only unsuccessful attempts; there are no failed calls,
+  unknown usage records or spending holds. All 90 candidate overviews and their
+  summary points have recorded SHA-bound editorial notes. Recent checks preserve
+  the fastz OHTTP/DNS dispute, Axelar security qualification, Zaino benchmark
+  limits, sanctions-screening attribution, Zignal non-endorsement in the November
+  23 meeting minutes, and explicit grant declines. Unseen image contents remain
+  unassessed, including retained Radbro replies. The analysis continues within
+  D-246's 357 total attempts. Prepared a guarded private helper to write the final
+  readable publication review only after live checks and offsite restore succeed;
+  it separates rubric-access process warnings from source-content review reasons.
+  Production is unchanged; final validation and the publication gates remain.
