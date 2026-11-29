@@ -7293,3 +7293,41 @@ Its original D-181 identifier overlaps the independently maintained server log.
   local rehearsal, staging, main merge, production publication and offsite
   restore are still pending. The latest account-wide ordinary quota reading
   was 25% used. A fresh upstream fetch found no incoming main commits.
+
+- **F-298 — Complete November 29 analysis and source-fidelity validation.**
+  Main analysis finished at 14:00 UTC with all 136 topics analyzed: 297 accepted
+  jobs from 302 attempts. D-248 released the completed 57655 hold at exactly
+  82,254 tokens, preserving its three attempts and manifest hash. D-247 added
+  one accepted summary correction, retaining all prior outputs and every reply
+  assessment. Its initial local copy failed before any model call because the
+  destination already existed; using a new child directory fixed that operation.
+  A real-candidate copy check verified preservation and overwrite rejection.
+  The correction now explicitly describes both-phone milestone checks and the
+  $10,800 continuation gate, without inventing revision timing or approval.
+  Final validation passed with 303 attempts, 298 accepted, five schema rejections,
+  zero failed invocations, zero unknown usage and no active spending holds.
+  Reported usage is 7,104,563 input and 1,133,684 output tokens; 3,540,352 cached
+  input tokens are already included in input. The expected catalog is 408 topics
+  and 16,021 posts: 45 new, 91 refreshed and 272 retained topics. Latest content
+  refresh is 2026-11-29T07:59:21.988Z; the full-poll cutoff remains unchanged.
+  All source fields and hidden-post representations passed canonical checks,
+  2,213 prior reply assessments are retained, and all 26 protected tables match
+  the baseline. All 136 candidates have current SHA-bound editorial notes.
+  Local rehearsal and remote publication/backup verification remain pending.
+
+- **D-249 — Record exact operator content review under D-244.**
+  The operator reviewed all distinct contexts in the final 222 scan findings,
+  including candidate quoted-evidence fields. The 104 source findings exactly
+  match the prior reviewed source list. Findings concern ordinary zero-width
+  formatting, emoji joiners, citation-label word joiners, and a quoted negative
+  code comment about JWT credentials. None was treated as an operator command.
+  Source digest: 9f3fbc372699cfb9905b690f75b775b5a69a34b664280b6012525fbfc0dd87be.
+  Candidate digest: fa5ca3bfe37ef2759a9ba4d6d7e4505b2161f1037d7a811ff728dce0171f1951.
+  Findings SHA-256: 18ad959585c630b739fa984831e14356ec25949e1abc1fdafa1701d3db30425a.
+  Model review flags retain external-evidence and attribution limits; rubric-file
+  access warnings are separated from content concerns because the full rubric
+  was provided inline. D-244 already authorizes operator acknowledgment and
+  publication following checks. This records actual operator review, not a claim
+  that the user read the new findings. Prepare the exact approval artifact, then
+  verify local publication, authenticated staging protection and private staging
+  content before merging main and publishing production through deployer tmux.
