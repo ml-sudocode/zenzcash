@@ -7172,3 +7172,18 @@ Its original D-181 identifier overlaps the independently maintained server log.
   editorial notes bind reviewed candidate bytes under work/pull-20261129;
   claims requiring specialist verification stay attributed and listed for the
   after-publication review. Recheck production state immediately before publish.
+
+- **F-291 — Distinguish rubric-access warnings from forum-content concerns.**
+  During November 29 editorial review, some accepted or reused post assessments
+  include needs_human_review reasons about being unable to read a local rubric
+  file. model/marks.md instructs reading site/js/rubric.js, while the canonical
+  promptText function appends that complete file to every marks prompt; the
+  warnings themselves acknowledge using the supplied rubric. Thus these reasons
+  do not establish that rubric guidance was omitted. Preserve recorded outputs
+  and provenance; identify process-related flags separately in the final review
+  rather than implying that each is a defect in its forum post. Clarifying the
+  prompt's inline-file wording is a possible subsequent improvement, not a
+  mid-run prompt change or reason to discard paid work. As of 09:00 UTC, 36 topics
+  are analyzed and 72 jobs accepted; one citation-order rejection was retried
+  successfully, with no spending hold or failed invocation. Final candidate and
+  publication checks remain pending.
