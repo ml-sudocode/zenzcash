@@ -7223,3 +7223,19 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Topics 71 through 90 received full displayed overview/summary-point review.
   F-293's wording about all 90 overviews and their points was too broad. Retain
   the per-topic notes as the precise record of actual review coverage.
+
+- **D-247 — Correct one summary omission within the existing analysis allowance.**
+  Direct review of 59545/1 confirms the current first milestone installs Zodl on
+  both Android and iPhone, restores on both, and requires agreement with ZCG
+  before the remaining $10,800 if either phone cannot produce comparable
+  measurements. The accepted summary describes the later request for those
+  safeguards without explaining that the current opening incorporates them.
+  Under D-244/D-246, correct only summary-thread-59545 after the main analysis
+  finishes, allowing at most three correction attempts within the unchanged
+  357-attempt total and existing token guards. Preserve all original outputs,
+  attempts and reply assessments. Use the frozen source and canonical structured
+  correction request, subscription-only runner, validation and site rebuild;
+  record actual request provenance and supersession instead of hand-editing model
+  claims. Review the corrected result and refresh the exact candidate scan before
+  publication. No new topics, source fetches or prompt-policy changes are authorized
+  by this correction. Leave its editorial review pending until corrected.
