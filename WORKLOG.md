@@ -7934,3 +7934,27 @@ Its original D-181 identifier overlaps the independently maintained server log.
   durable work log, not a scheduled notification or authorization to repair now.
   Preserve all other recommended deferrals; no publication or scan acknowledgment
   is authorized by this source-download approval.
+
+- **F-315 — Plan exact reuse without changing publication-baseline safeguards.**
+  December 6 fetch is running in bounded tmux session pull-20261206, import
+  6aea70f1-5bca-4cbc-8ff7-fa321191f4b3. Early comparisons confirm byte-identical
+  source-thread hashes for several reviewed December 2 topics, including the
+  newcomer-access thread despite its newer listing activity. Source review found
+  three newly downloaded historical threads revived only by brief reminiscences
+  or Radbro bumps (37792, 39992, 42788); propose deferring their historical model
+  work, consistent with the accepted Orchard-license deferral. Downloads remain.
+
+  The canonical publication path requires each frozen analysis baseline to equal
+  the actual published baseline. Do not replace that with unpublished candidate
+  data or manufacture a local publication/acknowledgment to obtain reuse. Instead,
+  identify source-identical reviewed candidates for unchanged carry-forward in a
+  separate, reduced copy of the December 2 prepared bundle. Keep originals intact.
+  Changed/new topics belong to the December 6 analysis subset; only exact matching
+  paid job identities may seed its canonical cache, with normal validation.
+  Proposed disjoint bundles retain their original run IDs and per-topic production
+  baselines. Validate both through the canonical transfer/rehearsal path before
+  any later authorized publication. This avoids regenerating unchanged summaries
+  while preserving source identity, provenance and all publication controls.
+  The final source/spending review must distinguish carry-forward candidates,
+  cached jobs, fresh work and deferrals, and report any limits on finer reuse.
+  No model calls, scan acknowledgment or publication are authorized at this stage.
