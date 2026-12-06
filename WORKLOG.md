@@ -8017,3 +8017,29 @@ Its original D-181 identifier overlaps the independently maintained server log.
   no API billing/reset credits. Review resulting candidates and prepare publication
   evidence afterward. This approval does not authorize scan acknowledgment,
   production publication, merge or push.
+
+- **F-317 — Start the approved scoped December 6 analysis durably.**
+  D-259 authorization is bound to the reviewed analysis JSON hash in current-plan.
+  Extended the existing private preparation/runner helpers with explicit D-259
+  guards, excluding the 61 carried topics and all deferred/identity-held topics.
+  Copied only the 15 hash-verified exact-input cache records into the isolated root;
+  canonical preview verified all 15 reusable jobs and exactly 185 remaining jobs,
+  including each topic's reviewed job-name list. Setup preserved 26 protected tables
+  and began with zero attempts/holds. No application-code changes.
+
+  Analysis database: work/pull-20261206-analysis/zforum.sqlite; root:
+  work/pull-20261206-analysis/imports; run 6aea70f1-5bca-4cbc-8ff7-fa321191f4b3.
+  Plan/scope proofs are work/pull-20261206-analysis-plan.json and
+  work/pull-20261206-analysis-scope-verification.json. Bounded 18-hour worker runs
+  in tmux pull-20261206-analysis with import.lock, subscription-only credentials,
+  periodic quota checks, canonical spending guards and persistent 222-attempt cap.
+  Log: work/pull-20261206-analysis.log; final exit: work/pull-20261206-analysis.exit;
+  execution status: work/pull-20261206-analysis-execution.json. Do not duplicate it.
+  Resume only after checking its exit/process and remaining persistent allowance.
+
+  Started 04:16:32 UTC, weekly quota 6% used account-wide. First topic 59868 finished
+  with both requests accepted (28,073 input-plus-output tokens); next topic running,
+  three attempts counted including in-flight work and no spending holds at check.
+  Initial ETA from tiny first-topic samples is not representative; retain F-316's
+  broader estimate until enough mixed-size jobs finish. Continue editorial review
+  and publication preparation after completion; publication remains unauthorized.
