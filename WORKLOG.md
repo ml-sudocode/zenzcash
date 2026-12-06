@@ -7872,3 +7872,49 @@ Its original D-181 identifier overlaps the independently maintained server log.
   by a separate source/spending review under D-146. This request does not
   acknowledge the prior scan, authorize new model jobs or authorize publication.
   Private artifacts use work/pull-20261206. No production content changes.
+
+- **F-314 — Verify December 6 discovery against production and saved candidates.**
+  Fresh locked production snapshot passed archive/decompressed hashes, integrity,
+  foreign keys and comparison with all 408 live releases: 16,021 posts, eight
+  accounts, schema 12, no active import. All published releases and the full-poll
+  cutoff still match the December 2 baseline; production content refresh remains
+  November 29. Fresh database SHA-256:
+  273b23db2b8b5bea2875b161209b40606b9d0e0988dddd6d93c92f8ebc25cc9f.
+  Remote gzip is 135,025,601 bytes; verified before the redundant plain snapshot
+  was removed. Private local backup/archive and logs are permission restricted.
+  The December 2 prepared bundle and all 97 reviewed candidate hashes match.
+
+  Discovery at 02:07 UTC December 6 completed two matching seventeen-page passes:
+  34 listing requests, no retries/rate limits, 460 source threads, 456 grouped
+  candidates and configured music exclusion 20456. Baseline hash remains unchanged.
+  Propose 149 source downloads/rechecks (154 threads): 75 existing site topics
+  and 74 new to the site. This includes all 97 prepared topics: 36 show activity
+  newer than their prepared snapshot, one has changed listing metadata only
+  (59857), and 60 show neither signal. These are triage signals, not proof of
+  unchanged source. Preserve paid work and confirm exact reuse after approved
+  source downloads. The additional 52 topics comprise 18 existing refreshes and
+  34 new to the site, including historical revivals. Ledger support 49337 has
+  208 listed posts and pseudonymous contributors 39992 has 91: distinguish their
+  old backfill from fresh replies before proposing analysis costs.
+
+  New recommendations cover election poll 59894, post-quantum/Amber proposals,
+  Tachyon timing, programmability, wallet infrastructure, cryptographic hardening,
+  grant proposals and transparency. Include Daily Radbro 58709 and moderation
+  discussion 59311. Keep all six grouped grants threads together. Hold the four
+  moved-post identity conflicts (56890, 59743, 59350, 59600); retain the unchanged
+  Orchard-license deferral. Also retain 21 prior scope deferrals and propose four
+  additions: 32260 price speculation (4,600 listed posts), 52428 market chart,
+  53598 playful price plan and 56475 chess-club activity. New listing activity on
+  welcome/price/viewing-habits/Antminer threads does not by itself justify scope
+  expansion. Total explicit deferrals 30; 277 have no newer activity than their
+  published snapshots. These decisions preserve existing published content.
+
+  Proposed selection passed canonical validation on a disposable database copy;
+  original baseline and production remain unchanged. No full histories, profiles
+  or model jobs were requested. Readable proposal:
+  work/pull-20261206-selection-review.txt (with recommendations JSON).
+  Pending comparison: work/pull-20261206-pending-comparison.json.
+  Discovery evidence: work/pull-20261206-discovery-verification.json.
+  Current plan awaits download selection under D-166; source/reuse/spending
+  review under D-146 follows the selected downloads. No analysis, acknowledgment
+  or publication authorization is inferred from the new pull request.
