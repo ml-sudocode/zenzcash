@@ -7918,3 +7918,19 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Current plan awaits download selection under D-166; source/reuse/spending
   review under D-146 follows the selected downloads. No analysis, acknowledgment
   or publication authorization is inferred from the new pull request.
+
+- **D-258 — Approve December 6 source downloads and defer identity repair.**
+  User approves all 149 recommended topics / 154 source threads in the December 6
+  download proposal. Fetch exactly work/pull-20261206-proposed-selection.json
+  against the verified local production baseline. Preserve the 97 unpublished
+  December 2 candidates and paid outputs; compare downloaded source and provenance
+  before reusing analysis. No new model jobs are approved by this download decision.
+  Present the source/reuse review and bounded analysis proposal after fetching.
+  The four moved-post identity conflicts remain held this pull, as explicitly
+  requested: 56890/59743 (ZECsy) and 59350/59600 (election threads).
+  Reminder for the NEXT pull: proactively remind the user that post-identity
+  reconciliation is still needed, explain these four held threads, and propose
+  the fix before routine scope selection. This is a next-pull reminder in the
+  durable work log, not a scheduled notification or authorization to repair now.
+  Preserve all other recommended deferrals; no publication or scan acknowledgment
+  is authorized by this source-download approval.
