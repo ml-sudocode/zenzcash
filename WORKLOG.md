@@ -7958,3 +7958,48 @@ Its original D-181 identifier overlaps the independently maintained server log.
   The final source/spending review must distinguish carry-forward candidates,
   cached jobs, fresh work and deferrals, and report any limits on finer reuse.
   No model calls, scan acknowledgment or publication are authorized at this stage.
+
+- **F-316 — Finish December 6 approved downloads, verify reuse, and prepare spending review.**
+  D-258 fetch completed successfully at 04:05:20 UTC: 149 topics / 154 threads,
+  460 thread-page requests and 444 profile requests, zero retries/rate limits,
+  about 17 minutes. Run 6aea70f1-5bca-4cbc-8ff7-fa321191f4b3 remains fetched,
+  with zero model attempts. All 26 protected tables match the production snapshot;
+  schema 12, 408 published topics, 16,021 posts and eight accounts unchanged.
+  Integrity check passed and all 19 hidden records have null raw/own_text/segments.
+  An initial operator check incorrectly expected a cooked field; inspection confirmed
+  the canonical fields above and the corrected explicit check passed. No source repair.
+
+  All 149 source notes are snapshot-hash bound. Actual changes include withdrawn
+  endorsement 59402/3, revised Speak-ez request $203,173, and newly unavailable
+  59420/29 versus production, 59805/10 and 59857/3 versus unpublished December 2.
+  These are distinct comparison baselines, not three newly removed production posts.
+  One reply arrived after discovery: 59892/9 at 03:59:31 UTC, retained in the already
+  approved thread. Daily-radbro and Liberate radbro remain included. The four known
+  identity-conflict topics remain excluded, with D-258's reminder due next pull.
+
+  F-315 reuse proved 61 exact-source candidates can carry unchanged in a reduced
+  December 2 bundle. Original bundle remains intact. Canonical stagePreparedImport
+  rehearsal passed with all 61 analyzed and 24 protected tables/cutoff unchanged;
+  no scan acknowledgment or publication. Another 15 exact-input/model/prompt/view
+  job records validated through the canonical cache. The other 36 prior topics
+  require current-source work, not relabeling unpublished outputs as a baseline.
+
+  Proposed scope: 61 carried topics plus 85 analysis topics; defer three newly
+  downloaded historical bump-only threads 37792/39992/42788 (six calls avoided).
+  Downloads retained. New work: 185 planned model calls, comprising 87 summary/
+  section/synthesis jobs and 98 batches assessing 419 posts; 15 cache jobs separate.
+  Propose total attempt ceiling 222 (37 reserve for corrections/extra merges),
+  gpt-6.1-sol, two reply workers. Empirical 1,440-request calibration estimates
+  input 3,791,370–6,143,312 and output 677,568–1,223,145 tokens, before retries;
+  283–518 model minutes, excluding setup/editorial review. One synthesis size is
+  provisional. Request-count ceiling is not a token guarantee or quota estimate.
+
+  Private review files: work/pull-20261206-source-review.txt and
+  work/pull-20261206-analysis-review.txt, with machine-readable analysis review,
+  source-review-binding, review-verification, fetch-verification, reuse-plan and
+  carry-rehearsal JSON proofs. Readable files use wrapped per-topic paragraphs.
+  Original December 2 artifacts and all paid provenance are preserved.
+  Next action awaits bounded analysis approval; no new model jobs, security-scan
+  acknowledgment, merge/push or production publication authorized. After approval,
+  isolate exactly the 85-topic new analysis subset and keep the disjoint 61-topic
+  carry bundle separate; never run the unfiltered 149-topic download run for analysis.
