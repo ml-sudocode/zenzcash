@@ -7407,3 +7407,468 @@ Its original D-181 identifier overlaps the independently maintained server log.
   per post; external claims and image content retain their verification limits.
   Current and analysis plans are marked published-verified. No further import or
   deployment step is pending for this pull; no issue or external task was closed.
+
+- **D-251 — Start December 2 pull with fresh discovery and review.**
+  User requests another pull. Fetched upstream main; it has no incoming changes.
+  Start content/pull-20261202 from main in the staging worktree. Take a fresh
+  consistent production snapshot, verify its hashes, integrity and live releases,
+  and run listing-only discovery against the local copy. Compare candidates with
+  their individual published snapshots and reconsider prior deferrals from current
+  evidence. Preserve Radbro, brief replies, grouped membership and history limits.
+  Prepare readable download recommendations under D-166, followed by the separate
+  source and spending review under D-146. D-244 explicitly covered the completed
+  November pull only; no standing analysis or publication authorization is inferred.
+  Private artifacts use /home/sandsharks/zforum/work/pull-20261202. This stage
+  makes no model calls and changes no published content or cutoff.
+
+- **F-301 — December 2 discovery verified; propose 102 source downloads.**
+  Fresh locked production backup passed integrity/foreign-key/schema checks,
+  archive/decompressed hashes and comparison with every live release: 408 topics,
+  16,021 posts, eight accounts, schema 12, no active import. Snapshot SHA-256:
+  4a5b68f4ed3bec29ec68d5b863b2d65ce10786748c19213711ddb787fdd6c25e.
+  Remote compressed transfer is 135,025,600 bytes; only its verified redundant
+  uncompressed transfer was removed. Production had 2.6 GiB free before copying.
+  Local baseline and archive use work/pull-20261202-production.sqlite[.gz].
+  Discovery through 2026-12-02T14:06:12.781Z used two matching sixteen-page
+  passes, 32 requests, no retries or rate limits: 422 source threads, 418 grouped
+  candidates and configured music exclusion 20456. Baseline hash is unchanged.
+  Recommend 102 topics / 107 source threads: 61 existing refreshes and 41 new
+  to the site, with 82 high and 20 normal priorities. New scope includes NU7.1
+  polling/consensus, grants elections, Tachyon, wallets, grant proposals and
+  infrastructure. Revived Orchard licensing and Ledger threads list 281 and
+  173 posts; separate their historical backfill and costs in the analysis review.
+  Selected existing topics show 246 positive listed-count differences; new topics
+  list 669 posts. These are metadata counts, not verified additions or estimates
+  of analysis work. Source review must establish current substance and attribution.
+  Defer 295 candidates without newer listed activity and 21 by reviewed scope:
+  retain the prior 19, the source-reviewed Directors 41618 with unchanged listing
+  activity, and newly surfaced general Antminer discussion 54884. The previously
+  deferred film festival has newer activity but remains a standalone creative
+  event at this listing-only checkpoint. Radbro 53916/54755/58709 has no newer
+  listed activity; retain its published versions. Keep brief replies in selected
+  downloads and all six grouped grants threads. No selected topic currently has
+  partial-history coverage; existing unselected history limits remain intact.
+  Canonical selection validation passed against a disposable writable copy, and
+  independent scope/count/baseline checks passed. Readable review:
+  work/pull-20261202-selection-review.txt; companion recommendations, proposed
+  selection, current-plan, baseline-verification and discovery-verification JSON
+  share that prefix. Discovery packet is under work/imports/
+  discovery-349474d0-9c19-4dc8-bdc6-be44d6fc6044/selection-review.json;
+  parsed SHA-256 f83a262ce54017990c3bbe6d04aef69e0dedad1c2b02ddbb479873b848210c07.
+  Await D-166 download selection, then inspect sources and present D-146 spending
+  review. No full-history download, forum-analysis call or publication occurred.
+
+- **D-252 — Approve December 2 recommended source downloads.**
+  User says "go ahead" in response to the concrete 102-topic download proposal.
+  Fetch exactly the 61 existing and 41 new topics in the hash-bound proposed
+  selection, keeping all 107 source threads and grouped/history constraints.
+  Reuse the verified local baseline and isolated draft; preserve resumable state.
+  Inspect additions, edits, unavailable posts and historical backfill, then prepare
+  readable source and analysis/spending reviews under D-146. This approval covers
+  downloads; no forum-analysis calls or publication are authorized yet.
+
+- **D-253 — Quarantine moved-post identities while completing source review.**
+  Download stopped after 46 topics at 59350: stored forum ID 264149 occupied
+  59350/28, while the current forum returns ID 264224 at that slot. Direct public
+  post checks confirm 264149 is now 59600/63 and 264224 is 59350/28. Both threads
+  are in the approved selection. Do not change production identity mappings or
+  overwrite the local index to bypass the collision. Preserve the failed audit,
+  frozen sources and all prior progress. For source review only, download both
+  affected histories but withhold their import_posts/import_topics registration;
+  record an explicit quarantine, exclude both from proposed analysis/publication,
+  and continue ordinary registration for unaffected topics. The private fetch
+  helper must assert this pull, these exact IDs and the recorded identity evidence.
+  Verify the held index/snapshots remain unchanged. This reduces executable scope;
+  it does not authorize analysis or settle how historical bookmarks/citations
+  should behave after the forum reuses a post number. Present that limitation
+  with the review and retain the two source downloads for later reconciliation.
+
+- **D-254 — Extend source identity quarantine to the ZECsy move.**
+  The guarded resume completed 68 source topics, then correctly rejected moved
+  forum ID 264100: old 56890/54 is now unavailable there and appears at 59743/3.
+  The new snapshot and existing index establish the move. Withhold registration
+  for destination 59743 as well; add both 56890 and 59743 to analysis/publication
+  deferrals so the moved discussion is not partially refreshed. Source 56890 was
+  already registered locally as hidden, which is legitimate source staging;
+  published tables remain unchanged. Quarantine registration now covers exactly
+  59350, 59600 and 59743. Four topics are held from proposed analysis/publication.
+  Keep all downloaded sources and failure records, resume only remaining sources,
+  and present the explicit reconciliation requirement with the spending review.
+
+- **F-302 — Complete December 2 source downloads and bounded analysis proposal.**
+  All 102 approved topics / 107 source threads were downloaded under run
+  a6b468b4-d0b6-4757-a856-dfbf97efd2f7. Fetch completed after two explicit identity
+  failures and guarded resumes under D-253/D-254; sources and failure audits were
+  retained. The canonical audit records 359 thread and 386 profile requests, no
+  HTTP retries/rate limits and zero model calls. Two additional read-only public
+  post-ID lookups established the election move. No source outside the approved
+  topic selection was added. All 26 protected tables and the baseline SHA-256
+  remain unchanged; integrity/foreign-key checks pass. All 17 hidden source
+  records have null body fields. Quarantine verification proves registration
+  for 59350, 59600 and 59743 was withheld and their index/snapshots unchanged;
+  56890's legitimate local hiding stays excluded from the analysis proposal too.
+  No production mappings, accounts, releases or cutoff changed.
+
+  Recommend 97 topics: 57 existing and 40 new, including one reuse-only topic
+  46658. Hold four topics for explicit moved-post reconciliation: election 59350,
+  candidate questions 59600, ZECsy 56890 and team-change 59743. Recommend deferring
+  Orchard licensing 41439: 280 visible posts from 2022 plus one brief recent Radbro
+  reference, with no substantive current licensing update. Retain its download;
+  this is separate from keeping brief replies and previously published Radbro.
+  Selected scope contains 568 additions: 332 after the previous site's November
+  29 refresh, 236 earlier originals; six text edits and no new unavailable slots.
+  Across all downloads eight old slots are unavailable, including moves in held
+  topics, so this is not eight independently deleted posts. Important edits include
+  Nozy's reduction to $115,000, added official NU7.1 poll questions, a moderator's
+  link to the later apology and the exception to claimed candidate support for
+  GitHub alternatives. All 102 topics have manual source qualification notes.
+
+  Proposal only: 212 fresh calls (98 summary/section/synthesis, 114 reply batches
+  for 390 posts), 255 total attempts including 43 contingency. Reuse 2,494 accepted
+  reply assessments and one summary; retain 337 dated originals without new
+  individual assessments. Same-model empirical samples include November 29:
+  4,448,071–7,208,699 input tokens and 684,455–1,298,323 output tokens, roughly
+  282–537 minutes. Cached input is a subset; ranges exclude retry tokens and
+  are not guarantees. One final-synthesis request size is unknown until sections
+  exist. No API billing/reset credits or model calls are authorized.
+  Readable files: work/pull-20261202-source-review.txt and
+  work/pull-20261202-analysis-review.txt. Matching JSON, source inspection/notes,
+  analysis-deferrals, fetch-verification and quarantine-verification are private
+  companions. Current plan is awaiting-analysis-approval, with analysis and
+  publication authorization false. Download approval D-252 is fulfilled; present
+  the scope, costs and four identity holds for the separate D-146 decision.
+
+- **D-255 — Approve bounded December 2 analysis for 97 topics.**
+  User explicitly approves the presented 97-topic plan and 255-attempt ceiling.
+  Execute exactly the recommended scope: 212 base calls with 43 contingency
+  attempts, retaining all paid outputs and counting retries/running submissions.
+  Preserve D-253/D-254's four identity holds and defer Orchard licensing 41439.
+  Set up a clean analysis database from the verified production baseline and
+  register only the 97 selected snapshots through the canonical identity guards.
+  Bind spending review to source hashes; retain per-job twice-upper and per-topic
+  150%-upper token ceilings and D-171/D-173 modest-overrun rules. Use ordinary
+  subscription access only, no API billing/reset credits. Review outputs and
+  report failures/unknown usage honestly. Approval is for analysis, not publication;
+  production remains unchanged pending a separate concrete deployment review.
+
+- **F-303 — Start December 2 approved analysis with preserved baseline.**
+  Prepared work/pull-20261202-analysis/zforum.sqlite from the fresh verified
+  production baseline, registering only the 97 approved topics / 102 threads
+  through canonical guards. All 26 protected tables and cutoff remain unchanged;
+  the four identity-held topics and 41439 are absent. Review file SHA-256:
+  7d7f5c0f7f07982302721cb9febae3555b3281705bee61277f15dd8ce125712e.
+  Spending policy binds the 255-attempt cap and estimated token guards to all
+  selected source hashes, with zero initial attempts/holds. Ordinary subscription
+  usage is available; initial account-wide quota readings were 2–3% (not pull-only).
+  Bounded tmux session pull-20261202 started at 22:22 UTC using the existing
+  subscription runner, periodic quota checks and a 12-hour outer deadline.
+  Main log: work/pull-20261202-analysis.log; execution report and analysis-plan
+  share that prefix. Use work/pull-20261124-pilot-status.mjs with the analysis-plan
+  path for current counters; never restart setup or reset allowances. At 22:24,
+  one topic was analyzed, two jobs accepted, one in flight, no rejection/failure/
+  unknown usage/hold. Reviewed the first candidate against source notes using
+  work/inspect-pull-results.mjs; editorial notes bind exact candidate hashes.
+  Continue monitoring and reviewing, then validate and prepare results for
+  publication review. Analysis approval D-255 does not authorize deployment.
+
+- **F-304 — Review preliminary source scan and first ten December 2 candidates.**
+  The source-only scan contains 70 findings at eight post locations. Reviewed
+  every distinct context and affected source post: ordinary zero-width spaces
+  in workshop/community prose, emoji joiners, word joiners in a shrug, and a
+  negative JWT-credentials comment in a quoted BTCPay Docker example. No source
+  command was executed. Private source-scan-review.json records exact findings,
+  source digest and report hash; acknowledgment remains false. Final candidate
+  scan review is still required because generated fields can add findings.
+  All ten completed candidates have SHA-bound editorial notes covering summary
+  points, question cards, evidence limits and review flags. Nym's narrative
+  versus milestone beta budget and audit-sequencing discrepancies were checked
+  directly against the source and are accurately preserved. The Coin Wallet
+  rubric-file access flag is a process note; the complete rubric was inline.
+  At 22:41 UTC, 22 of 255 attempts were used, 21 accepted and one running, with
+  no rejected/failed attempts, unknown usage or spending holds. The most recent
+  account-wide quota reading was 4%; it is not pull-only consumption. Continue
+  the existing bounded tmux run, preserving all outputs and the total allowance.
+  No publication or production change has occurred.
+
+- **F-305 — Review 25 December 2 candidates while analysis continues.**
+  At 23:11 UTC, analysis completed 25 of 97 topics, with 52 of 255 attempts used:
+  51 accepted and one running, no rejected/failed attempts, unknown usage or
+  spending holds. The 23:08 account-wide weekly quota reading was 5% used.
+  All 25 completed candidate hashes have editorial notes covering overviews,
+  points, question cards and review flags. Checked that FPF's receipt-only reply
+  is not a substantive answer or an admission; budget queries are not findings
+  of misconduct; Zignal's stale-tip limitations and unbuilt safeguards remain;
+  zUSD is an undeployed draft with custody/freeze risks; Zinder's 8x wallet-restore
+  throughput is distinguished from its 6x index-building comparison; and the
+  consensus-branch-ID supply rebuttal is retained beside attributed allegations.
+  No editorial changes or extra analysis calls were required for these reviews.
+  Continue the existing run and review remaining candidates, then run the
+  prefix-aware results validator. Publication remains unauthorized under D-255.
+
+- **D-256 — Accept a reviewed summary consolidation in December 2 grant minutes.**
+  Candidate 59204 adds the new discretionary-budget inquiry and dashboard reply
+  as point p21 and question q7. To stay within the existing 20-point/six-question
+  summary bounds, it folds old q6 and p20 (Malawi events and PodZcash) into q3's
+  education section. Reviewed the old and new summaries: both proposal amounts,
+  purposes, pending status, absence of committee evaluation and acceptance
+  questions remain explicit in q3. All other old point IDs and their first
+  citations are retained. Accept this deliberate consolidation rather than
+  dropping the new accountability discussion or fabricating a seventh question.
+  The $5,000 retrospective explorer award remains; the old $5,502 requested
+  reimbursement detail is omitted from the concise point, not revised as a fact.
+  Budget-rule claims and the dashboard's bug-bounty characterization remain
+  attributed, and the thread supplies no verified spending total or breach.
+  This is editorial acceptance of an existing paid result, with no new model
+  call, scope expansion, spending allowance or publication authorization.
+
+- **F-306 — Review 41 December 2 candidates and the first bounded retry.**
+  At 23:52 UTC, 41 of 97 topics were analyzed and reviewed, with 84 of 255
+  attempts used: 82 accepted, one rejected and one running. No failed attempt,
+  unknown usage or spending hold is present. The 23:39 account-wide quota
+  reading was 7% used. ShieldGive 59761's first summary failed the earliest-cite
+  rule for point 7; the ordinary retry corrected it and was accepted. Both
+  attempts and their measured usage remain recorded. Its seven-post assessment
+  completed normally after about five minutes; it was not restarted.
+  All 41 candidates have current SHA-bound editorial notes. The added private
+  inspect-summary-continuity.mjs helper compares existing point IDs, first cites
+  and removed question IDs against the production baseline. Among the 11
+  completed existing summaries at the last check, only D-256's deliberate
+  consolidation differed; no other removed point or changed first cite appeared.
+  Latest reviews preserve PGPZ's corrections and contested allegations, Speak-Ez
+  budget/adoption qualifications, the Sapling draft's undated status, Tachyon
+  introduction privacy limits, and ShieldGive's local-demo/testnet/mainnet gap.
+  The source-only scan review remains preliminary and unacknowledged. Continue
+  the running job, remaining editorial review and final validation under D-255;
+  publication still requires a separate reviewed decision.
+
+- **F-307 — Review 53 December 2 candidates through early December 3.**
+  At 00:35 UTC, 53 of 97 topics were analyzed and reviewed; 112 of 255 attempts
+  were used, with 109 accepted, one rejected and two running. No failed call,
+  unknown usage or spending hold is present. The 00:26 account-wide weekly
+  quota reading was 11% used; it includes activity outside this pull.
+  Current SHA-bound editorial notes cover every completed overview, point,
+  question card and review flag. Zunker Post retains its PCZT size correction,
+  pending deployment/specification distinctions, multi-device limitations and
+  Tor retry denominator/privacy qualifications. Zecfund.me preserves pending
+  audit and misuse questions, donation-only/community-ownership intentions and
+  the 14-campaign heading versus 13 supplied links. Directly inspected both
+  topics' latest reply assessments against their original text as well.
+  Candidate 59760 retains the USD/CAD salary-comparison mismatch and competing
+  committee-duty arguments without turning budget questions into misconduct.
+  Other recent reviews preserve BTCPay alpha/access warnings, Türkiye grant
+  chronology and attributed adoption reports, wallet compatibility uncertainty,
+  and candidate statements versus established committee policy. Among 19
+  completed existing summaries checked at 00:29, only D-256's consolidation
+  removed old point/question IDs; no changed first citation appeared.
+  Continue the existing bounded tmux run without resetting attempts, complete
+  editorial review and final validation, then prepare a concrete publication
+  review. No final scan acknowledgment, staging publication or production
+  publication has occurred; D-255 remains analysis-only authorization.
+
+- **F-308 — Review 65 December 2 candidates and verify rubric inclusion.**
+  At 01:12 UTC on December 3, 65 of 97 topics were analyzed and reviewed,
+  using 137 of 255 attempts: 135 accepted, one rejected and one running.
+  No failed call, unknown usage or spending hold is present. The 01:01
+  account-wide weekly quota reading was 12% used, not pull-only consumption.
+  All completed artifacts have current SHA-bound editorial notes. Reviewed
+  NU7.1 authority/funding arguments and engineering-versus-activation limits;
+  Artkor's reported expenses and disputed bounty classification; pending
+  Foundation election-data analysis; regional grant and recording updates;
+  miner participation/upgrade caveats; revised candidate funding positions;
+  Cake Wallet sync/IP/Tor distinctions; ZChat's unaudited release and planned
+  fixes; ROZO's unanswered wallet-account linkage; and reported moderation
+  changes versus unimplemented proposals. No editorial regeneration was needed.
+  ZChat's new assessments report inability to open the rubric file. Inspected
+  the recorded marks request: it includes the complete current marks prompt
+  and rubric verbatim; the accepted artifact's prompt hash also matches.
+  Retain these process warnings and paid outputs rather than repeat analysis.
+  The continuity check now covers 28 completed existing summaries; D-256 is
+  still the only removed point/question consolidation, with no changed first
+  citations. Resources checked at 00:58: about 210 GB disk free and 14 GiB RAM
+  available, with no memory pressure. Continue the same bounded tmux run and
+  remaining review/final validation. No final scan acknowledgment or publication
+  has occurred; D-255 does not authorize production publication.
+
+- **F-309 — Review 75 December 2 candidates with source qualifications intact.**
+  At 01:48 UTC on December 3, 75 of 97 topics were analyzed and reviewed.
+  Of 161 used attempts (255 allowed), 159 were accepted, one rejected and one
+  running; no failed call, unknown usage or hold is present. The latest observed
+  account-wide weekly quota was 15% used at 01:36, not pull-only consumption.
+  Reviews preserve the moderator-award amount reservation, Zillions license and
+  closed-indexer limits, competing regional-reserve/banking arguments, Konclave
+  benchmark corrections and pending scope review, and PGPZ proposal/staff-guidance/
+  litigation distinctions. India and Nigeria activity reports retain inconsistent
+  counts and attribution rather than infer lasting adoption. Türkiye's December 8
+  next phase is prospective, and Mumbai hackathon mentor support confirms one
+  continuing project without establishing all retention or accounting outcomes.
+  Community mining retains the difference between the $20 million operation and
+  a reported $18,000 toolkit application; linked topic 59869 was not downloaded
+  or added to the approved analysis scope. All completed candidate hashes have
+  editorial notes; no editorial regeneration has been required. For summaries
+  inspected before reply completion (59776, 59695, 54762), assertions verified
+  that final card/headline/overview/points/questions match the reviewed summary
+  artifact, then final reply review flags were inspected before recording review.
+  Continuity checks cover 37 completed existing summaries. D-256 remains the
+  only removed point/question consolidation, with no changed first citations.
+  Continue existing bounded analysis and review, then final source/candidate
+  validation and scan review. Publication and final scan acknowledgment have
+  not occurred; production remains unchanged under analysis-only D-255.
+
+- **F-310 — Review 83 December 2 candidates and preserve later corrections.**
+  At 02:27 UTC on December 3, 83 of 97 topics were analyzed and reviewed,
+  with 182 of 255 attempts used: 179 accepted, two rejected and one running.
+  No failed call, unknown usage or spending hold is present. NU7.1 poll-results
+  topic 59819's first summary failed the earliest-citation rule for point 14;
+  its ordinary retry corrected the citation and passed. Both attempts and all
+  measured usage remain recorded. The latest account-wide weekly quota reading
+  was 18% used at 02:23; ordinary subscription access remains available.
+  All completed candidates have current SHA-bound editorial notes. Reviews
+  distinguish poll counts from people and activation authority, GitHub support
+  exceptions from dependable access, and the January upgrade's proposed changes
+  from tested readiness. Sapling retains the difference between stopping deposits
+  and freezing withdrawals, disputed mathematical/security claims, and explicitly
+  unestablished governance allegations. Nozy uses the corrected $115,000 request,
+  excluding hosting fees, without mistaking integration usage for a security audit.
+  Konclave preserves coordinator-dependent approval integrity, unbuilt grant design,
+  untested emergency spending and the warning against significant funds. Brazil's
+  reported milestones, repository publication and traffic remain qualified; the
+  creator campaign cancellation and unanswered regional reserve are explicit.
+  Brazil's final summary exactly matches the full artifact read while replies ran;
+  final reply flags were inspected afterward. Continuity checks cover 42 refreshed
+  summaries: only D-256's consolidation removes old IDs, with no changed first cites.
+  The remaining originals in 59522 were checked directly, including the explicit
+  apology in post 45; its summary is still running and has not yet been reviewed.
+  Staging is healthy, but its actual rendered candidate preview requires the
+  separate scan acknowledgment. Prepare the nonpublishing rehearsal and concrete
+  findings review first; do not manufacture acknowledgment or reuse D-244's
+  task-specific publication authorization. No publication-helper change was made.
+
+- **F-311 — Review 90 December 2 candidates, including the late apology.**
+  At 02:48 UTC on December 3, 90 of 97 topics were analyzed and reviewed.
+  There were 194 of 255 attempts used: 191 accepted, two rejected, one running,
+  no failed call, no unknown usage and no hold. All 90 final artifacts have
+  SHA-bound editorial notes. The continuity check covers 51 existing summaries;
+  D-256 remains the only removed-ID consolidation, with no changed first cites.
+  Topic 59522 includes the explicit apology, knowing harm, displaced anger and
+  promise not to repeat the misgendering; it does not infer acceptance or settle
+  unrelated claims. PGPZ 57134 updates earlier pending milestones while preserving
+  the substituted webinar and absence of a separate committee acceptance.
+  The unchanged newcomer-access topic 46658 reuses accepted work without model
+  calls. Zcast and Barcelona retain recording/announcement and adoption limits,
+  and Barcelona's cancelled event chronology is not silently reconciled.
+  AV Club 53913 distinguishes recordings, releases, source consent, remaining
+  uploads, unfinished email and pending prize payments. Its older restore tests
+  are not represented as a fresh November drill. Verified the exact new marks
+  requests for both 53913 and 57218 contain the complete canonical rubric and
+  match the accepted prompt hash; retained filesystem-access process warnings
+  without regenerating paid outputs. The Daily 57219 includes the 18-candidate
+  correction and earlier draft/funding/grant corrections, preserving conflicting
+  dates, treasury destinations and Sapling balances. External market, regulatory,
+  security and misconduct claims remain qualified. For summaries reviewed before
+  replies finished, final summary fields were asserted equal before final flags
+  were read and review recorded. Continue the same bounded run for seven remaining
+  topics, then final validation and nonpublishing rehearsal. No scan acknowledgment
+  or publication has occurred.
+
+- **F-312 — Review 95 December 2 candidates before the final governance topics.**
+  At 03:12 UTC on December 3, 95 of 97 topics were analyzed and reviewed;
+  206 of 255 attempts were used, with 203 accepted, two rejected and one running.
+  No failure, unknown usage or hold is present. Latest observed account-wide
+  weekly usage was 20% at 02:54, with ordinary subscription access available.
+  ZecHub retains separate approved/rejected DAO decisions, unresolved support
+  cases and audit status, and the limits of image-only KPI comparisons.
+  Shielded Labs' Epoch staffing update is not evidence of achieved universal
+  security; donor, governance and deployment claims remain qualified. Zkool's
+  official-wallet-list omission remains unexplained; recovery reports do not
+  establish universal compatibility or safe seedless sideloading. Ledger's new
+  topic preserves 153 dated originals without individual assessments and includes
+  20 eligible assessments. Its desktop delivery is distinct from grant acceptance,
+  original versus formal scope remains unresolved, and internal reviews do not
+  establish the promised external audit. Moderation 45371 preserves competing
+  allegations and denials; directly checked the three new originals and confirmed
+  the responding moderator against the earlier welcome announcement, without
+  assigning responsibility for the disputed action. Final summary equality and
+  all flags were checked before recording each SHA-bound editorial note.
+  Continuity checks now cover 55 existing summaries, with only D-256's accepted
+  consolidation and no changed first cites. Poll-process 58906 is running; the
+  six-thread grants group remains. Continue final review and validation, then
+  prepare the concrete acknowledgment/publication proposal without publishing.
+
+- **F-313 — Complete December 2 analysis, review and nonpublishing rehearsal.**
+  Analysis exited zero at 03:31 UTC December 3: all 97 topics complete, 215 of
+  255 approved attempts used, 212 accepted and three rejected, with no failed
+  calls, unknown usage or holds. Measured input is 5,581,465 tokens (2,331,648
+  cached, included in input), output 987,395; total 6,568,860. Final account-wide
+  weekly reading was 23%, not pull-only consumption. The third rejection was
+  58906's opening assessment using an invalid conditional claim-type label;
+  the retry fixed only that post and retained three accepted assessments exactly.
+  Two earlier summary retries corrected earliest citations. No editorial
+  regeneration, additional scope or spending extension was required.
+
+  All 97 final candidates have SHA-bound editorial notes covering summaries,
+  question cards and review flags. Continuity checks cover all 57 existing
+  summaries. Besides D-256's recorded consolidation, ZCG p16 keeps its exact
+  wording and ID but corrects its first citation from 58656/1 to /37: the former
+  already removed the proposal text and only links it, while /37 explicitly
+  explains the new adoption requirement alongside the existing process. Read
+  both originals; the first-appearance timestamp follows the corrected cite.
+  Poll-process 58906 retains source wording expanding NSM as Network Security
+  Mechanism; this is not a verified official expansion. Final reviews preserve
+  limited polling/dashboard evidence, withdrawals, later corrections/apologies,
+  competing positions, conditional legal/runway claims and unresolved outcomes.
+  There are 611 flagged posts with 727 reasons, including retained assessments:
+  684 content/context reasons and 43 rubric-file-access process reasons. Checked
+  all 115 actual saved reply requests, including the retry: exact request hashes
+  match and each contains the complete canonical prompt/rubric. A reconstructed
+  request differs because its delimiter is random; the saved-request verification
+  resolved that check without a model call. Warnings and paid outputs are retained.
+
+  Canonical validation passed all 97 frozen source hashes, exact raw/authored/
+  segmented text and null hidden fields; all 26 protected tables and the full-poll
+  cutoff are unchanged. Prepared catalog: 448 topics, 16,587 posts, 40 new topics,
+  57 refreshed and 351 retained. There are 568 additions and two already-hidden
+  slots absent from the fresh ZCG snapshot (58515/142, 58656/145), a net 566 posts.
+  Latest content refresh would be December 2, 14:49:08.727 UTC. Canonical staging
+  into an isolated baseline copy passed integrity/foreign-key checks, catalog
+  counts, exact candidate scan and preservation of 24 protected tables/cutoff;
+  source-pull/revision records are the expected additions. No publishing occurred.
+  Rehearsal: work/rehearsals/pull-20261202-Rxog3l/zforum.sqlite.
+  Prepared-bundle SHA-256:
+  b4ee41c18ab0348eb0e76a132883be040e982acbdcb87874c4d670a2110a1bd1.
+
+  Final scan contains 156 matches across eight source posts and one candidate
+  evidence note. All 70 original source findings equal the preliminary reviewed
+  findings. Read all distinct final contexts: formatting/emoji characters,
+  repeated exact evidence, a negative JWT-credentials comment in a Docker example,
+  and 59826's statement that a linked discussion is not supplied. That last
+  evidence limitation is not an instruction to exclude material. No source
+  commands or embedded instructions were followed. Exact report/candidate hashes,
+  findings and editorial notes are bound in
+  work/release-20261202-content-review.json; acknowledgment remains false.
+
+  Readable proposal: work/pull-20261202-publication-review.txt, with JSON evidence.
+  Full topic results: work/pull-20261202-results-review.txt. Plans are marked
+  reviewed-awaiting-staging-approval. Preserve four identity holds and the old
+  Orchard-license deferral; do not overwrite identity mappings. D-255 authorizes
+  analysis only. Next obtain acknowledgment of the exact reviewed scan and
+  authorization to publish to authenticated staging, then actual-app API/browser
+  checks and user review. Production requires separate explicit approval under
+  CLAUDE.md/D-235, publication through deployer tmux, fresh backup, live checks
+  and verified offsite restore. Staging's rendered candidate and production
+  publication have not run. Main remains unchanged; no external task was closed.
+
+- **D-257 — Start December 6 discovery while preserving the unpublished pull.**
+  User requests a pull now. Upstream was fetched and has no incoming changes;
+  local main remains 3089145. Create content/pull-20261206 from main and retain
+  the December 2 progress ledger from its preserved, unmerged branch. The 97
+  reviewed candidates and all paid analysis remain unchanged and unpublished.
+  Take a fresh consistent production snapshot and verify its hashes, integrity,
+  live releases and cutoff before listing-only discovery. Compare newer listings
+  with both production and December 2 candidate snapshots; propose reuse of
+  unchanged prepared work, with exact reuse confirmed after approved downloads.
+  Preserve the four identity holds, grouped membership, partial-history limits,
+  Radbro content and prior scope decisions unless new evidence changes the
+  recommendation. Present a readable download selection under D-166, followed
+  by a separate source/spending review under D-146. This request does not
+  acknowledge the prior scan, authorize new model jobs or authorize publication.
+  Private artifacts use work/pull-20261206. No production content changes.
