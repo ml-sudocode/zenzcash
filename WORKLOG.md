@@ -8003,3 +8003,17 @@ Its original D-181 identifier overlaps the independently maintained server log.
   acknowledgment, merge/push or production publication authorized. After approval,
   isolate exactly the 85-topic new analysis subset and keep the disjoint 61-topic
   carry bundle separate; never run the unfiltered 149-topic download run for analysis.
+
+- **D-259 — Approve December 6 analysis scope and spending proposal.**
+  User approved the F-316 proposal. Analyze exactly its 85 recommended topics using
+  gpt-6.1-sol with two reply workers: 185 planned new calls and a total ceiling of
+  222 attempts, including corrections and additional synthesis merges. Retain the
+  61 source-identical reviewed December 2 topics separately and the 15 validated
+  exact-input cached jobs. Three historical bump-only topics remain deferred;
+  the four identity-conflict topics remain held with the next-pull reminder intact.
+  Bind authorization to the reviewed JSON/snapshot hashes before execution, prepare
+  an isolated scoped analysis database, and preserve attempt totals across resumes.
+  Use normal per-job/per-topic anomaly guards and subscription-only authentication;
+  no API billing/reset credits. Review resulting candidates and prepare publication
+  evidence afterward. This approval does not authorize scan acknowledgment,
+  production publication, merge or push.
