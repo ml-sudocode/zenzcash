@@ -8135,3 +8135,37 @@ Its original D-181 identifier overlaps the independently maintained server log.
   deployer tmux. No further approval is needed for these authorized steps; stop
   to investigate an actual mismatch rather than broadening content or analysis.
   No additional forum fetch or model analysis is authorized by this publication.
+
+- **F-320 — Verify combined local publication and prepare private staging.**
+  D-260 acknowledgment/approval artifacts bind both unchanged content bundles.
+  Extended the existing private preparation, publication and restore helpers for
+  two sequential batches, retaining canonical transfer/publish, no-fetch/no-model
+  guards, exact scan checks and personal/history preservation checks. Syntax
+  checks passed. Local publication finished at 06:22 UTC December 7, with 431
+  topics after carry-forward and 479 after current analysis; final 17,136 posts.
+  All 15 personal tables are identical and prior rows in four history tables
+  remain. Source code and production image are unchanged.
+
+  Local APIs match all release IDs and 152 full selected/retained topic samples;
+  hidden fields, authentication availability and runtime HTML checks pass.
+  Browser checks pass at 1600x1100 and 390x844 with no exceptions or horizontal
+  overflow. Inspected catalog, withdrawn-endorsement discussion and phone views.
+  Visible refresh is December 6, 04:05 AM UTC. Initial local startup used the
+  runtime subdirectory instead of the required site root; corrected the startup
+  argument, with no application change. An API test fixture incorrectly named
+  excluded/unpublished 41439 as a retained sample; its expected 404 exposed the
+  mistake. Replaced only that sample with published unchanged 16827, verified all
+  retained samples belong to the baseline, and reran the full API check. Original
+  approval fixture preserved. No content, bundle or publication checks weakened.
+
+  Production and staging preflight match all 408 baseline releases and 114
+  runtime source files; no active imports. Production has eight accounts and
+  2.4 GiB free, staging two accounts. The old November app token was rejected;
+  the existing current Fly login works without user reauthentication. Production
+  machine e823213f175598 remains started on its existing 3 GiB image. Transfer
+  hashes match both bundles and helpers. Updated approval SHA-256 after the
+  sample-only correction is
+  17f60260480b31b5083e254b52dc40de585a4ed4757bc1184a653ba7026d0f2c.
+  Files enter staging as its app user; default docker-copy ownership was corrected
+  for the two initial preflight files. Private staging publication is running in
+  deployer tmux with a fresh backup and import lock. Production is unchanged.
