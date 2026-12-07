@@ -8122,3 +8122,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   publication rehearsal, staging/browser checks, fresh production backup/baseline,
   account preservation and post-publication backup restoration checks. Each batch
   publishes atomically; the pair is not one transaction. No app/schema change.
+
+- **D-260 — Approve publication of both reviewed December 6 content batches.**
+  User replied "Yes publish" to the F-319 publication proposal. This authorizes
+  operator acknowledgment of the exact reviewed scan findings and publication
+  of the 61-topic carry batch and 85-topic corrected analysis batch through the
+  established local rehearsal, private staging and production workflow. Preserve
+  both bundle hashes recorded in F-319, accounts, user data and historical rows.
+  Verify the combined 479-topic/17,136-post catalog, visible December 6 refresh,
+  browser behavior, fresh production backup/baseline and offsite backup restore.
+  Merge the reviewed content-work branch into main and run production work in
+  deployer tmux. No further approval is needed for these authorized steps; stop
+  to investigate an actual mismatch rather than broadening content or analysis.
+  No additional forum fetch or model analysis is authorized by this publication.
