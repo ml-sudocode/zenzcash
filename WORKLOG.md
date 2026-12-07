@@ -8193,3 +8193,41 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Merge the reviewed notes branch to main and publish under D-260 in deployer
   tmux, with the fresh backup and preservation assertions, then verify live
   content/browser behavior and the new downloaded offsite backup restore.
+
+- **F-322 — Publish and verify both December 6 batches in production.**
+  Main was fast-forwarded to b3c247d and pushed before production work ran in
+  deployer tmux under D-260. Both batches published successfully, exit zero,
+  finishing December 7 at 06:31:57 UTC. Final catalog: 479 topics, 17,136 posts;
+  71 new topics, 75 refreshed, 333 retained. All eight accounts and 15 personal
+  tables are unchanged; prior rows in four history tables remain. Fresh backup
+  /data/backups/release-20261206-before.sqlite matches the reviewed baseline
+  SHA-256 273b23db2b8b5bea2875b161209b40606b9d0e0988dddd6d93c92f8ebc25cc9f.
+  The existing machine/image remains started; no app or schema deployment.
+
+  Live verification matches all 479 release IDs and 152 full-content comparisons.
+  Health, runtime, hidden-field and authentication-availability checks pass.
+  Desktop 1600x1100 and phone 390x844 checks pass without runtime exceptions or
+  horizontal overflow; catalog, grant qualification and phone screenshots were
+  inspected. Visible latest content refresh is December 6, 04:05 AM UTC;
+  full-poll cutoff remains 2026-11-06T03:51:56.235Z for this selective pull.
+  These checks do not exercise a real user's passkey sign-in.
+
+  Offsite backup completed at 06:34:40 UTC with key
+  zforum/2026-12-07T06-32-46.404Z-efe8d020-704d-446f-8a6a-b60ab1edb977.tar.gz
+  and SHA-256 4da040fd651e97371627231bb60c0ffe9a4e39e6be2e2565a399c06f01677018.
+  Downloaded 457,843,656 bytes and restored locally at 06:35:46 UTC: integrity,
+  foreign keys, schema 12, all releases, eight accounts and both complete import
+  runs with exact scan acknowledgments/artifacts passed. Temporary extraction
+  removed. After remote and local archive hashes matched, removed only the new
+  redundant /data/transfers/release-20261206-offsite.tar.gz verification copy;
+  canonical offsite object, local archive and all /data/backups remain. Final
+  production free space is 1,681,997,824 bytes (about 1.57 GiB).
+
+  Readable outcome: work/release-20261206-publication-review.txt; structured
+  evidence: work/release-20261206-final-report.json, -published.json,
+  -production-verification.json, -production-browser.json and -restored.json.
+  Both private plan statuses now record publication; historical approval reviews
+  remain intact. No additional model analysis or forum fetching occurred.
+  Identity holds 56890/59743/59350/59600 and Orchard exclusion 41439 remain;
+  bump-only deferrals 37792/39992/42788 remain. At the START of the next pull,
+  remind the user to address the post-identity issue, as requested under D-258.
