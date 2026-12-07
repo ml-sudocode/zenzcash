@@ -8068,3 +8068,57 @@ Its original D-181 identifier overlaps the independently maintained server log.
   hand or reset attempts. Validate and review the replacement before application.
   Existing paid outputs and the original December 2 bundle remain preserved.
   Production publication, scan acknowledgment, merge and push remain unauthorized.
+
+- **F-319 — Prepare the combined December 6 publication review.**
+  Completed the F-318 correction using one D-259 attempt and the existing private
+  correction helper extended to reuse sectioned-summary provenance. The accepted
+  replacement changes exactly ZCG p16's first citation to 58656/37 and its derived
+  first_at; full parsed-candidate comparison proves all other content, original
+  posts and reply assessments identical. Original records remain preserved.
+  Total 189/222 attempts, 186 accepted and three rejected; no unknown usage or
+  holds. Input 5,033,565 (2,252,032 cached included), output 953,538; total 5,987,103.
+  The correction used 174,113 input-plus-output tokens and 194.6 model seconds.
+
+  All 85 candidates now have SHA-bound targeted editorial notes: overviews,
+  source-change-linked points, issue statuses, source qualifications and new
+  uncertainty reasons, with selected complete question cards and originals.
+  External links and image contents were not independently inspected. Read 105
+  new uncertainty records; 394 records exactly match prior reviewed or published
+  flags. All 100 saved marks requests have matching request hashes and the exact
+  complete canonical prompt/rubric despite some file-access warnings.
+  Continuity review accepts PGPZ 56324 p20's consolidation into q6 evidence:
+  nonbinding US–UK cooperation, conditional New York–Wyoming review and
+  international compliance qualifications remain. New p21 fits the 20-point
+  limit. Other first-cite changes in ZCG p4, 59402 p3 and 59695 p6 point to the
+  substantive argument, candidate acceptance or answer rather than an earlier
+  draft notice, nomination or question. No manual model-output rewriting.
+
+  Repeated canonical validation and import staging after the correction passed;
+  all 26 analysis and 24 staging protected tables and the cutoff remain unchanged.
+  Exact carry-bundle editorial hashes and original December 2 bundle hash pass.
+  Combined 146 selected topics yield 479 topics and 17,136 posts: 71 new,
+  75 refreshed, 333 untouched, net 1,115 posts. Latest content refresh will be
+  2026-12-06T04:05:06.997Z. Carry 61 and new-analysis 85 remain separate bundles
+  with disjoint topic IDs, original run IDs and real production baselines.
+
+  Reviewed all distinct contexts in 241 new-batch scan findings; the final scan
+  has exactly the same findings as the pre-correction rehearsal. The carry batch
+  has 57 findings, an exact subset of the prior reviewed report. The 298 repeated
+  findings concern invisible formatting, emoji/word joiners, a quoted negative
+  JWT comment and an unavailable-discussion statement. No unresolved scan concern
+  identified; this does not establish absence of all injection or semantic errors.
+  No source commands executed, links followed, or scan acknowledgment recorded.
+
+  Readable approval packet: work/pull-20261206-publication-review.txt. Exact
+  bindings: work/pull-20261206-final-verification.json and
+  work/release-20261206-content-review.json, plus carry-content-review and
+  independent rehearsal proofs. New bundle SHA-256:
+  6cecc03eb9d14bc5970877a669f0746172d563aae98255b1a4d12fc0ca3c2839.
+  Carry bundle SHA-256:
+  43a8322bc4ed62d3eb73b456d180db4ae7bab1c28d57aec9ed42d91c5ccace03.
+  Plan status is ready-for-publication-review. Publication, rendered application
+  preview, merge/push and production deployment have not occurred. Next approval
+  must cover scan acknowledgment and both batches, then actual full-catalog
+  publication rehearsal, staging/browser checks, fresh production backup/baseline,
+  account preservation and post-publication backup restoration checks. Each batch
+  publishes atomically; the pair is not one transaction. No app/schema change.
