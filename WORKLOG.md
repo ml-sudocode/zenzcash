@@ -8043,3 +8043,28 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Initial ETA from tiny first-topic samples is not representative; retain F-316's
   broader estimate until enough mixed-size jobs finish. Continue editorial review
   and publication preparation after completion; publication remains unauthorized.
+
+- **F-318 — Verify completed December 6 analysis and resume editorial checks.**
+  Worker exited zero at 09:18:11 UTC December 6: all 85 topics analyzed,
+  188 of 222 authorized attempts, 185 accepted and three rejected; no failures,
+  unknown usage or spending holds. Input 4,868,985 (including 2,243,584 cached),
+  output 944,005, total 5,812,990 tokens. Analysis elapsed about five hours.
+  The background worker completed; editorial review did not run automatically.
+  December 7 canonical validation passed exact source and hidden-field checks,
+  all 26 protected tables and the unchanged cutoff. Isolated canonical staging
+  passed with 24 protected tables unchanged and no acknowledgment/publication.
+  Its 456-topic/16,961-post projection covers only the 85-topic bundle, not the
+  disjoint 61-topic carry bundle; a combined projection remains required.
+
+  Reviewed the 85 overviews and new-source-linked points against bound source
+  notes, including revised budgets, withdrawals, unavailable posts, conditional
+  security claims and future delivery. Full uncertainty-flag/scan review and
+  final publication preparation remain incomplete. ZCG p16 reverted F-313's
+  citation correction to 58656/1, whose proposal text is still removed. Read
+  /1 and /37 again: /37 supplies the adoption requirement. Use D-259's remaining
+  allowance for a bounded summary-only correction preserving other supported
+  content, all source records and reply assessments, with recorded model
+  provenance. Reuse the paid section summaries; do not alter model outputs by
+  hand or reset attempts. Validate and review the replacement before application.
+  Existing paid outputs and the original December 2 bundle remain preserved.
+  Production publication, scan acknowledgment, merge and push remain unauthorized.
