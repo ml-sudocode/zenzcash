@@ -8169,3 +8169,27 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Files enter staging as its app user; default docker-copy ownership was corrected
   for the two initial preflight files. Private staging publication is running in
   deployer tmux with a fresh backup and import lock. Production is unchanged.
+
+- **F-321 — Verify staging and proceed to approved production publication.**
+  Staging exited zero after both batches at 06:27:51 UTC December 7. All 479
+  release IDs match local rehearsal; 17,136 posts, two staging accounts, all
+  15 personal tables unchanged and prior rows in four history tables preserved.
+  Its 152 full-content API comparisons, hidden-field/runtime/authentication
+  checks and public 401 gate passed. Desktop 1600x1100 and phone 390x844 browser
+  checks pass without exceptions or horizontal overflow; catalog/phone screenshots
+  inspected. Browser access used D-250's temporary loopback forward to the actual
+  staging app; public passkey flows were not exercised. Forward and local server
+  are now stopped. No application or image changes.
+
+  To provide temporary room for a fresh database copy plus offsite archive,
+  removed only two redundant November 29 files from production /data/transfers:
+  release-20261129-offsite.tar.gz (411,355,033 bytes) and
+  pull-20261129-prepared.json (130,861,014 bytes). Before removal, remote SHA-256
+  matched the preserved local copies exactly: 9cf58d5756c4810f3b32e8f51a1982f18de60b62f9864d8c6591b5fd7a1b33cd
+  and 22ee36c88300cd1c13b6ab93bc46491c28cc2b992de363e045636eb79508bbdb.
+  The canonical offsite object, local verification archive and all actual
+  /data/backups files remain. Production has 2.7 GiB free after cleanup.
+  Both new bundles, approval, rehearsal and helper transfer hashes are verified.
+  Merge the reviewed notes branch to main and publish under D-260 in deployer
+  tmux, with the fresh backup and preservation assertions, then verify live
+  content/browser behavior and the new downloaded offsite backup restore.
