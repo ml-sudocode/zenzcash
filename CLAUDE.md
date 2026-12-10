@@ -329,7 +329,7 @@ The deployment checkout is `/home/sandsharks/zforum` on main; the staging worktr
 is `/home/sandsharks/zenzcash-sandlab` on the current change branch. They share Git
 history but have separate checked-out files. Keep the deployment checkout on main.
 
-**ClickUp task updates (D-274).** Write updates only in comments on the relevant
+**ClickUp task updates (D-236 amendment).** Write updates only in comments on the relevant
 task so teammates can follow the timestamped history. Link the task and write one
 short, plain-language sentence saying what you did and the outcome. Identify a
 proposal, staging preview or blocker as such. Verify the comment was posted.

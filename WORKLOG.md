@@ -8746,11 +8746,26 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Sandvm changes are committed locally at d8f87e9; that repository has no remote.
 ## 2026-12-10 — ClickUp task updates
 
-- **D-274 — Keep ClickUp updates in task comments.** The user wants a timestamped
+- **D-236 amendment — Keep ClickUp updates in task comments.** The user wants a timestamped
   history of the work on each task. For each update, link the task and say in one
   short sentence what you did and the outcome. This supersedes the channel recap
   in D-236. Leave the description and status to the user.
 
-- **D-275 — Preview discussion search on staging.** Search published originals
+- **D-277 — Preview discussion search on staging.** Search published originals
   and summaries across topics with snippets, dates and links to source posts.
   Evaluate whether readers find a remembered answer and how long it takes.
+
+- **F-336 — Verify discussion search on Sandlab.** Search feature 27b3889 and
+  staging integration b492485 preserve the scheduled recaps already in preview.
+  All 66 Rust and 304 Node tests plus the browser regression suite passed. An
+  earlier run of the existing verifier test read an empty PID file and the full
+  rerun passed. The new tests cover publication, rollback, restrictions, grouped
+  sources, paging and explicit success timing.
+  A browser connected to the running staging app through loopback found 72
+  matches for “legal defense lockbox”. The first page contained all three types
+  of result and four cards citing ZCG source 58515/145. Verified the source
+  links, opening a post and returning, success confirmation, paging, no matches
+  and layout at 1440px and 390px. The public search endpoint required Basic
+  Auth. The staging database still has 479 topics, 17,136 posts and two accounts.
+  Readers' success counts and elapsed times last for the current page session.
+  Verified the staging update in ClickUp comment 1800250000066849.
