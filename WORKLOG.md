@@ -9023,3 +9023,12 @@ Its original D-181 identifier overlaps the independently maintained server log.
   production image carries the same registry, host policy-hash verification stops
   new automatic spending/publication. Keep the scheduled timer enabled; this is
   a one-time rollout dependency, not a new per-pull approval checkpoint.
+
+- **D-279 deployment approval — Release policy enforcement and search together.**
+  The user explicitly says "Deploy it together", approving the combined release
+  of the tested central processing policy and D-277's reviewed discussion search.
+  Deploy clean main through the deployer tmux session and scripts/fly-deploy.
+  Keep the startup backup and complete deployment gate. Verify public health,
+  search, unchanged account/content counts, matching host/production policy hashes,
+  and rejection of held/excluded publication using an isolated temporary probe.
+  Do not start a new content pull or spend additional model calls for verification.
