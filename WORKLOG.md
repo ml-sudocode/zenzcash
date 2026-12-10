@@ -8403,3 +8403,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   held for human review. The first real manually reviewed VM pull and subsequent
   automatic snapshot/selection/publication scheduling are still outstanding.
   Production main, content, credentials and publication authority are unchanged.
+
+- **F-326 — Verify the VM integration staging build.**
+  Rebuilt the real sandlab application from a24943b using the existing Compose
+  deployment, preserving its external data volume and proxy configuration.
+  The application is healthy; unauthenticated HTTPS health requests still return
+  401 through the existing Basic Auth gate. Before/after database checks retain
+  2 staging accounts and 17,136 current posts. No content publication or production
+  deployment occurred. Typed evidence: work/vm-staging-verification.json.
+  Production checkout remains on main. The one-attempt marks check proposed in
+  F-325 is still pending user spending approval; do not invoke it or retry the
+  exhausted summary trial. Automatic daily pulls/publishing are not enabled.
