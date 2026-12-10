@@ -142,3 +142,14 @@ test('browser cancellation, missing credential, conflicts and server failures ha
     await flow.run('register');assert.equal(flow.state.problem,`Passkey verification failed: ${stage} failed`);assert.equal(flow.state.phase,'idle');
   }
 });
+
+test('only a rejected recovery code gets the unused-code retry instructions',async()=>{
+  const hint='This code didn’t match an unused code for this site. Try another line from your latest recovery-code file. Replacing codes invalidates earlier files.';
+  for (const [stage, detail] of [['start','recovery code invalid or already used'],['finish','recovery code is invalid or already used']]) {
+    for (const [mode,status,expected] of [['recover',400,hint],['recover',503,'Passkey verification failed: service error'],['login',400,'Passkey verification failed: service error']]) {
+      const {flow}=fixture({[stage]:async()=>{throw new Error('service error',{cause:{status,detail}});}});
+      await flow.run(mode);
+      assert.equal(flow.state.problem,expected);
+    }
+  }
+});

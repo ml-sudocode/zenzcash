@@ -7,7 +7,10 @@ export const PASSKEY_STATUS = {
   verifying: "Verifying your passkey with Zenzcash…",
 };
 
-function problemMessage(error) {
+function problemMessage(error, mode) {
+  if (mode === "recover" && error.cause?.status === 400 && ["recovery code invalid or already used", "recovery code is invalid or already used"].includes(error.cause.detail)) {
+    return "This code didn’t match an unused code for this site. Try another line from your latest recovery-code file. Replacing codes invalidates earlier files.";
+  }
   if (error.name === "NotAllowedError") return "No passkey was received. The prompt may have been dismissed, timed out, or found no matching passkey. Try again using the browser or password manager where you saved it, or recover with a code.";
   if (error.name === "InvalidStateError") return "A matching passkey already exists, or your browser still has a passkey request open. Close that prompt, then sign in or try again.";
   return `Passkey verification failed: ${error.message}`;
@@ -63,7 +66,7 @@ export function passkeyRequest({ start, finish, credentials, changed, completed 
       const result = await finish(credentialJSON(credential));
       await completed(result);
     } catch (error) {
-      problem = signal.aborted ? signal.reason.message : problemMessage(error);
+      problem = signal.aborted ? signal.reason.message : problemMessage(error, nextMode);
     } finally {
       clearTimeout(timer);
       controller = null;

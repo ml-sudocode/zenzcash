@@ -9066,3 +9066,13 @@ Its original D-181 identifier overlaps the independently maintained server log.
   and scripts/fly-deploy. Verify backup, public health and the recovery UI while
   preserving production accounts/content. Do not exercise recovery against a
   real production account or start forum model calls for this release.
+
+- **F-345 — Integrate recovery-code entry and restore replacement coverage.**
+  Integrated 2867dc7 with current main without conflicts. Recovery entry trims
+  clipboard padding, rejects malformed codes locally and gives specific guidance
+  for rejected codes; server authentication and code consumption are unchanged.
+  Corrected the browser replacement test to try originalCodes[1], which remains
+  unused, after the new downloaded-code test consumes originalCodes[0].
+  The combined-tree review passed all 325 Node tests and both browser modes;
+  after the test correction, all 19 focused tests and the real passkey browser
+  suite passed again. Staging preview and production deployment follow D-280.

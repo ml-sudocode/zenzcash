@@ -101,9 +101,18 @@ test("guests can switch from pending sign-in to recovery but not interrupt final
   for(const [phase,canRecover,label] of [['idle',true,'Recover and create a passkey'],['starting',true,'Cancel sign-in and recover'],['waiting',true,'Cancel sign-in and recover'],['verifying',false,'Recover and create a passkey']]) {
     let submitted;
     const panel=accountPanel({personal:null,auth_available:true},{recover:code=>{submitted=code;}},{phase,canRecover,problem:null,message:''});
-    const input=panel.querySelector('input');input.value='saved-code';
+    const input=panel.querySelector('input'),code='0123456789abcdef'.repeat(4);
     const recovery=descendants(panel).find(node=>node.tag==='button'&&node.textContent===label);
     assert.equal(recovery.attributes.has('disabled'),!canRecover);
-    if(canRecover){recovery.dispatchEvent(new Event('click'));assert.equal(submitted,'saved-code');}
+    if(canRecover){
+      for(const bad of ['',code.slice(0,32),code.slice(1),code.toUpperCase(),code+' '+code,code+code,code.slice(0,32)+' '+code.slice(32)]) {
+        input.value=bad;recovery.dispatchEvent(new Event('click'));
+        assert.equal(submitted,undefined);
+        assert.ok(panel.textContent.includes(`Copy one complete line of 64 characters (0–9 and lowercase a–f) from your recovery codes. Your entry has ${bad.length} characters.`));
+      }
+      input.value=` \t${code} `;input.dispatchEvent(new Event('input'));
+      assert.doesNotMatch(panel.textContent,/Copy one complete line/);
+      recovery.dispatchEvent(new Event('click'));assert.equal(submitted,code);
+    }
   }
 });
