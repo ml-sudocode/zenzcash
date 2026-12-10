@@ -8327,3 +8327,20 @@ Its original D-181 identifier overlaps the independently maintained server log.
   selection/spending/publication controls. Do not fabricate human scan-review
   acknowledgment to automate that step. Full credential copies in guests,
   renewal, kernel/network hardening and scheduling remain explicitly unfinished.
+
+- **D-263 — Accept the dedicated Codex credential inside disposable VMs.**
+  The user clarified that the subscription account is dedicated to this pipeline
+  and explicitly accepts exposing its Codex credential to the VM, including the
+  risk of consuming that account's usage allowance. Remove the proposed credential
+  relay and keeping this dedicated renewable credential outside the guest from
+  the required implementation scope; full-credential copying is no longer a
+  blocker for this system. This supersedes the contrary prerequisite proposed
+  during the architecture discussion and reflected as unfinished in F-324.
+  Preserve the separate sandvm login, subscription-only execution, host-owned
+  renewal, denial of guest access to the renewal endpoint, and prohibition on
+  importing guest auth files back to the host. Interactive, production, deployment
+  and other unrelated credentials remain outside the VM. Strict data/report
+  validation and the prohibition on exposing forum prose to outside AI agents
+  are unchanged. Prioritize the existing sequential importer and publication
+  workflow over additional credential infrastructure. No new model spending or
+  production publication is authorized by this credential-scope decision.
