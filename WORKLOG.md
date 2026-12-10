@@ -8450,3 +8450,25 @@ Its original D-181 identifier overlaps the independently maintained server log.
   is running against a separate draft copy in work/pull-20261210-vm. The four
   moved-post identity holds (56890,59743,59350,59600), configured exclusion 20456
   and prior exclusion 41439 remain; no new download/analysis selection is approved.
+
+- **F-328 — Prepare the first live VM pull's concrete download recommendation.**
+  Discovery completed successfully against the verified production copy. Baseline:
+  479 published topics, 17,136 current posts, 8 production accounts, no unfinished
+  import. The separate draft remains unpublished. VM trial cleanup was verified:
+  no sandvm tap, transient tap firewall rules or jail remain.
+
+  Compare each listing activity timestamp with that topic's published snapshot,
+  retaining authoritative grouped membership. Recommend 80 existing topics / 85
+  threads (10,411 currently published posts across that scope). Defer 350 topics
+  with no newer listed activity. Forty-three not-yet-imported topics need human
+  selection; these are not necessarily newly created threads. Preserve the four
+  identity holds 56890/59743/59350/59600 and exclusions 41439/20456. No outside AI
+  read titles, originals, generated prose, guest logs or raw discovery errors.
+
+  Human-readable review: work/pull-20261210-vm/selection-review.txt. Private
+  companion: discovery-review.json. Proposed exact selection, bound to the
+  discovery packet/hash and baseline: proposed-selection.json. The canonical
+  selection validator passed using its rollback-only membership check on the
+  disposable draft. Numeric-only operational summary: selection-summary.json.
+  The download-selection approval question is pending. Do not fetch histories
+  or start new model analysis until the corresponding reviewed scope is approved.
