@@ -8231,3 +8231,10 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Identity holds 56890/59743/59350/59600 and Orchard exclusion 41439 remain;
   bump-only deferrals 37792/39992/42788 remain. At the START of the next pull,
   remind the user to address the post-identity issue, as requested under D-258.
+
+## 2026-12-10 — ClickUp task updates
+
+- **D-261 — Keep ClickUp updates in task comments.** The user wants a timestamped
+  history of the work on each task. For each update, link the task and say in one
+  short sentence what you did and the outcome. This supersedes the channel recap
+  in D-236. Leave the description and status to the user.
