@@ -161,7 +161,7 @@ try {
   contentRequests.length=0;
   await send("Page.navigate", { url:"http://localhost:8017/#/" });
   await waitFor("document.querySelector('.info-page') !== null");
-  assert.equal(await evaluate("document.querySelector('#site-nav').textContent"),"HomeTopicsSearchHow to useSign in");
+  assert.equal(await evaluate("document.querySelector('#site-nav').textContent"),"HomeTopicsHow to useSign in");
   assert.equal(await evaluate("document.title"),"Zenzcash: A Calm, Personalized Zcash Community Forum");
   assert.equal(await evaluate("document.querySelector('.brand').textContent"),"Zenzcash");
   for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).content`),"Zenzcash: A Calm, Personalized Zcash Community Forum");
@@ -515,8 +515,20 @@ try {
     await send("Input.dispatchKeyEvent", {type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
     await waitFor("document.querySelector('.question-card').open");
   }
+  assert.equal(await evaluate("document.querySelector('.topic-head form label').textContent"),'Search this topic');
+  const loadsBeforeSearch = contentRequests.filter(path => path === '/data/zcg.json').length;
+  await evaluate("(()=>{const input=document.querySelector('.topic-head input[type=search]');input.value='zcg';input.form.requestSubmit()})()");
+  await waitFor("location.hash === '#/topic/zcg/search?q=zcg' && !!document.querySelector('.topic-head .search-hit')");
+  assert.equal(contentRequests.filter(path => path === '/data/zcg.json').length, loadsBeforeSearch);
+  assert.equal(await evaluate("[...document.querySelectorAll('.search-hit h2 a')].every(a=>a.hash.startsWith('#/topic/zcg/post/'))"),true);
+  await evaluate("document.querySelector('.search-hit h2 a').click()");
+  await waitFor("location.hash.includes('/post/') && !!document.querySelector('.post')");
+  await evaluate("history.back()");
+  await waitFor("document.querySelector('.topic-head input')?.value === 'zcg' && !!document.querySelector('.search-hit')");
+  await evaluate("document.querySelector('.in-topic-search a[href=\"#/topic/zcg\"]').click()");
+  await waitFor("location.hash === '#/topic/zcg' && document.querySelector('.topic-head input')?.value === '' && !document.querySelector('.search-hit')");
   await evaluate("document.querySelector('#header-logout').click()");
-  await waitFor("document.querySelector('#site-nav').textContent === 'HomeTopicsSearchHow to useSign in'");
+  await waitFor("document.querySelector('#site-nav').textContent === 'HomeTopicsHow to useSign in'");
   assert.equal(await evaluate("document.querySelector('#header-logout')"),null);
   assert.deepEqual(errors,[]);
   {

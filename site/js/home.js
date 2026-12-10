@@ -36,7 +36,7 @@ export function renderTopics(catalog, settings, actions, curation, directory) {
         results.count === 0 ? h("p", {}, "No topics match. Try another search or clear your filters.") : null),
       h("aside", { class: "directory-tools controls-region", "aria-label": "Find and sort topics" },
         h("h2", {}, "Find a topic"),
-        h("a", { href: "#/search" }, "Search within discussions"),
+        h("a", { href: "#/search" }, "Search all topics"),
         h("div", { class: "directory-controls" },
           h("label", {}, "Search titles", h("input", { id: "topic-search", type: "search", value: directory.query, "aria-label": "Search topic titles", on: { input: (event) => actions.setDirectory({ query: event.target.value }) } })),
           h("label", {}, "Sort", h("select", { id: "topic-sort", on: { change: (event) => actions.setDirectory({ sort: event.target.value }) } },

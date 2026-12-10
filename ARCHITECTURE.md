@@ -11,7 +11,10 @@ Passkey authentication uses WebAuthn. The browser interface is plain HTML, CSS a
 JavaScript ES modules.
 
 Discussion search uses SQLite full-text search over original posts, post summaries
-and cited topic summaries. The server keeps the search index in memory and checks
+and cited topic summaries. Each topic has a search field below its title and shows
+matching posts and summaries in place. Topic-scoped queries filter by published
+topic ID before counting and paging, including all source threads in a group.
+The Topics directory also links to cross-topic search. The server keeps the search index in memory and checks
 published release IDs and restricted post IDs in one read transaction per search.
 Changed topics are indexed from the reader-visible release. Results link to the
 cited forum posts. Readers can mark a successful search and see the time from

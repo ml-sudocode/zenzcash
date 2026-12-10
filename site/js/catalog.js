@@ -50,6 +50,8 @@ export function parseTopicContent(data, id) {
 
 function listingRoute(hash, topic) {
   if (hash === `#/topic/${topic.id}`) return {kind:'topic',post:null};
+  const search = searchRoute(hash, topic.id);
+  if (search?.kind === 'search') return {kind:'topic',post:null,search};
   const prefix = `#/topic/${topic.id}/post/`;
   if (hash.startsWith(prefix)) {
     const key = hash.slice(prefix.length);

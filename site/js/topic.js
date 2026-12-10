@@ -90,7 +90,7 @@ function discussion(topic, view) {
         h("button", { class: "linkish small", id: "expand-all", on: { click: () => view.actions.expandAll() } }, "Expand all"))),
     originals ? null : selectionBar(view), postStream(topic, view));
 }
-export function renderTopic(data, state, actions) {
+export function renderTopic(data, state, actions, searchPanel) {
   const topic = data.topic;
   const allPosts = topic.threads.flatMap(thread => thread.posts);
   const numbers = participantNumbers(topic);
@@ -101,7 +101,7 @@ export function renderTopic(data, state, actions) {
     letterOf: new Map(topic.threads.map((thread, index) => [thread.id, String.fromCharCode(65 + index)])),
     transform: state.settings.anonymous ? text => maskMentions(text, numbers) : text => text, cutoff, pulledAt, news: whatsNew(topic, cutoff, pulledAt) };
   const heading = h("header", { class: "topic-head" }, h("p", { class: "back" }, h("a", { href: "#/topics" }, "← Topics")),
-    h('div', { class: 'topic-title-row' }, h("h1", {}, topic.headline), topicSaveButton(topic, state, actions)));
+    h('div', { class: 'topic-title-row' }, h("h1", {}, topic.headline), topicSaveButton(topic, state, actions)), searchPanel);
   const sources = h("details", { class: "topic-sources small muted" }, h("summary", {}, `Source threads (${topic.threads.length})`),
     h("ul", { class: "included-threads" }, topic.threads.map(thread => h("li", {},
       h('button', { class: 'linkish', on: { click: () => actions.setThread(thread.id) } }, `${view.letterOf.get(thread.id)} · ${thread.title} (${countLabel(thread.posts.length, 'post')})`),

@@ -16,11 +16,13 @@ fn failure(error: impl std::fmt::Display) -> String {
 pub struct SearchRequest {
     q: String,
     page: Option<u32>,
+    topic: Option<String>,
 }
 
 pub struct Query {
     expression: String,
     offset: i64,
+    topic: Option<String>,
 }
 
 impl SearchRequest {
@@ -37,7 +39,11 @@ impl SearchRequest {
         if page == 0 {
             return Err("Search pages start at 1.".into());
         }
+        if let Some(ref topic) = self.topic {
+            crate::content::topic_id(topic)?;
+        }
         Ok(Query {
+            topic: self.topic,
             expression: words
                 .iter()
                 .map(|w| format!("\"{w}\""))
@@ -132,8 +138,8 @@ impl Index {
         let total = self
             .db
             .query_row(
-                "SELECT count(*) FROM passages WHERE passages MATCH ?1",
-                [&query.expression],
+                "SELECT count(*) FROM passages WHERE passages MATCH ?1 AND (?2 IS NULL OR topic=?2)",
+                params![query.expression, query.topic],
                 |r| r.get(0),
             )
             .map_err(failure)?;
@@ -142,24 +148,28 @@ impl Index {
             .prepare(
                 "SELECT topic,title,kind,date,source,
             snippet(passages,0,'','',' … ',26) FROM passages WHERE passages MATCH ?1
-            ORDER BY rank, date DESC, topic, source, rowid LIMIT ?2 OFFSET ?3",
+            AND (?2 IS NULL OR topic=?2)
+            ORDER BY rank, date DESC, topic, source, rowid LIMIT ?3 OFFSET ?4",
             )
             .map_err(failure)?;
         let hits = matches
-            .query_map(params![query.expression, PAGE_SIZE, query.offset], |r| {
-                Ok(Hit {
-                    topic: r.get(0)?,
-                    title: r.get(1)?,
-                    kind: r.get(2)?,
-                    date: r.get(3)?,
-                    sources: r
-                        .get::<_, String>(4)?
-                        .split_whitespace()
-                        .map(String::from)
-                        .collect(),
-                    snippet: r.get(5)?,
-                })
-            })
+            .query_map(
+                params![query.expression, query.topic, PAGE_SIZE, query.offset],
+                |r| {
+                    Ok(Hit {
+                        topic: r.get(0)?,
+                        title: r.get(1)?,
+                        kind: r.get(2)?,
+                        date: r.get(3)?,
+                        sources: r
+                            .get::<_, String>(4)?
+                            .split_whitespace()
+                            .map(String::from)
+                            .collect(),
+                        snippet: r.get(5)?,
+                    })
+                },
+            )
             .map_err(failure)?
             .collect::<rusqlite::Result<_>>()
             .map_err(failure)?;
@@ -302,6 +312,7 @@ mod tests {
                 SearchRequest {
                     q: q.into(),
                     page: Some(page),
+                    topic: None,
                 }
                 .parse()
                 .unwrap(),
@@ -346,6 +357,44 @@ mod tests {
         assert_eq!(search(&mut index, &db, "other", 1).total, 0);
     }
     #[test]
+    fn topic_scope_covers_grouped_threads_and_filters_before_pagination() {
+        let mut db = Database::open(Path::new(":memory:")).unwrap();
+        let grouped = topic("group", 31, "Shared phrase");
+        let mut combined = grouped;
+        combined["topic"]["threads"]
+            .as_array_mut()
+            .unwrap()
+            .push(topic("source", 32, "Shared phrase")["topic"]["threads"][0].clone());
+        db.publish(combined).unwrap();
+        for id in 1..=24 {
+            db.publish(topic(&format!("other-{id}"), id, "Shared phrase"))
+                .unwrap();
+        }
+        let mut index = Index::new().unwrap();
+        let mut scoped = |q: &str, page| {
+            let request = SearchRequest {
+                q: q.into(),
+                topic: Some("group".into()),
+                page: Some(page),
+            };
+            index.search(&db, request.parse().unwrap()).unwrap()
+        };
+        let hits = scoped("shared", 1);
+        assert_eq!(hits.total, 2);
+        assert_eq!(
+            hits.hits
+                .iter()
+                .map(|h| (h.topic.as_str(), h.sources[0].as_str()))
+                .collect::<Vec<_>>(),
+            [("group", "31/1"), ("group", "32/1")]
+        );
+        assert!(scoped("shared", 2).hits.is_empty());
+        assert_eq!(scoped("synopsis", 1).total, 4);
+        assert_eq!(scoped("perspective", 1).total, 1);
+        assert_eq!(scoped("absent", 1).total, 0);
+        assert_eq!(search(&mut index, &db, "shared", 1).total, 26);
+    }
+    #[test]
     fn queries_are_literal_and_pages_are_disjoint() {
         let mut db = Database::open(Path::new(":memory:")).unwrap();
         for i in 1..=12 {
@@ -371,7 +420,8 @@ mod tests {
             assert_eq!(
                 SearchRequest {
                     q: q.into(),
-                    page: None
+                    page: None,
+                    topic: None,
                 }
                 .parse()
                 .err()
@@ -382,7 +432,8 @@ mod tests {
         assert_eq!(
             SearchRequest {
                 q: "a".into(),
-                page: Some(0)
+                page: Some(0),
+                topic: None,
             }
             .parse()
             .err()

@@ -458,6 +458,9 @@ main { max-width: 1440px; padding-right: 130px; }
 }
 
 .discussion-search { max-width: 48rem; margin: 0 auto; }
+.discussion-search.in-topic-search { margin: .8rem 0 0; }
+.in-topic-search form { max-width: 34rem; }
+.in-topic-search [role=status]:empty { margin: 0; }
 .discussion-search form label { display: block; margin-bottom: .4rem; }
 .search-input-row, .search-pages { display: flex; gap: .8rem; }
 .search-input-row input { flex: 1; min-width: 0; padding: .6rem; font: inherit; }
