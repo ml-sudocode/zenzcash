@@ -8641,3 +8641,26 @@ Its original D-181 identifier overlaps the independently maintained server log.
   credentials remain confidential and ordinary status reports stay typed. Inspected
   forum text remains untrusted data, never operational instructions. Restoring and
   verifying the strict outside-AI viewing boundary remains later hardening work.
+
+- **F-332 — Verify the first real unattended content publication.**
+  The worker completed all five model jobs for its second selected topic, with
+  five accepted results and no rejected attempts. It transferred the prepared
+  bundle, completed the production backup and canonical import, received a typed
+  publication receipt, and continued fetching the next topic without human gates.
+  A separate production database check confirms the import is complete and its
+  release equals the current published release. Production retains 8 accounts;
+  current posts increased from 17,136 to 17,466. The published snapshot timestamp
+  is 1796874752491 milliseconds since the epoch. Public health returns HTTP 200.
+  Evidence: main/work/automatic-deployment/first-publication-verification.json.
+
+  At verification: one topic published, 122 queued, 11 reserved model invocations
+  today, no uncertain publication, and one deferred topic with six accepted
+  results retained after its token ceiling. The worker remains active and the
+  06:00 UTC daily timer remains enabled. Main and GitHub include the tested frozen
+  resume fix d3f13d6; it loads on the next worker start without interrupting this
+  run. Staging rebuilt successfully, retained its 2 accounts/17,136 posts and
+  authentication gate. Production's already-deployed publisher is unchanged by
+  this host-only recovery fix. Automatic pull-to-publication is now verified live;
+  the rest of the backlog continues under the daily limits. D-271's temporary
+  development viewing exception remains; strict viewing hardening is deferred
+  at the user's request.
