@@ -8727,3 +8727,20 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Live read-only preview succeeded. Systemd's staging verification could not
   resolve the not-yet-merged main executable; verify again after merge.
   No website/UI or production publisher changes; no website redeploy required.
+
+- **F-334 — Activate and verify ClickUp push reporting.**
+  Full scripts/check.sh passed: debug/release builds, Clippy with warnings denied,
+  64 Rust tests and 302 Node tests. Reviewed committed code for credential leaks,
+  injection, path traversal, numeric coercion and duplicate delivery handling;
+  no blocking findings. Merged 50926cb into main without changing or restarting
+  the active pull worker. Systemd unit verification then passed.
+
+  Sent the initial real report to "Msg with Codex", message 80140073592245, and
+  independently fetched it back to verify the usage breakdown, weekly quota and
+  security/development section. The durable outbox contains one delivered message
+  and no pending messages. Installed/enabled zforum-notify.timer; next check was
+  2026-12-10 04:30 UTC. An immediate service check exited successfully with
+  status unchanged and did not send a duplicate. The worker continued running;
+  this task did not change pull spending policy or redeploy the production site.
+  Mobile/email delivery remains controlled by each channel follower's settings.
+  Sandvm changes are committed locally at d8f87e9; that repository has no remote.
