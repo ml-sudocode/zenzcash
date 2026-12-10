@@ -8721,3 +8721,13 @@ Its original D-181 identifier overlaps the independently maintained server log.
   acknowledging F-333’s exact six unchanged findings for this staging preview.
   Apply to candidate 491b45f7a332c740dcad5ca5173374f065880a531bc398cb2642f0ec8deda2a5
   and the report digest recorded above. Verify both windows and source links.
+
+- **F-334 — Verify both What’s New examples on Sandlab.** After D-275, the
+  staging publication check accepted ZCG’s exact candidate and scan. Verified
+  each topic’s 3/7-day text against its accepted artifact and opened citations
+  on 1440px desktop and 390px phone, including all four weekly ZCG developments.
+  Both previews pass without horizontal overflow or browser exceptions. Verified
+  the authenticated public gate and internal health. The pre-preview backup
+  comparison shows exactly two changed releases, 479 topics, 17,136 current
+  posts, and identical personal, post-revision and import records. These are
+  staging-only previews. Delivered and verified ClickUp recap 80140073590894.
