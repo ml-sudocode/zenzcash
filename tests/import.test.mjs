@@ -8,7 +8,6 @@ import { ImportStore } from "../tools/lib/import-store.mjs";
 import { importTimestamp } from '../tools/lib/import-time.mjs';
 import { runImport } from "../tools/import.mjs";
 import { discoverImport } from '../tools/lib/discovery.mjs';
-import { requireSubscription } from "../tools/lib/agent-runner.mjs";
 import { goodMarks } from "./marks-fixture.mjs";
 import { sampleThread, random } from "./helpers.mjs";
 import { ISSUE_DETAIL_IDS } from "../site/js/summary-fields.js";
@@ -215,10 +214,6 @@ test("overlapping registrations deduplicate by source id across generated window
       assert.equal(h.store.db.prepare("SELECT count(*) n FROM import_threads").get().n,ids.size);
     }
   }finally{h.close();}
-});
-test("subscription guard rejects API credentials and missing ChatGPT tokens",()=>{
-  assert.doesNotThrow(()=>requireSubscription({auth_mode:"chatgpt",tokens:{access_token:"fixture"}}));
-  for(const auth of [{},{auth_mode:"apikey",OPENAI_API_KEY:"fixture"},{auth_mode:"chatgpt",tokens:{}},{auth_mode:"chatgpt",tokens:{access_token:"fixture"},OPENAI_API_KEY:"fixture"}]) assert.throws(()=>requireSubscription(auth),/API-key authentication is refused/);
 });
 test("discovery includes activity after the cutoff and requires stable complete pagination",async()=>{
   let calls=0;

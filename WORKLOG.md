@@ -8357,3 +8357,49 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Preserve the real staging application, its authentication/accounts, production
   main, and all existing cache/provenance checks. Credential relay, parallel VMs,
   a new orchestration service and a custom kernel are outside this minimal pass.
+
+- **F-325 — Integrate the sequential VM runner and private operational reporting.**
+  Replaced the shared host/bubblewrap model runner with the sandvm adapter for
+  summaries, marks, repairs and section/merge jobs. Every invocation receives its
+  job-specific closed schema and retains canonical importer validation. Removed
+  host-model/API-key/Claude execution paths; historical artifacts still validate.
+  New settings are sequential and the adapter serializes older frozen concurrency
+  settings without rewriting their identity. Numeric usage is bounded and treated
+  as guest-reported accounting, not independently verified billing. Missing or
+  malformed usage stays unknown for the existing spending guard.
+
+  Added bounded host renewal using the dedicated login and local Codex account RPC;
+  no thread/model turn is created. sandvm commit 0bb1603 is installed. Renewal and
+  VM runs share the exclusive host lock. Live renewal passed, correctly refused
+  during a probe, then passed after the probe released its lock. The no-credential
+  probe passed all 11 isolation checks with expected guest exit 10; no model call.
+  Tap, transient firewall rules and jail cleanup all verified. The host helper,
+  archive validator and guest-contract suite passed 13 test groups.
+
+  scripts/zforum and production transfer entrypoints now capture source-bearing
+  stdout/stderr into private work/operations/UUID.log files and emit fixed typed
+  operational reports. Direct underlying tools are internal; do not use their
+  raw diagnostics in an outside AI context. Forum/model prose, including valid
+  JSON prose, remains untrusted. Human review files remain available over SSH.
+
+  Full gate passed Rust build/clippy/tests and 281 Node tests. New tests exercise
+  both transport schemas, a complete corpus candidate through the adapter,
+  serialized execution, cache-only resume, hostile output/error isolation,
+  numeric boundaries and bounded process failures. Replayed the already-paid
+  D-262 VM summary through the adapter against the original December 6 frozen
+  thread-59933 candidate, retained its existing marks and passed complete
+  candidate validation. No new model invocation was made. Typed evidence:
+  work/vm-paid-replay-report.json and work/vm-integration-probe/report.json.
+
+  Prepared, but did not run, work/vm-marks-trial-20261210/request.json: one frozen
+  thread-59933 marks job, 1 post, 24,424 request bytes, gpt-6.1-sol, one proposed
+  attempt/no retries/300-second limit. Its bytes are sealed with request.sha256.
+  The additional spending approval question is pending; D-262 is exhausted.
+
+  ARCHITECTURE.md records a concrete proposed daily policy for review, not active
+  authorization or an installed timer: existing active topics, preserve exclusions
+  and identity holds, new topics held for selection, 100 invocations including
+  repairs, 15-minute job bounds, persistent spending holds, and flagged candidates
+  held for human review. The first real manually reviewed VM pull and subsequent
+  automatic snapshot/selection/publication scheduling are still outstanding.
+  Production main, content, credentials and publication authority are unchanged.

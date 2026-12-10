@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync, symlinkSy
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { prepareSummaryTrial, verifySummaryTrial, summaryOutputSchema, trialReport } from '../tools/lib/vm-summary-trial.mjs';
+import { prepareSummaryTrial, verifySummaryTrial, trialReport } from '../tools/lib/vm-summary-trial.mjs';
+import { summaryOutputSchema } from '../tools/lib/model-output-schema.mjs';
 import { ISSUE_DETAIL_IDS } from '../site/js/summary-fields.js';
 import { INTEREST_IDS } from '../site/js/vocab.js';
 import { sampleThread, random } from './helpers.mjs';

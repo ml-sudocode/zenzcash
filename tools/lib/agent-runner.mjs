@@ -1,78 +1,70 @@
-import { runProcess } from "./process.mjs";
-import { existsSync, realpathSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
-import { join, dirname, delimiter } from "node:path";
-import { tmpdir } from "node:os";
-import { randomUUID } from "node:crypto";
-import { parseStrictJson } from "./strict-json.mjs";
+import { runProcess } from './process.mjs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { WORK_DIR } from './config.mjs';
+import { parseStrictJson } from './strict-json.mjs';
 import { assertRequestSize } from './summary-sections.mjs';
 import { assertAiText } from '../../site/js/source-characters.js';
+import { modelOutputSchema } from './model-output-schema.mjs';
+import { boundedPrivateFile, parseVmReport, parseVmUsage, parseAuthReport } from './vm-protocol.mjs';
 
-function executable(name) {
-  const found = process.env.PATH.split(delimiter).map((directory) => join(directory,name)).find((file) => existsSync(file));
-  if (!found) throw new Error(`required executable ${name} is unavailable`);
-  return realpathSync(found);
+const environment = {PATH:'/usr/local/bin:/usr/bin:/bin', LANG:'C.UTF-8'};
+let pending = Promise.resolve();
+
+export async function checkSubscriptionLogin(execute = runProcess) {
+  let result;
+  try { result = await execute('/usr/bin/sudo', ['-n','/usr/local/bin/sandvm-auth','refresh'], {env:environment,timeoutSeconds:55,maxStdout:4096}); }
+  catch { throw new Error('sandvm subscription renewal failed'); }
+  if (!parseAuthReport(result.stdout).subscription) throw new Error('sandvm subscription is unavailable');
 }
-export function runnerArguments(agent, model, budget) {
-  if (typeof model !== "string" || !model.trim() || model.startsWith("-")) throw new Error("choose an explicit model id");
-  if (agent === "codex") return ["exec", "--model", model, "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--json", "-c", "features.shell_tool=false", "-c", "features.unified_exec=false", "-c", "features.apps=false", "-c", "features.plugins=false", "-c", "features.multi_agent=false", "-c", "features.image_generation=false", "-c", "web_search=\"disabled\"", "--output-last-message", "/workspace/answer.json", "-"];
-  if (agent === "claude") return ["-p", "--model", model, "--tools", "", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--setting-sources", "", "--permission-mode", "dontAsk", "--output-format", "json", "--max-budget-usd", String(budget)];
-  throw new Error(`unsupported agent ${agent}`);
+
+// Old frozen snapshots may specify concurrency > 1. Serialize without changing
+// their identity; the privileged runner also locks across host processes.
+export function runAgent(options, {execute = runProcess, root = join(WORK_DIR,'vm-jobs')} = {}) {
+  const operation = pending.then(() => runVm(options, execute, root));
+  pending = operation.then(() => undefined, () => undefined);
+  return operation;
 }
-export function isolatedArguments(binary, workspace, home, authFile, args) {
-  const mount = ["--unshare-all", "--share-net", "--new-session", "--die-with-parent", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--dir", home, "--bind", workspace, "/workspace"];
-  for (const path of ["/usr", "/bin", "/lib", "/lib64", "/etc/ssl", "/etc/ca-certificates", "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/ld.so.cache"]) if (existsSync(path)) mount.push("--ro-bind", path, path);
-  if (authFile !== null) mount.push("--dir",dirname(authFile),"--ro-bind",authFile,authFile);
-  // Preserve installation-relative module lookup for CLI launchers under /usr.
-  return [...mount, "--ro-bind", binary, binary, "--chdir", "/workspace", "--", binary, ...args];
-}
-export function requireSubscription(auth) {
-  if (auth.auth_mode !== "chatgpt" || !auth.tokens?.access_token || auth.OPENAI_API_KEY) {
-    throw new Error("Import requires Codex signed in with ChatGPT; API-key authentication is refused. Run codex login.");
-  }
-}
-export function checkSubscriptionLogin() {
-  const path = join(process.env.HOME,".codex","auth.json");
-  if (!existsSync(path)) throw new Error("Import requires Codex signed in with ChatGPT. Run codex login.");
-  requireSubscription(parseStrictJson(readFileSync(path,"utf8"),"Codex authentication"));
-}
-export async function runAgent({ agent, model, prompt, timeoutSeconds, budget, subscriptionOnly = false }) {
+
+async function runVm({agent,model,prompt,timeoutSeconds,job}, execute, root) {
   assertAiText(prompt);
   assertRequestSize(prompt,'Model runner');
-  const binary = executable(agent), bubblewrap = executable("bwrap");
-  const home = process.env.HOME;
-  if (typeof home !== "string" || !home.startsWith("/")) throw new Error("runner requires an absolute home directory");
-  const authFile = agent === "codex" ? join(home,".codex","auth.json") : join(home,".claude",".credentials.json");
-  const apiKey = agent === "codex" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY";
-  const environment = { PATH: "/usr/bin:/bin", HOME: home, LANG: "C.UTF-8", TERM: "dumb" };
-  if (subscriptionOnly) {
-    if (agent !== "codex") throw new Error("Subscription import requires Codex");
-    checkSubscriptionLogin();
-  } else if (process.env[apiKey]) environment[apiKey] = process.env[apiKey];
-  if (!existsSync(authFile) && !environment[apiKey]) throw new Error(`${agent} needs operator authentication; no model request was made`);
-  const cli = runnerArguments(agent,model,budget);
-  const directory = join(tmpdir(),`zforum-analysis-${randomUUID()}`); mkdirSync(directory,{mode:0o700});
-  const started=performance.now();let usage=null,runtime='unavailable';
+  if (agent !== 'codex') throw new Error('sandvm requires the dedicated Codex subscription');
+  if (typeof model !== 'string' || !/^gpt-[a-z0-9.-]{1,60}$/.test(model)) throw new Error('sandvm requires an explicit GPT model id');
+  if (!Number.isSafeInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > 3600) throw new Error('sandvm timeout must be 1 to 3600 seconds');
+  const schema = modelOutputSchema(job);
+  await checkSubscriptionLogin(execute);
+  mkdirSync(root,{recursive:true,mode:0o700});
+  const directory = mkdtempSync(join(root,'job-'));
+  const input = join(directory,'input'), output = join(directory,'output');
+  mkdirSync(input,{mode:0o700});
+  mkdirSync(join(input,'data'),{mode:0o700});
+  const files = {'request.txt':prompt,'prompt.txt':'Process the supplied structured request.\n',
+    'model.txt':model+'\n','schema.json':JSON.stringify(schema)+'\n'};
+  for (const [name,value] of Object.entries(files)) writeFileSync(join(input,name),value,{mode:0o600,flag:'wx'});
+  const started = performance.now();
+  let usage = null;
+  const metrics = () => ({runtime:'sandvm-codex',reported_model:null,usage,cost_usd:null,elapsed_ms:performance.now()-started});
   try {
-    writeFileSync(join(directory,"input.md"),prompt,{mode:0o600});
-    const args = isolatedArguments(binary,directory,home,existsSync(authFile)?authFile:null,cli);
-    runtime = (await runProcess(bubblewrap, isolatedArguments(binary,directory,home,null,["--version"]), { cwd: directory, env: environment, timeoutSeconds: 10, maxStdout: 4096 })).stdout.trim();
-    const result = await runProcess(bubblewrap,args,{cwd:directory,env:environment,input:prompt,timeoutSeconds});
-    if(agent==="codex") {
-      const events=result.stdout.trim().split("\n").filter(Boolean).map((line)=>parseStrictJson(line,"Codex event"));
-      const completed=events.findLast((event)=>event.type==="turn.completed");
-      usage=completed?.usage??null;
-      return {output:parseStrictJson(readFileSync(join(directory,"answer.json"),"utf8"),"Codex output"),runtime,reported_model:null,usage,cost_usd:null,elapsed_ms:performance.now()-started};
+    let raw;
+    try {
+      raw = await execute('/usr/bin/sudo',['-n','/usr/local/bin/sandvm-run',input,output,String(timeoutSeconds)],
+        {env:environment,timeoutSeconds:timeoutSeconds+120,maxStdout:4096});
+    } catch (error) {
+      writeFileSync(join(directory,'runner-error.txt'),String(error.stack),{mode:0o600,flag:'wx'});
+      raw = {stdout:typeof error.stdout === 'string' ? error.stdout : '',stderr:''};
     }
-    const resultJson=parseStrictJson(result.stdout,"Claude result");
-    if(resultJson.is_error)throw new Error(`Claude job failed: ${resultJson.subtype}`);
-    return {output:parseStrictJson(resultJson.result,"Claude output"),runtime,reported_model:resultJson.modelUsage?Object.keys(resultJson.modelUsage):null,usage:resultJson.usage??null,cost_usd:resultJson.total_cost_usd??null,elapsed_ms:performance.now()-started};
+    const report = parseVmReport(raw.stdout);
+    writeFileSync(join(directory,'report.json'),JSON.stringify(report)+'\n',{mode:0o600,flag:'wx'});
+    if (!report.accepted) throw new Error(`sandvm ${report.code}`);
+    const result = boundedPrivateFile(join(output,'result.json'));
+    if (result.length !== report.result_bytes) throw new Error('sandvm result size mismatch');
+    usage = parseVmUsage(boundedPrivateFile(join(output,'quarantine','codex.log')).toString('utf8'));
+    // Deterministic importer code consumes this prose. Canonical validators
+    // still check evidence, targets and references before acceptance.
+    return {output:parseStrictJson(new TextDecoder('utf-8',{fatal:true}).decode(result),'VM result'),...metrics()};
   } catch (error) {
-    if (agent === "codex" && typeof error.stdout === "string") {
-      const events = error.stdout.trim().split("\n").filter(Boolean).map((line) => parseStrictJson(line,"Codex failure event"));
-      const failures = events.filter((event) => event.type === "error" || event.type === "turn.failed");
-      usage=events.findLast(event=>event.type==='turn.completed')?.usage??usage;
-      if (failures.length) error=new Error(`Codex job failed: ${JSON.stringify(failures).slice(0,2000)}`);
-    }
-    throw Object.assign(error,{metrics:{runtime,reported_model:null,usage,cost_usd:null,elapsed_ms:performance.now()-started}});
-  } finally {rmSync(directory,{recursive:true,force:true});}
+    writeFileSync(join(directory,'failure.txt'),String(error.stack),{mode:0o600,flag:'wx'});
+    throw Object.assign(new Error('sandvm job failed; private diagnostics retained'),{metrics:metrics()});
+  }
 }

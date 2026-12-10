@@ -1,14 +1,14 @@
-import { closeSync, constants, fstatSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sha256 } from './jobs.mjs';
 import { parseStrictJson } from './strict-json.mjs';
 import { frozenJobs } from './refresh-analysis.mjs';
 import { structuredPrompt } from './model-input.mjs';
 import { validateSummary } from './validate.mjs';
-import { ISSUE_DETAIL_IDS } from '../../site/js/summary-fields.js';
-import { INTEREST_IDS } from '../../site/js/vocab.js';
+import { summaryOutputSchema } from './model-output-schema.mjs';
+import { boundedPrivateFile, VM_MAX_BYTES } from './vm-protocol.mjs';
 
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = VM_MAX_BYTES;
 const STAGES = ['prepare', 'verify'];
 const CODES = ['ready', 'accepted', 'input_invalid', 'input_changed', 'output_invalid', 'validation_failed', 'io_error', 'internal_error'];
 const COUNTS = ['source_posts', 'input_bytes', 'output_bytes', 'validation_errors'];
@@ -30,41 +30,16 @@ export function trialReport(stage, code, counts) {
   return {format:1, stage, code, ...Object.fromEntries(COUNTS.map(key => [key, counts[key]])), publication_authorized:false};
 }
 
-const object = properties => ({type:'object', properties, required:Object.keys(properties), additionalProperties:false});
-const text = {type:'string'};
-const list = items => ({type:'array', items});
-
-// This schema constrains transport shape. The canonical importer validator below
-// still owns editorial limits, citation ordering, coverage and source semantics.
-export function summaryOutputSchema(job) {
-  const cites = list({type:'string', enum:job.citable});
-  const statement = object({text, cites});
-  return object({
-    task:{type:'string', enum:['summary']}, topic:{type:'string', enum:[job.topic]},
-    card:object({title:text, byline:text, keywords:list(text), interests:list({type:'string', enum:INTEREST_IDS})}),
-    headline:text, overview:list(statement),
-    points:list(object({id:text, text, cites})),
-    issues:list(object({id:text, issue:text, description:statement, decision_at_stake:statement,
-      positions_with_post_references:list(object({label:text, text, cites})), unresolved_status:statement,
-      points:list(text), related_issues:list(text),
-      ...Object.fromEntries(ISSUE_DETAIL_IDS.map(id => [id, list(statement)])),
-    })),
-  });
-}
-
 function privateFile(path, content) {
   writeFileSync(path, content, {mode:0o600, flag:'wx'});
 }
 
 function boundedFile(path) {
-  const descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
-  try {
-    const info = fstatSync(descriptor);
-    if (!info.isFile() || info.size > MAX_BYTES) throw new TrialError('input_invalid');
-    const raw = readFileSync(descriptor);
-    if (raw.length > MAX_BYTES) throw new TrialError('input_invalid');
-    return raw;
-  } finally { closeSync(descriptor); }
+  try { return boundedPrivateFile(path); }
+  catch (error) {
+    if (error.code === 'input_invalid') throw new TrialError('input_invalid');
+    throw error;
+  }
 }
 
 export function prepareSummaryTrial({snapshot, prompts, model, directory}) {

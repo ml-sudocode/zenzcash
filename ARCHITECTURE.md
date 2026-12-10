@@ -73,8 +73,40 @@ RESULT_FILE`. The verifier reuses the canonical summary validator and writes a
 private validated artifact; it does not publish or replace an accepted import.
 Only fixed typed reports may enter an AI context outside the VM. Source files,
 results, diagnostics and screenshots remain untrusted even when schema-valid.
-The trial currently supports one unsectioned summary; the normal importer still
-uses its existing runner until the full VM workflow is implemented and approved.
+The trial supports one unsectioned summary. The normal importer now uses sandvm
+for every model invocation: summaries, reply batches, partial repairs and section
+merges. Jobs run sequentially, including when resuming an older frozen run that
+requested concurrency. Each job receives a closed output schema; canonical
+importer validation still checks references, evidence, target coverage and
+provenance. Historical outputs remain reusable without model calls.
+
+The runner requires the dedicated ChatGPT subscription in `/etc/sandvm/codex`.
+It invokes the host-only `sandvm-auth refresh` helper before each job; the helper
+uses Codex's account RPC and creates no model turn. The guest receives only the
+dedicated login, never interactive or deployment credentials. There is no API-key
+or host-model fallback. The dedicated credential exposure is accepted in D-263.
+
+Use `scripts/zforum` for operational commands. Its outer process captures raw
+progress, previews and errors in `work/operations/LOG_ID.log` (mode 0600), and
+prints a closed JSON status report. `log_id` identifies that private human-review
+file; it is not permission to show the file to an outside AI. For transfers, use
+`node tools/operational-cli.mjs import-transfer ...`. Direct underlying tool
+entrypoints are internal and can print content-bearing diagnostics. VM job
+requests, results and guest logs stay private under `work/vm-jobs/`.
+
+The remaining automation policy needs explicit approval before activation:
+once daily at 06:00 UTC, select already-published topics with newer listed
+activity; preserve grouped membership, exclusions and identity holds. Hold new
+topics for human selection initially. Fetch selected histories, reuse unchanged
+analysis, and allow at most 100 model invocations per daily run (including repairs),
+15 minutes per invocation, with existing per-job/per-topic token holds. Do not
+automatically release holds or reset the attempt ledger on restart. Stop for a
+human when scans find flagged material, identities conflict, validation fails,
+or the allowance is insufficient. For clear validated candidates, the proposed
+standing publication policy would run the existing backup, atomic publication
+and post-publication checks. No timer or standing spending/publication authority
+is enabled by implementing the VM adapter. The first real pull remains a manually
+reviewed run before that policy is activated.
 
 ## Sandlab staging
 

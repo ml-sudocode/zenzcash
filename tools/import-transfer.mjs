@@ -27,11 +27,11 @@ if (["export","accept","prepare","stage"].includes(command)) {
 } else if (command === "analyze") {
   assertLocalPreparation(root,file);
   if (!/^[1-9][0-9]*$/.test(option) || !Number.isSafeInteger(Number(option))) throw new Error("Analysis requires an explicit positive call allowance");
-  checkSubscriptionLogin();
+  await checkSubscriptionLogin();
   const state = receiveSources(readJsonStrict(file),root);
   const save = () => writeJsonAtomic(join(root,state.id,"analysis-state.json"),state);
   try {
-    const calls = await analyzeImportTopics({state,root,maxCalls:Number(option),modelRun:options=>runAgent({...options,subscriptionOnly:true}),save,progress:console.log});
+    const calls = await analyzeImportTopics({state,root,maxCalls:Number(option),modelRun:runAgent,save,progress:console.log});
     writeImportPreview(state,root,console.log);
     const output = `${file}.analysis.json`;
     writeJsonAtomic(output,exportAnalysis(state,root));

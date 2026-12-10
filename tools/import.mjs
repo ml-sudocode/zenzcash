@@ -211,7 +211,7 @@ if (import.meta.main) {
   const options = parseImportArgs(process.argv.slice(2));
   const db = resolve(options.db ?? join(WORK_DIR,"zforum.sqlite"));
   if (["discover","fetch","analyze"].includes(options.stage)) assertLocalPreparation(db,WORK_DIR);
-  if (options.stage === "analyze") checkSubscriptionLogin();
+  if (options.stage === "analyze") await checkSubscriptionLogin();
   const server = async (command,...flags) => (await runProcess(join(REPO_ROOT,"server/target/release/zforum-server"),[command,"--db",db,...flags])).stdout;
   if (options.stage === "fetch") await server("report");
   else if (!existsSync(db)) throw new Error(`Import database does not exist: ${db}`);
@@ -220,6 +220,6 @@ if (import.meta.main) {
     const active=store.active();
     if(options.stage==='analyze'&&(active===null||!existsSync(join(WORK_DIR,'imports',active.id,SPENDING_REVIEW))))throw new Error('Analysis requires a per-topic spending-review.json bound to the reviewed run');
     const settings=options.stage!=='fetch'&&active!==null?active.settings:{...readJsonStrict(join(REPO_ROOT,"tools/import-config.json")),prompts:{summary:promptText("summary"),marks:promptText("marks")}};
-    await runImport({...options,store,root:join(WORK_DIR,"imports"),settings,get:forumClient(),server,modelRun:options=>runAgent({...options,subscriptionOnly:true})});
+    await runImport({...options,store,root:join(WORK_DIR,"imports"),settings,get:forumClient(),server,modelRun:runAgent});
   } finally { store.close(); }
 }

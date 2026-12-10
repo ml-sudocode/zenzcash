@@ -21,7 +21,7 @@ case "${1:?usage: production-import preview|publish|export|accept|stage [argumen
     zforum_stage="$1"
     zforum_file="${2:?transfer file required}"
     [[ "$#" == 2 && "$zforum_file" =~ ^/data/transfers/[a-zA-Z0-9-]+\.json$ ]] || { echo 'Invalid transfer path' >&2; exit 1; }
-    exec flock -n -E 75 work/import.lock node tools/import-transfer.mjs "$zforum_stage" "$zforum_file" /data/zforum.sqlite
+    exec flock -n -E 75 work/import.lock node tools/operational-cli.mjs import-transfer "$zforum_stage" "$zforum_file" /data/zforum.sqlite
     ;;
   *) echo 'Unsupported production import command' >&2; exit 1 ;;
 esac
