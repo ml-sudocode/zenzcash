@@ -17,7 +17,7 @@ export function automaticSelection(review,store,lastAttempt) {
   if(review.format!=='zforum-pull-selection-1'||!Array.isArray(review.candidates))throw new Error('Invalid discovery for automation');
   importTimestamp(review.until);
   const candidates=review.candidates.filter(candidate=>{
-    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidate.id)||!['new','existing'].includes(candidate.kind)||
+    if(typeof candidate.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidate.id)||!['new','existing'].includes(candidate.kind)||
        !Array.isArray(candidate.thread_ids)||!candidate.thread_ids.length||candidate.thread_ids.some(id=>!Number.isSafeInteger(id)||id<1)||
        !Array.isArray(candidate.active_threads)||!candidate.active_threads.length)throw new Error('Invalid automatic candidate');
     if(candidate.thread_ids.some(id=>AUTOMATIC_POLICY.excluded.includes(id)||AUTOMATIC_POLICY.identityHolds.includes(id)||store.threadReview(id)?.decision==='exclude'))return false;

@@ -101,6 +101,7 @@ test('metadata policy includes new topics, keeps exclusions/identity holds, and 
   const store={threadReview:()=>null,published:()=>({snapshot_at:at})};
   const review={format:'zforum-pull-selection-1',until:at,candidates:[candidate(7),candidate(8,'existing'),...AUTOMATIC_POLICY.excluded.map(id=>candidate(id)),...AUTOMATIC_POLICY.identityHolds.map(id=>candidate(id))]};
   assert.deepEqual(automaticSelection(review,store,()=>0).map(c=>c.id),['thread-7']);
+  for(const id of [7,null,true,{},[],Infinity])assert.throws(()=>automaticSelection({...review,candidates:[{...candidate(7),id}]},store,()=>0),{message:'Invalid automatic candidate'});
   const receipt={format:1,code:'published',run:'00000000-0000-4000-8000-000000000000',topics:1,releases:['a'.repeat(64)]};
   assert.deepEqual(parsePublicationReceipt(JSON.stringify(receipt),receipt.run),receipt);
   const rejection={...receipt,code:'rejected',topics:0,releases:[]};
