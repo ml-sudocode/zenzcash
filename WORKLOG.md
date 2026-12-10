@@ -8292,3 +8292,38 @@ Its original D-181 identifier overlaps the independently maintained server log.
   inputs and symlinks. The full repository check script exited zero. Prepared
   work/vm-trial-20261210 from already-downloaded frozen input; the live forum
   attempt is authorized by D-262 but has not yet run at this entry.
+
+- **F-324 — Complete the single-job VM trial without exposing forum prose.**
+  Sandvm 7c773dd explicitly disables additional browser/computer, image, sleep,
+  code-mode host and second-generation multi-agent capabilities discovered in
+  the installed CLI. Ten sandvm tests pass, including exact launcher arguments,
+  large literal stdin and model exit propagation. Rebuilt the guest with Codex
+  0.173.0 and reran the credential-free probe: all 11 checks match, no network
+  expectation changed and no model invocation occurred in that probe. The
+  quota-free probe correctly reports guest exit 10 and does not accept a result.
+
+  Reserved D-262's only attempt in work/vm-trial-20261210/attempt-1.json after
+  checking every sealed input. The live VM job exited zero in 50,818 ms with
+  7,418 canonical result bytes. Host archive/JSON/schema checks passed. The
+  existing importer summary validator accepted it with zero validation errors;
+  all references are checked against the one-post frozen source. No forum text,
+  generated prose, raw guest diagnostic or screenshot entered the outside AI's
+  context. Source selection and ordinary production import behavior are unchanged.
+
+  Bounded parsing of the guest event log reports one completed turn, zero tool
+  execution events, 12,996 input tokens (zero cached) and 2,171 output tokens:
+  15,167 total. These are guest-reported metrics, not independently verified
+  billing or a security attestation. There was one reserved invocation and no
+  retry. Tap, transient firewall rules and jail were removed. The repository
+  gate passed Rust build/clippy/tests and all 276 Node tests.
+
+  Typed evidence in staging work/vm-trial-20261210: runner-report.json,
+  verification-report.json, attempt-1-finished.json and usage-and-cleanup.json.
+  Private generated content is validated-summary.json; do not open it in an
+  outside AI session. Historical accepted imports and production are untouched.
+  This completes the isolated single-job boundary trial, not an end-to-end
+  content pull/publication. Next is integration into candidate provenance,
+  staging publication and a full manually operated pull under the existing
+  selection/spending/publication controls. Do not fabricate human scan-review
+  acknowledgment to automate that step. Full credential copies in guests,
+  renewal, kernel/network hardening and scheduling remain explicitly unfinished.
