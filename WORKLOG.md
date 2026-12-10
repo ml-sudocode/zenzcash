@@ -8786,3 +8786,7 @@ Its original D-181 identifier overlaps the independently maintained server log.
   with the topic heading still present. Confirmed exact destination post focus,
   Back, paging, clear, success timing and mobile layout. The public endpoint
   required Basic Auth. Verified ClickUp task comment 1800250000066864.
+
+- **D-277 amendment — Remove the search success button.** The user accepted
+  the current results layout for now and requested a low-priority ClickUp task
+  for its design. Remove the reader-facing confirmation and its session tally.
