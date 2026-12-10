@@ -8565,3 +8565,31 @@ Its original D-181 identifier overlaps the independently maintained server log.
   This lets the established unprivileged startup backup read older artifacts and
   continues D-266's authorized production recovery. New automatic publication
   already runs as zforum and preserves application ownership.
+
+- **F-330 — Deploy the publisher and activate the scheduled local worker.**
+  Staging build is healthy and its HTTPS Basic Auth gate still returns 401 without
+  credentials; 2 accounts and 17,136 posts are preserved. Fast-forwarded main to
+  b10325b and pushed it. Production deployment ran in the deployer tmux session:
+  all 287 Node tests, Rust checks, runtime checks and both browser modes passed.
+  The first startup attempts exposed D-268/D-269's storage and ownership issues.
+  Expanded the existing data volume to 30 GB and restored application ownership
+  of canonical import artifacts without deleting content or widening permissions.
+  Startup backup then completed, deployment exited 0, and public health returned
+  HTTP 200. Production retains 8 accounts, 479 topics and 17,136 posts. The deployed
+  publisher's SHA-256 matches the tested local source. Typed operational evidence
+  and private diagnostics are under main's work/automatic-deployment/.
+
+  Installed and verified zforum-pull.service/timer. The timer is enabled at
+  06:00 UTC daily and the first service run was started immediately. Dedicated
+  subscription renewal passed. Its production backup download passed checksum,
+  SQLite integrity and foreign-key checks; discovery durably queued 123 eligible
+  topics. The first topic has 7,441 previously published posts and 7,524 entries
+  in its current source stream; 7,508 are regular posts. Download is complete and
+  public author metadata is being fetched before analysis. No new content has
+  been published yet; first real publication verification remains in progress.
+
+  Clarified to the user that discovery, fetching, VM model calls and preparation
+  run on this development host. Production runs only the fixed backup/import
+  publisher. This software deployment installed that publisher; later content
+  updates transfer validated data without rebuilding the website image. Daily
+  limits preserve queued work rather than discarding overflow.
