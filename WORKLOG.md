@@ -8834,3 +8834,7 @@ Its original D-181 identifier overlaps the independently maintained server log.
   single-post recaps on thread-58906, and pending combined recaps on ZCG in
   the authenticated staging app. The staging preview used the existing
   releases and made no forum-analysis model calls. Production is unchanged.
+
+- **D-276 amendment — Clarify overdue recap wording.** When a midweek or
+  weekly edition is overdue, say which recap is pending and which dates the
+  reader is viewing. Use actual dates even if several editions have elapsed.
