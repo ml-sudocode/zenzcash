@@ -8773,3 +8773,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
 - **D-277 amendment — Search where the reader is.** The user wants a search
   box on each topic. Keep the topic title and discussion visible, limit matches
   to that topic’s source threads, and let readers clear results inline.
+
+- **F-337 — Verify search inside the topic reader on staging.** Feature 557cac6
+  and staging integration a68c0ca place the field below the title and keep scope
+  through paging, opening an original, returning and clearing. Source thread names
+  distinguish posts in grouped discussions. Search and clear reuse the open reader.
+  All 67 Rust and 305 Node tests passed. The browser suite passed on rerun after
+  its first run timed out during the parallel build. The staging build reused the
+  previous preview’s compiler layer after two full build attempts were interrupted.
+  Desktop and mobile checks against the running staging app verified that “legal
+  defense lockbox” returned 26 matches within ZCG and none in thread-59933,
+  with the topic heading still present. Confirmed exact destination post focus,
+  Back, paging, clear, success timing and mobile layout. The public endpoint
+  required Basic Auth. Verified ClickUp task comment 1800250000066864.
