@@ -341,7 +341,22 @@ credentials, private account data or unnecessary logs. Verify delivery; if the
 channel or authorized credentials are unavailable, tell the user that the recap
 was not posted rather than claiming success or sending it elsewhere.
 
-**Mandatory selection before full downloads (D-166).** Start each future pull with
+**Unattended forum automation (D-266/D-267, 2026-12-10).** The user explicitly
+removed all manual approval checkpoints from the automatic forum pipeline.
+This supersedes the selection, new-thread, spending, scan acknowledgment and
+publication approval requirements below for `scripts/automatic-pull`, and
+authorizes its necessary deployment and activation. Do not ask for per-run
+approval or represent an automatic policy acknowledgment as human review.
+Use the bounded policy in `tools/lib/automatic-policy.mjs`, the persistent daily
+attempt ledger/backlog, and the existing validated/atomic publication path.
+Keep excess work queued for later days; failures retain their queue entries
+with backoff. Preserve explicit exclusions/identity holds, subscription-only
+VM execution, private content, typed operational reports, backup and provenance
+checks. Record operational failures and continue eligible work without an
+approval queue. The historical manual workflow below remains available for
+explicitly requested manual maintenance outside that automation.
+
+**Manual selection before full downloads (D-166).** Start each manual pull with
 `scripts/zforum import discover --db LOCAL_SNAPSHOT` (also the default import stage).
 Use a fresh verified local production copy. Discovery reads forum listings and local
 metadata only, then stops with a selection review; it does not create an import run

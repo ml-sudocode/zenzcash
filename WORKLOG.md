@@ -8506,3 +8506,40 @@ Its original D-181 identifier overlaps the independently maintained server log.
   already contains the same/newer snapshot; explicit exclusions remain exclusions.
   Failed topics retain their entries with bounded retry backoff so permanently
   failing sources do not monopolize every daily slot. Test multi-day catch-up.
+
+- **F-329 — Implement unattended queued pull-to-publication workflow.**
+  Added scripts/automatic-pull and systemd daily service/timer; automatic selection
+  includes new topics and newer activity under D-266, with no manual gates.
+  The durable SQLite queue drains oldest waiting work, preserves overflow across
+  days/restarts, and retries failures with 1/2/4/7-day backoff. Discovery cursor
+  advancement and queue insertion share a transaction. Daily/topic attempts are
+  reserved before model invocation with FULL synchronous commits. The importer
+  still performs canonical evidence/provenance checks and VM-only model calls.
+  Policy scan acknowledgments are explicitly attributed to unattended-v1/D-266,
+  not human review. Existing exclusions and identity holds remain enforced.
+
+  The remote publisher uses the existing staging and atomic publication pipeline
+  under the production lock/application user, with an off-volume backup before
+  writes. It verifies completed runs on recovery; a lost SSH receipt does not
+  trigger duplicate publication or model spending. Confirmed pre-publication
+  rejection retains the queued topic with backoff. Uncertain commits are recovered
+  before new work. Accounts/personal tables stay under existing preservation rules.
+  Host backup download uses checksum/integrity verification. Seven-day retention
+  applies only to generated automatic preparation copies, after pending publication
+  recovery; canonical source/model artifacts and the backlog are retained.
+
+  Six automation tests pass: generated queue sizes around daily-cap boundaries,
+  80-topic/four-day catch-up with new arrivals and restarts, durable attempt limits,
+  backoff, atomic discovery/queue persistence, typed receipt rejection, metadata
+  exclusions, and a real-Rust-database end-to-end synthetic pull/publication with
+  flagged text, account preservation and lost-receipt recovery without new calls.
+  The full deployment gate also passed Rust/build/lint, 286 Node tests at that
+  point, runtime checks and both browser modes; the final added recovery test
+  passed in the subsequent targeted six-test suite. No live model calls have
+  been spent implementing this workflow.
+
+  sandvm e026f4c adds TERM/INT cleanup and kills the VM cgroup rather than a
+  potentially stale PID. Its 13 test groups pass; installed scripts were tested
+  with a credential-free probe interrupted at 15 seconds. Tap/firewall/jail all
+  cleaned up; no model call. Deployment and timer activation are next, already
+  authorized by D-266. The old pending download-selection question is superseded.

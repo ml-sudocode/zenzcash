@@ -15,18 +15,19 @@ JavaScript ES modules.
 Node.js tools fetch public threads from the Zcash community forum and retain the
 original posts. AI analysis runs separately from the web server:
 
-Each pull begins with `scripts/zforum import discover --db LOCAL_SNAPSHOT`, also
-the default import stage. It reads listing metadata and retained local excerpts,
-records request counts/timing, and stops for thread selection before full downloads.
-It uses a read-only local database copy and leaves the published cutoff unchanged.
-After approved sources are fetched, a second review approves analysis scope and
-spending. Neither review authorizes publication.
+`scripts/automatic-pull` runs the complete pipeline without manual checkpoints.
+It downloads a fresh production backup, verifies its checksum and SQLite
+integrity, discovers forum listings, and adds eligible topics to a durable queue.
+The existing discover/fetch/analyze/publish stages remain the internal workflow.
+Preparation uses disposable local database copies; only validated prepared
+content is sent back to production. The full-poll cutoff stays unchanged for
+selected topic updates.
 
 Analysis also checks a run-specific spending review before each model call. A token
 spike holds further work on that topic while other topics continue. The hold and
-total attempt count survive restarts; releasing a hold requires a recorded user
-decision. Usage is available after a call finishes, so already-running calls may
-complete before a hold takes effect.
+total attempt count survive restarts. Automation defers failed topics with retry
+backoff and continues other work. Usage is available after a call finishes, so
+an invocation can exceed a token threshold before it is observed.
 
 Approved downloads use `fetch --selection FILE --db LOCAL_DRAFT`. The selection
 embeds the discovery packet and its hash, exact topic choices and history scope;
@@ -53,7 +54,8 @@ full-poll checkpoint and the reader's search or interest filters.
    accepted assessments remain available.
 3. **Validate and publish.** The tools check output structure, source references
    and quoted evidence. Accepted results retain their model and prompt provenance
-   and can be reused. Publication is a separate, explicit step.
+   and can be reused. Automation takes a production backup, stages the prepared
+   topic, records scan findings under the standing policy and publishes atomically.
 
 Readers receive stored results; browsing, listening and saving posts do not
 trigger model calls. Listening uses browser speech synthesis. AI exports package
@@ -62,7 +64,7 @@ selected originals for readers to take to a service of their choice.
 Validation checks structure and source references, not whether an interpretation
 is correct. Originals remain separate from generated text and available to readers.
 
-Maintainer rules, including approval before new analysis spending, are in
+Maintainer rules, including standing automation authorization D-266/D-267, are in
 [CLAUDE.md](CLAUDE.md).
 
 The VM summary trial uses `tools/vm-summary-trial.mjs prepare RUN_DIRECTORY
@@ -94,19 +96,31 @@ file; it is not permission to show the file to an outside AI. For transfers, use
 entrypoints are internal and can print content-bearing diagnostics. VM job
 requests, results and guest logs stay private under `work/vm-jobs/`.
 
-The remaining automation policy needs explicit approval before activation:
-once daily at 06:00 UTC, select already-published topics with newer listed
-activity; preserve grouped membership, exclusions and identity holds. Hold new
-topics for human selection initially. Fetch selected histories, reuse unchanged
-analysis, and allow at most 100 model invocations per daily run (including repairs),
-15 minutes per invocation, with existing per-job/per-topic token holds. Do not
-automatically release holds or reset the attempt ledger on restart. Stop for a
-human when scans find flagged material, identities conflict, validation fails,
-or the allowance is insufficient. For clear validated candidates, the proposed
-standing publication policy would run the existing backup, atomic publication
-and post-publication checks. No timer or standing spending/publication authority
-is enabled by implementing the VM adapter. The first real pull remains a manually
-reviewed run before that policy is activated.
+The approved policy runs daily at 06:00 UTC through `zforum-pull.timer`. It includes
+new public topics and existing topics with newer listed activity, preserving groups,
+exclusions 20456/41439 and identity holds 56890/59743/59350/59600. Limits are 20 topics
+and 100 invocations per UTC day, 30 invocations per topic, 900 seconds per job,
+200,000 reported tokens per job and 1,000,000 per topic. Repairs count as attempts.
+The SQLite ledger reserves attempts before execution with FULL synchronous commits.
+Queued topics survive daily limits and restarts, with older waiting entries first.
+Failed topics stay queued and retry after 1, 2, 4, then at most 7 days. New arrivals
+do not reset an older entry's position. Model artifacts and caches remain reusable.
+
+The host publishes one topic transaction at a time through
+`tools/automatic-publish.mjs`, under the production import lock and application
+user. Backup credentials remain on production. An uncertain SSH result is stored
+as a pending publication and recovered before new spending; the publisher checks
+the completed run and current release instead of publishing it twice. Source scan
+findings are audited as automatic policy acknowledgments, explicitly without
+human review. Invalid or inconsistent content fails validation rather than becoming
+a request for permission. Automatic inclusion does not claim an editorial reading
+of a new thread's prose by the outside coordinator.
+
+Operational state is `work/automatic/status.json`; only its fixed enums and counts
+may be shown to outside AI. Private logs, candidates and ledger data are for code
+or human inspection. `systemctl status zforum-pull.timer zforum-pull.service`
+shows scheduling/service status; `systemctl start zforum-pull.service` starts a
+run under the same durable daily limits. No API keys are used for model analysis.
 
 ## Sandlab staging
 
