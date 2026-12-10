@@ -17,6 +17,9 @@ function sinceRow(view) {
     filterInfo("pullWindow", "What’s new time window", "Midweek covers Monday through Wednesday. Weekly covers Monday through Sunday. Both use UTC dates. Changing editions keeps your selected posts.", view));
 }
 
+const recapDates = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const recapRange = period => recapDates.formatRange(new Date(period.start), new Date(period.through));
+
 export function whatsNewSummary(view, data) {
   const { days } = view.state.settings.since;
   const keys = [...view.news.posts];
@@ -52,7 +55,7 @@ export function whatsNewSummary(view, data) {
     statements.length ? list : h("p", { class: "small muted" }, keys.length ? "Posts were published during this period. Their combined recap is pending." : "No updates for this period. The checked topic has no public posts for these dates."),
     statements.length > 3 ? toggle : null,
     keys.length ? h("p", { class: "small muted" }, countLabel(keys.length, "public post")) : null,
-    upcoming.start !== period.start ? h("p", { class: "small muted" }, `The latest period (${date(upcoming.start)} through ${date(upcoming.through)}) is awaiting a topic refresh.`) : null,
+    upcoming.start !== period.start ? h("p", { class: "small muted" }, `The ${editionName.toLowerCase()} recap for ${recapRange(upcoming)} is pending. You’re viewing ${recapRange(period)}.`) : null,
     h('p', { class: 'small muted newness-explanation' }, `Next scheduled ${editionName.toLowerCase()} update: ${date(upcoming.next)} at 06:00 UTC.`),
     data.grouped_sources ? h("details", { class: "small muted" }, h("summary", {}, "Source refresh times"), h("p", {}, "Coverage uses the earliest included pull."), h("ul", {}, data.grouped_sources.map(({thread,pulled_at}) => h("li", {}, `${thread}: ${shortDate(pulled_at)}`)))) : null,
     data.analysis_pending ? h("p", { class: "notice small" }, `Newer forum data is awaiting analysis. This summary covers the checked snapshot from ${shortDate(data.snapshot_at)}.`) : null);

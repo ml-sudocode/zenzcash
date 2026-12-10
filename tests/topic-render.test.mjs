@@ -411,6 +411,13 @@ test('quiet periods, pending multi-post recaps and stale coverage have distinct 
   assert.ok(text().includes('Posts were published during this period. Their combined recap is pending.'));
   assert.equal(text().includes('No updates for this period.'),false);
   t.mock.method(Date,'now',()=>Date.parse('2026-11-12T06:00:00Z'));
-  assert.ok(text().includes('The latest period (2026-11-09 through 2026-11-11) is awaiting a topic refresh.'));
+  const notice = () => text().replace(/\s*–\s*/g,'–');
+  assert.ok(notice().includes('The midweek recap for Nov 9–11, 2026 is pending. You’re viewing Nov 2–4, 2026.'));
   assert.ok(text().includes('Next scheduled midweek update: 2026-11-19 at 06:00 UTC.'));
+  view.state.settings.since.days=7;
+  view.pulledAt='2026-11-30T06:00:00Z';
+  Date.now.mock.mockImplementation(()=>Date.parse('2026-12-07T06:00:00Z'));
+  assert.ok(notice().includes('The weekly recap for Nov 30–Dec 6, 2026 is pending. You’re viewing Nov 23–29, 2026.'));
+  view.pulledAt='2026-12-07T06:00:00Z';
+  assert.equal(notice().includes('You’re viewing'),false);
 });
