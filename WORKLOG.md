@@ -8942,3 +8942,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   currently inactive at its daily topic limit. No model call or website deployment
   is needed. Other historical deferrals need a separate selection-policy review;
   do not silently treat all prior per-pull deferrals as permanent exclusions.
+
+- **F-341 — Block further price-speculation spending.**
+  Merged f143437 into the host checkout: automatic exclusions now include
+  16488 and 32260. The regression enumerates both IDs, new/existing candidates,
+  individual/grouped topics, activity/recap eligibility and old include records.
+  Full check passed: builds, Clippy, 67 Rust tests and 315 Node tests. Post-commit
+  security review found no new trust boundary, credential or injection issue.
+  With the worker inactive, removed exactly two queue entries under import.lock;
+  verified neither remains and all 205 other queue entries are retained. Saved
+  the removed rows privately at work/automatic/price-exclusion-removed-queue.json.
+  Source, accepted model artifacts and existing published content are unchanged.
+  The next scheduled worker loads the corrected host policy; no new analysis,
+  website deployment or subscription spending was performed for this correction.
