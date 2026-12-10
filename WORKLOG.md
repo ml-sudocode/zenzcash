@@ -8920,3 +8920,8 @@ Its original D-181 identifier overlaps the independently maintained server log.
   site, server and tests match the reviewed staging integration d5769d5.
   The local gate passed 67 Rust and 314 Node tests, the passkey verifier build,
   and the desktop and mobile browser regression checks.
+
+- **D-277 handoff — Discussion search is awaiting production deployment.**
+  As of December 10, 2026, “Search within discussions” is verified on staging
+  and merged into main at 9b956fa. At the next session, remind the user that
+  the production release is still pending. Wait for explicit deployment approval.
