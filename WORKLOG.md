@@ -8565,3 +8565,11 @@ Its original D-181 identifier overlaps the independently maintained server log.
   This lets the established unprivileged startup backup read older artifacts and
   continues D-266's authorized production recovery. New automatic publication
   already runs as zforum and preserves application ownership.
+
+- **D-270 — Base What’s New on recent forum posts.** Readers need to catch up
+  on a discussion even when replies continue an older argument. Offer trailing
+  three-day and seven-day windows ending at the existing pull timestamp. Use the
+  public posts written in each window as the source of the update. The first
+  citation of a whole-topic point does not establish which recent replies belong
+  in a recap. Minimize incremental analysis spending and retain existing results
+  when possible. This task does not authorize manual model spending.
