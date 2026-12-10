@@ -9076,3 +9076,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   The combined-tree review passed all 325 Node tests and both browser modes;
   after the test correction, all 19 focused tests and the real passkey browser
   suite passed again. Staging preview and production deployment follow D-280.
+
+- **F-346 — Verify recovery release; production awaits Fly authentication.**
+  Complete scripts/check-deploy.sh passed on f07eebf: 69 Rust tests, 325 Node
+  tests, builds/Clippy, runtime smoke and both browser modes, including the
+  corrected unused-code replacement assertion. Inspected the recovery UI capture.
+  Rebuilt staging and verified health, exact served recovery/policy file hashes,
+  public HTTP 401 and preserved 2 accounts, 479 topics and 17,136 posts.
+  Merge and push the approved release to main. Production deployment is authorized
+  but cannot start yet: flyctl reports its session expired. Started browser login
+  and sent the user its approval link. Login auto-updated flyctl to 0.5.31;
+  declined its shell-profile edit. No production deployment or account recovery
+  has been performed. Resume with production baseline verification, then deploy
+  main through deployer/scripts/fly-deploy and verify backup, health and UI.
