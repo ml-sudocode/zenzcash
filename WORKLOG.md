@@ -8844,3 +8844,17 @@ Its original D-181 identifier overlaps the independently maintained server log.
   pending message. Release the reviewed recap branch through main with the
   existing production backup, deployment checks and automatic pull schedule.
   Discussion search and a manual content backfill are outside this release.
+
+- **D-276 rollout — Let automation populate existing topics.** The user
+  confirmed that the existing pull and next automatic run should handle the
+  work. No manual backfill or duplicate pull was started.
+- **F-336 — Verify What’s New in production.** Released main 1801ab4 to the
+  existing Fly machine and volume through the deployer session. The release
+  gate passed 312 Node and 64 Rust server tests, browser and passkey checks.
+  Verified the fresh startup backup completed at 05:21:17 UTC, public health
+  returned 200, and the served reader matched the reviewed asset revision.
+  Production browser checks on desktop and phone covered both editions,
+  including thread-59933’s empty periods and thread-58906’s one-post recaps.
+  The pre-existing pull published 12 topics before a publication overlapped
+  the Fly restart at 05:18 UTC. One publication remained in the durable queue
+  for the service’s configured automatic recovery.
