@@ -8580,3 +8580,11 @@ Its original D-181 identifier overlaps the independently maintained server log.
   independently reusable so a window change or retry can avoid the full topic
   history. Empty windows need no generation, a single post can use its accepted
   brief, and identical windows can share one result.
+
+- **D-272 — Preview the two reported examples on staging.** The user approves
+  exactly one subscription-model attempt each for the currently published ZCG
+  and thread-58906 staging snapshots, two attempts total, no retries. Use only
+  the existing window posts. ZCG has 2/20 visible posts in the 3/7-day windows
+  and a 32,647-character request. Thread 58906 has 2/2, identical membership,
+  and a 5,317-character request. Report actual usage when available. No forum
+  fetch, full topic summary, reply assessment or production release is included.
