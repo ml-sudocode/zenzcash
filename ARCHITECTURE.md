@@ -73,7 +73,11 @@ host verification context. Run the generated `TRIAL_DIRECTORY/job` through the
 separate sandvm runner, then use `tools/vm-summary-trial.mjs verify TRIAL_DIRECTORY
 RESULT_FILE`. The verifier reuses the canonical summary validator and writes a
 private validated artifact; it does not publish or replace an accepted import.
-Only fixed typed reports may enter an AI context outside the VM. Source files,
+The intended hardened boundary allows only fixed typed reports in an AI context
+outside the VM. D-271 temporarily permits the outside development AI to inspect
+content and diagnostics when useful for implementation/debugging. Restoring the
+strict viewing rule remains subsequent hardening work; VM-only unattended model
+execution and validation remain active. Under the hardened rule, source files,
 results, diagnostics and screenshots remain untrusted even when schema-valid.
 The trial supports one unsectioned summary. The normal importer now uses sandvm
 for every model invocation: summaries, reply batches, partial repairs and section
@@ -125,9 +129,10 @@ human review. Invalid or inconsistent content fails validation rather than becom
 a request for permission. Automatic inclusion does not claim an editorial reading
 of a new thread's prose by the outside coordinator.
 
-Operational state is `work/automatic/status.json`; only its fixed enums and counts
-may be shown to outside AI. Private logs, candidates and ledger data are for code
-or human inspection. `systemctl status zforum-pull.timer zforum-pull.service`
+Operational state is `work/automatic/status.json`; its fixed enums and counts are
+the normal outside-AI reports. The intended hardened policy reserves private logs,
+candidates and ledger data for code or human inspection; D-271's temporary
+development exception is described above. `systemctl status zforum-pull.timer zforum-pull.service`
 shows scheduling/service status; `systemctl start zforum-pull.service` starts a
 run under the same durable daily limits. No API keys are used for model analysis.
 
