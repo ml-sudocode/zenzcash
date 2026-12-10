@@ -8716,3 +8716,8 @@ Its original D-181 identifier overlaps the independently maintained server log.
   No recap finding. Requested the separate staging acknowledgment for report
   38619631681f38177b9ac23180d581ffb70264e2094824ad4c1a43fcdf95ce1e.
   Production deployment and a catalog backfill are outside this preview.
+
+- **D-275 — Acknowledge the ZCG preview scan for Sandlab.** The user approved
+  acknowledging F-333’s exact six unchanged findings for this staging preview.
+  Apply to candidate 491b45f7a332c740dcad5ca5173374f065880a531bc398cb2642f0ec8deda2a5
+  and the report digest recorded above. Verify both windows and source links.
