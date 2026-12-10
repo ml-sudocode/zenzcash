@@ -46,11 +46,17 @@ export function parseVmUsage(raw) {
   // Missing or malformed accounting stays unknown and the spending guard holds.
   try {
     if (Buffer.byteLength(raw) > VM_MAX_BYTES) return null;
-    const completed = raw.trim().split('\n').map(line => parseStrictJson(line,'Guest event')).filter(event => event?.type === 'turn.completed');
+    // The guest captures stderr alongside JSON stdout. Non-JSON diagnostics are
+    // private text; malformed JSON events still invalidate the accounting.
+    const completed = raw.split('\n').filter(line => line.trimStart().startsWith('{'))
+      .map(line => parseStrictJson(line,'Guest event')).filter(event => event?.type === 'turn.completed');
     if (completed.length !== 1) return null;
     const usage = completed[0].usage;
-    if (!exactKeys(usage,['input_tokens','cached_input_tokens','output_tokens']) ||
-        Object.values(usage).some(value => !integer(value,1_000_000_000)) || usage.cached_input_tokens > usage.input_tokens) return null;
+    const basic=['input_tokens','cached_input_tokens','output_tokens'];
+    const extended=[...basic,'cache_write_input_tokens','reasoning_output_tokens'];
+    if (!(exactKeys(usage,basic)||exactKeys(usage,extended)) ||
+        Object.values(usage).some(value => !integer(value,1_000_000_000)) || usage.cached_input_tokens > usage.input_tokens ||
+        (exactKeys(usage,extended)&&(usage.cache_write_input_tokens>usage.input_tokens||usage.reasoning_output_tokens>usage.output_tokens))) return null;
     return {input_tokens:usage.input_tokens,cached_input_tokens:usage.cached_input_tokens,output_tokens:usage.output_tokens};
   } catch { return null; }
 }

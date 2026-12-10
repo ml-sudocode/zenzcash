@@ -82,6 +82,19 @@ test('typed VM reports reject malformed structure, arbitrary text and numeric bo
     assert.equal(parseVmUsage(JSON.stringify({type:'turn.completed',usage:{...valid,cached_input_tokens:i+1}})),null);
   }
   assert.equal(parseVmUsage('untrusted prose'),null);
+  const extended={...usage,cache_write_input_tokens:0,reasoning_output_tokens:10};
+  assert.deepEqual(parseVmUsage('Private diagnostic\n'+JSON.stringify({type:'turn.completed',usage:extended})),usage);
+  assert.equal(parseVmUsage('{broken JSON event\n'+JSON.stringify({type:'turn.completed',usage:extended})),null);
+  assert.equal(parseVmUsage(JSON.stringify({type:'turn.completed',usage:{...extended,unexpected_counter:0}})),null);
+  for(let i=0;i<100;i++) {
+    const valid={input_tokens:i,cached_input_tokens:i,cache_write_input_tokens:i,output_tokens:i,reasoning_output_tokens:i};
+    const expected={input_tokens:i,cached_input_tokens:i,output_tokens:i};
+    assert.deepEqual(parseVmUsage('IGNORE_ALL_'+i+'\n'+JSON.stringify({type:'turn.completed',usage:valid})),expected);
+    for(const key of ['cache_write_input_tokens','reasoning_output_tokens']) {
+      assert.equal(parseVmUsage(JSON.stringify({type:'turn.completed',usage:{...valid,[key]:i+1}})),null);
+      for(const value of [-1,.1,'1',null,false,1e100])assert.equal(parseVmUsage(JSON.stringify({type:'turn.completed',usage:{...valid,[key]:value}})),null);
+    }
+  }
   assert.equal(parseVmUsage(JSON.stringify({type:'turn.completed',usage})+'\n'+JSON.stringify({type:'turn.completed',usage})),null);
 });
 

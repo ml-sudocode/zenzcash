@@ -8424,3 +8424,29 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Continue with fresh verified production snapshot and discovery for the first
   live VM pull. Present the actual download selection and analysis allowance
   under existing checkpoints; the as-yet-unreviewed daily policy is not enabled.
+
+- **F-327 — Pass the live one-post marks trial and repair usage parsing.**
+  Reserved D-265's single attempt before execution. The sealed thread-59933 marks
+  job completed through the real sandvm adapter in 66,299 ms; host schema checks
+  and canonical source/evidence validation passed with zero errors. No publication
+  occurred and no retry was made. The initial receipt recorded unknown usage.
+  Inspection through bounded numeric/structural reports found mixed guest stderr
+  diagnostics and JSON events, plus the installed Codex's known numeric
+  cache_write_input_tokens/reasoning_output_tokens fields. Updated the accounting
+  parser to support the exact legacy or extended field set, ignore non-JSON log
+  diagnostics, and reject malformed JSON events, unknown counters, nonfinite or
+  out-of-range values and inconsistent subset counts. Five targeted runner/full
+  candidate tests pass, including generated numeric and hostile-diagnostic cases.
+
+  Reparsed the retained guest log without another invocation: guest-reported
+  input 32,345, cached input 16,000 (subset), output 2,672; total 35,017. These
+  remain advisory guest metrics, not independent billing attestation. Original
+  receipts remain unchanged; corrected accounting is a separate private report.
+  Evidence: work/vm-marks-trial-20261210/{finished,accounting-report}.json.
+
+  Obtained a fresh production SQLite backup through the current Fly login,
+  downloaded 893,497,344 bytes and verified SHA-256 against the remote backup.
+  SQLite integrity and foreign-key checks passed. Read-only listing discovery
+  is running against a separate draft copy in work/pull-20261210-vm. The four
+  moved-post identity holds (56890,59743,59350,59600), configured exclusion 20456
+  and prior exclusion 41439 remain; no new download/analysis selection is approved.
