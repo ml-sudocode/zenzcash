@@ -9089,3 +9089,13 @@ Its original D-181 identifier overlaps the independently maintained server log.
   declined its shell-profile edit. No production deployment or account recovery
   has been performed. Resume with production baseline verification, then deploy
   main through deployer/scripts/fly-deploy and verify backup, health and UI.
+
+- **D-280 deployment transport adjustment — Use local Docker if Depot stalls.**
+  Fly login succeeded with the user's one-time code. The production wrapper
+  completed its entire release gate on 956d431, then waited several minutes
+  for the Depot builder without starting a build or changing production.
+  Stop that pending attempt and continue from the completed gate through the
+  deployer tmux session using fly deploy --local-only --ha=false --strategy rolling.
+  Local Docker has already built and verified the identical application on
+  staging. Preserve the startup backup and production verification; this changes
+  only the build transport, with no code or security-check bypass.
