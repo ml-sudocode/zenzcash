@@ -161,7 +161,7 @@ try {
   contentRequests.length=0;
   await send("Page.navigate", { url:"http://localhost:8017/#/" });
   await waitFor("document.querySelector('.info-page') !== null");
-  assert.equal(await evaluate("document.querySelector('#site-nav').textContent"),"HomeTopicsHow to useSign in");
+  assert.equal(await evaluate("document.querySelector('#site-nav').textContent"),"HomeTopicsSearchHow to useSign in");
   assert.equal(await evaluate("document.title"),"Zenzcash: A Calm, Personalized Zcash Community Forum");
   assert.equal(await evaluate("document.querySelector('.brand').textContent"),"Zenzcash");
   for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).content`),"Zenzcash: A Calm, Personalized Zcash Community Forum");
@@ -516,7 +516,7 @@ try {
     await waitFor("document.querySelector('.question-card').open");
   }
   await evaluate("document.querySelector('#header-logout').click()");
-  await waitFor("document.querySelector('#site-nav').textContent === 'HomeTopicsHow to useSign in'");
+  await waitFor("document.querySelector('#site-nav').textContent === 'HomeTopicsSearchHow to useSign in'");
   assert.equal(await evaluate("document.querySelector('#header-logout')"),null);
   assert.deepEqual(errors,[]);
   {

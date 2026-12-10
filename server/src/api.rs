@@ -51,6 +51,16 @@ async fn protect(State(shared): State<Shared>, request: Request, next: Next) -> 
     );
     response
 }
+async fn discussion_search(State(state): State<Shared>,
+    axum::Extension(index): axum::Extension<Arc<tokio::sync::Mutex<discussion_search::Index>>>,
+    Query(request): Query<discussion_search::SearchRequest>) -> ApiResult {
+    let query = request.parse()?;
+    let reader = { locked(&state).db.reader() };
+    let mut index = index.lock_owned().await;
+    reader.run(move |db| index.search(db, query)).await.map(|results| Json(results).into_response())
+        .map_err(|message| ApiError(StatusCode::SERVICE_UNAVAILABLE, message))
+}
+
 async fn data(State(state): State<Shared>, Path(file): Path<String>) -> ApiResult {
     let reader = { locked(&state).db.reader() };
     if file == "topics.json" {
@@ -353,6 +363,8 @@ pub(super) fn router(state: Shared, site: &FsPath) -> Router {
         .route_service("/topic-curation.json", tower_http::services::ServeFile::new(site.join("topic-curation.json")))
         .layer(middleware::from_fn(static_cache));
     Router::new()
+        .route("/api/discussion-search", get(discussion_search).layer(axum::Extension(Arc::new(tokio::sync::Mutex::new(
+            discussion_search::Index::new().expect("create discussion search index"))))))
         .route("/healthz", get(health))
         .route("/data/{file}", get(data))
         .route("/api/me", get(me))

@@ -1,3 +1,4 @@
+import { searchRoute } from './discussion-search.js';
 import { SITE_DATA_FORMAT } from "./vocab.js";
 import { validatePostAnalysisState } from './analysis-state.js';
 import { isCanonicalTimestamp } from './logic.js';
@@ -58,6 +59,8 @@ function listingRoute(hash, topic) {
 }
 
 export function catalogRoute(hash, catalog) {
+  const search = searchRoute(hash);
+  if (search) return search;
   if (hash === "" || hash === "#/") return { kind: "home" };
   for (const kind of ["topics", "how-to-use", "profile", "saved"]) if (hash === `#/${kind}`) return { kind };
   for (const data of catalog.topics) {

@@ -10,6 +10,13 @@ published forum content, accounts, bookmarks, reading preferences and feedback.
 Passkey authentication uses WebAuthn. The browser interface is plain HTML, CSS and
 JavaScript ES modules.
 
+Discussion search uses SQLite full-text search over original posts, post summaries
+and cited topic summaries. The server keeps the search index in memory and checks
+published release IDs and restricted post IDs in one read transaction per search.
+Changed topics are indexed from the reader-visible release. Results link to the
+cited forum posts. Readers can mark a successful search and see the time from
+submission to confirmation in their current page session.
+
 ## Preparing the content
 
 Node.js tools fetch public threads from the Zcash community forum and retain the

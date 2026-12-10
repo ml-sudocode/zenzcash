@@ -9,6 +9,7 @@ mod verifier_tests;
 mod progress_tests;
 mod content;
 mod listing;
+mod discussion_search;
 mod publication_review;
 #[cfg(test)]
 mod listing_tests;
