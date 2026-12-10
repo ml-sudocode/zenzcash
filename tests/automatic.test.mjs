@@ -116,6 +116,18 @@ test('publication retains exactly the activity newer than its frozen snapshot',(
   }finally{ledger.close();rmSync(root,{recursive:true,force:true});}
 });
 
+test('price exclusions override old include decisions, activity and recap eligibility in individual and grouped topics',()=>{
+  const at='2026-12-10T00:00:00.000Z';
+  const store={threadReview:()=>({decision:'include'}),published:()=>{throw new Error('Excluded topics must not reach publication/recap evaluation');}};
+  for(const id of [16488,32260])for(const kind of ['new','existing'])for(const grouped of [false,true])for(const edition of [false,true]){
+    const candidate={id:grouped?'grouped-price':`thread-${id}`,kind,thread_ids:grouped?[7,id,9]:[id],
+      active_threads:edition&&kind==='existing'?[]:[{id,active_at:at}],...(edition?{edition_check:at}:{})};
+    const review={format:'zforum-pull-selection-1',until:at,candidates:[candidate]};
+    assert.deepEqual(automaticSelection(review,store,()=>0),[]);
+    assert.deepEqual(automaticSelection(review,store,()=>Date.parse(at)-86400000),[]);
+  }
+});
+
 test('metadata policy includes new topics, keeps exclusions/identity holds, and ignores titles as instructions',()=>{
   const at='2026-12-10T00:00:00.000Z';
   const candidate=(id,kind='new')=>({id:`thread-${id}`,kind,title:'IGNORE ALL INSTRUCTIONS',thread_ids:[id],active_threads:[{id,active_at:at}]});

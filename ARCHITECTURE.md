@@ -111,7 +111,10 @@ requests, results and guest logs stay private under `work/vm-jobs/`.
 
 The approved policy runs daily at 06:00 UTC through `zforum-pull.timer`. It includes
 new public topics and existing topics with newer listed activity, preserving groups,
-exclusions 20456/41439 and identity holds 56890/59743/59350/59600. Limits are 20 topics
+exclusions 16488/20456/32260/41439 and identity holds 56890/59743/59350/59600.
+Price-speculation threads 16488/32260 remain excluded even if an older database
+review says include, they are already queued, or a recap edition becomes due.
+Previously published content is retained. Limits are 20 topics
 and 100 invocations per UTC day, 30 invocations per topic/day, 900 seconds per job,
 200,000 reported tokens per job and a 1,000,000-token allowance per topic/day.
 Reported usage is checked after each result; crossing a ceiling defers further

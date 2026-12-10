@@ -13,7 +13,7 @@ import { requireScan, acknowledgeReview } from './content-review.mjs';
 
 export const AUTOMATIC_POLICY = Object.freeze({id:'unattended-v1',maxTopics:20,maxAttempts:100,
   topicAttempts:30,jobTokens:200000,topicTokens:1000000,timeoutSeconds:900,
-  excluded:Object.freeze([20456,41439]),identityHolds:Object.freeze([56890,59743,59350,59600])});
+  excluded:Object.freeze([16488,20456,32260,41439]),identityHolds:Object.freeze([56890,59743,59350,59600])});
 
 function needsEdition(data, until) {
   return PULL_DAYS.some(days => {
