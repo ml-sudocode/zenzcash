@@ -8925,3 +8925,20 @@ Its original D-181 identifier overlaps the independently maintained server log.
   As of December 10, 2026, “Search within discussions” is verified on staging
   and merged into main at 9b956fa. At the next session, remind the user that
   the production release is still pending. Wait for explicit deployment approval.
+
+- **D-278 — Restore price-speculation exclusions in unattended pulls.**
+  The user flags that price speculation was meant to stay out of processing.
+  Investigation confirms repeated scope exclusions/deferrals for 16488, including
+  D-196, and the December 6 selection also defers price topic 32260. Automation
+  incorrectly inherited the older database include decision for 16488 and only
+  hard-coded exclusions 20456/41439, dropping those later scope decisions.
+  Its full 7,508-post history incurred six accepted summary-section attempts,
+  totaling 1,016,633 reported input-plus-output tokens, before its spending hold.
+  Run 9bea6c8f-7cac-441c-bc81-22b68c59c482 has no publication receipt. Both price
+  topics remain queued. Make 16488/32260 durable automatic exclusions, test old
+  include decisions and grouped/recap candidates, and remove those queue entries
+  under the import lock. Preserve stored source, paid artifacts and prior published
+  content; this correction does not delete a topic from the site. The worker is
+  currently inactive at its daily topic limit. No model call or website deployment
+  is needed. Other historical deferrals need a separate selection-policy review;
+  do not silently treat all prior per-pull deferrals as permanent exclusions.
