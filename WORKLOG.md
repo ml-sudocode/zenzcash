@@ -8858,3 +8858,7 @@ Its original D-181 identifier overlaps the independently maintained server log.
   The pre-existing pull published 12 topics before a publication overlapped
   the Fly restart at 05:18 UTC. One publication remained in the durable queue
   for the service’s configured automatic recovery.
+
+- **D-277 merge — Merge the reviewed discussion search into main.** The user
+  approved merging the search branch after reviewing the staging preview and
+  removing the success button. Production deployment is a separate step.
