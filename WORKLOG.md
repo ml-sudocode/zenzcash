@@ -8687,3 +8687,32 @@ Its original D-181 identifier overlaps the independently maintained server log.
   and a 32,647-character request. Thread 58906 has 2/2, identical membership,
   and a 5,317-character request. Report actual usage when available. No forum
   fetch, full topic summary, reply assessment or production release is included.
+
+- **F-333 — Generate and check the two requested What’s New previews.** The
+  feature branch builds independent 3/7-day recaps in the ordinary import.
+  The focused input excludes earlier posts, skips empty/assessed single-post
+  windows and shares a result for identical windows. Full-history and recap
+  jobs retain separate artifacts, cache identities and spending accounting.
+  Reading settings v9 moves a saved one-day window to three days and preserves
+  a seven-day choice. The current 297 Node and 64 Rust server tests, Rust lint,
+  auth build/tests, and desktop/mobile and saved-history browser gates pass.
+  Reviewed the source boundary, per-window citation validation, visibility
+  withholding, DOM text rendering and spending integration.
+
+  D-274 used two subscription VM invocations. The shared runner was busy during
+  the first authentication checks, before any model invocation. Both calls
+  subsequently passed on the first generation. ZCG used 17,638 input and 557
+  output tokens (21.1 s), and thread 58906 used 11,057 input and 125 output
+  tokens (9.7 s). No cached input reported. The original full-topic summaries,
+  individual post assessments and sources compare equal to the two staging
+  releases. Preserved reviewed inputs, receipts and accepted artifacts under
+  work/recap-preview in /home/sandsharks/zenzcash-whats-new.
+
+  The feature image runs on authenticated Sandlab, with a pre-preview database
+  backup at /data/backups/before-whats-new-preview-20261210.sqlite. Published
+  and browser-verified the two identical thread-58906 recaps on desktop and
+  phone. ZCG’s scan reports six occurrences of one U+200D in post 58656/169
+  and its repeated evidence, exactly matching the published source scan.
+  No recap finding. Requested the separate staging acknowledgment for report
+  38619631681f38177b9ac23180d581ffb70264e2094824ad4c1a43fcdf95ce1e.
+  Production deployment and a catalog backfill are outside this preview.
