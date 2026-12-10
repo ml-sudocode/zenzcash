@@ -8543,3 +8543,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   with a credential-free probe interrupted at 15 seconds. Tap/firewall/jail all
   cleaned up; no model call. Deployment and timer activation are next, already
   authorized by D-266. The old pending download-selection question is superseded.
+
+- **D-268 — Expand production storage to complete unattended activation.**
+  Deployment of b10325b passed all gates (287 Node tests and both browser modes),
+  but the new process cannot finish its startup backup: SQLite reports error 13,
+  database or disk full. The mounted 10 GB production volume has only 71,368,704
+  bytes available; root/tmp have 7,892,033,536 bytes free. This is measured storage
+  exhaustion, not a model or content validation failure. Under the user's D-266
+  deployment/activation authorization, extend the existing Fly data volume to
+  30 GB, preserving all data and backups, then verify startup and continue.
+  No new model calls have run during deployment. Do not delete canonical artifacts
+  or backups to make room. Keep daily spending/selection limits unchanged.
