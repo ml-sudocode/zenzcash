@@ -13,6 +13,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { IMPORT_TOPICS } from "../tools/lib/config.mjs";
 import { runProcess } from "../tools/lib/process.mjs";
+import { recapPeriod, periodPosts } from '../site/js/recap.js';
 import { shortDate, topicStats, accountAgeLabel } from '../site/js/logic.js';
 import { scanReview,acknowledgeReview,authorizePublication } from '../tools/lib/content-review.mjs';
 import { fileReviewInput } from '../tools/review-publication.mjs';
@@ -346,13 +347,14 @@ try {
   }
   await send("Emulation.setDeviceMetricsOverride", { width:1280,height:900,deviceScaleFactor:1,mobile:false });
   for (const days of [3, 7]) {
-    await click(`${days} days`);
-    const end = Date.parse(data.last_pulled_at ?? data.snapshot_at);
-    const recent = available.filter(post => Date.parse(post.created_at) > end - days * 86400000 && Date.parse(post.created_at) <= end);
+    await click(days === 3 ? 'Midweek' : 'Weekly');
+    const period = recapPeriod(days, data.last_pulled_at ?? data.snapshot_at);
+    const keys = new Set(periodPosts(data.topic.threads, period));
+    const recent = available.filter(post => keys.has(post.key));
     const news = await evaluate("document.querySelector('.whats-new').textContent");
-    assert.ok(news.includes(`${recent.length} new post`));
-    if (!recent.length) assert.ok(news.includes('No public posts in this window.'));
-    else if (recent.length > 1) assert.ok(news.includes('A combined recap hasn’t been published'));
+    assert.ok(news.includes(`${period.start.slice(0,10)} through ${period.through.slice(0,10)} (UTC)`));
+    if (!recent.length) assert.ok(news.includes('No updates for this period. The checked topic has no public posts for these dates.'));
+    else if (recent.length > 1) assert.ok(news.includes('Their combined recap is pending.'));
     else assert.ok(news.includes(recent[0].analysis.summary));
   }
   await click("Expand all");
@@ -458,16 +460,15 @@ try {
   await capture("batch004-profile.png");
   await evaluate("location.hash='#/how-to-use'");
   await waitFor("document.querySelector('.info-page h1').textContent === 'How to use Zenzcash'");
-  assert.equal(await evaluate("document.querySelector('main').textContent.includes('3 days ending at the last forum pull')"),true);
+  assert.equal(await evaluate("document.querySelector('main').textContent.includes('Monday–Wednesday midweek recap')"),true);
   await evaluate("location.hash='#/topic/zcg'");
   await waitFor("document.querySelector('.selection-bar') !== null");
   await evaluate("document.querySelector('.selection-bar').open=true");
-  await click("3 days");
+  await click("Midweek");
   await evaluate("[...document.querySelectorAll('.selection-bar button')].find(b=>b.textContent.startsWith('Select posts in this time window')).click()");
-  const cutoff=Date.parse(data.last_pulled_at ?? data.snapshot_at)-3*24*3600000;
-  const selected=new Set(available.filter(p=>Date.parse(p.created_at)>cutoff).map(p=>p.key));
+  const selected=new Set(periodPosts(data.topic.threads,recapPeriod(3,data.last_pulled_at ?? data.snapshot_at)));
   assert.equal(await evaluate("document.querySelector('.selection-bar summary strong').textContent"),`${selected.size} selected`);
-  await click("7 days");
+  await click("Weekly");
   assert.equal(await evaluate("document.querySelector('.selection-bar summary strong').textContent"),`${selected.size} selected`);
   assert.deepEqual(await evaluate("[...document.querySelector('[aria-label=\"Actions for selected posts\"]').children].map(b=>b.textContent)"),['Listen to selected posts','Export selected posts','Copy prompt + selected posts','Copy post links only']);
   // Check the single-row layout on a wide desktop; system font widths vary by host.
@@ -562,7 +563,7 @@ try {
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"),true);await capture('privacy-original-mobile.png');
     assert.deepEqual(errors,[]);
   }
-  console.log(`Browser passed (${catalog.topics.length} topics): discovery, directory return, login return scroll and disclosures, summary legend and direct argument access, selection colors, compact filter labels/help, hidden-age defaults and saved exclusion, highlight toggle position, 3/7-day recent-post windows, lazy loading, citation previews, info hover/click/focus/Escape, reactions, bookmarks/read, account saving/logout, export byte equality, desktop/mobile layout, native keyboard activation and no console errors.`);
+  console.log(`Browser passed (${catalog.topics.length} topics): discovery, directory return, login return scroll and disclosures, summary legend and direct argument access, selection colors, compact filter labels/help, hidden-age defaults and saved exclusion, highlight toggle position, scheduled midweek and weekly editions, lazy loading, citation previews, info hover/click/focus/Escape, reactions, bookmarks/read, account saving/logout, export byte equality, desktop/mobile layout, native keyboard activation and no console errors.`);
   }
   await send("Browser.close", {}, true);
 } catch(error) {

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readJsonStrict } from './fsio.mjs';
+import { scheduledPlans } from './scheduled-recap.mjs';
 import { reviewInput } from './content-review.mjs';
 import { importSnapshot } from './import-preview.mjs';
 
@@ -16,7 +17,8 @@ export function importReviewInput(state,root) {
         candidates.push(readJsonStrict(path));
         if(snapshot.summarySectionPolicy!==undefined){
           const jobs = [`summary-${topic.id}`];
-          if (candidates.at(-1).analysis_runs?.some(run=>run.job===`recap-${topic.id}`)) jobs.push(`recap-${topic.id}`);
+          if (snapshot.recapEditions) jobs.push(...scheduledPlans(snapshot,state.settings.prompts.recap).map(plan=>plan.job.name));
+          else if (candidates.at(-1).analysis_runs?.some(run=>run.job===`recap-${topic.id}`)) jobs.push(`recap-${topic.id}`);
           for (const job of jobs) {
             const record=readJsonStrict(join(directory,topic.id,'candidate',`${job}.json`));
             if(record.summary_sections)summarySections.push(...[...record.summary_sections.records,...record.summary_sections.merges].map(part=>({topic:topic.id,job:part.job,input:part.input,output:part.output})));

@@ -260,13 +260,14 @@ that source-tag colors represent AI-rated original-post tone, not truth or argum
 quality. It uses the filter names Good (restrained), Moderate (pointed) and Bad
 (adversarial or attacking). Both source colors and tone filtering use the same
 effective score, including a material harsh passage lowering the rating.
-What’s New offers three- and seven-day recaps of public posts through the
-topic’s last pull. Grouped pulls use the earliest included refresh time. The importer
-sends the overlapping originals once in a separate, cached recap job under the
-same spending limits as other analysis. It checks each citation against its window,
-uses section summaries for oversized requests, reuses an assessed single post’s
-brief, and skips empty windows. Matching windows share one result. Older releases
-show when a combined recap is unavailable. Browsing costs no model tokens.
+What’s New publishes a Monday–Wednesday midweek recap after Thursday’s 06:00
+UTC pull and a Monday–Sunday weekly recap after Monday’s 06:00 UTC pull.
+Each edition shows its coverage dates and next scheduled pull. Quiet periods
+show an explicit empty message, and unavailable recaps show a pending message.
+The importer freezes the editions using the earliest source pull in a group.
+Matching published editions need no model call. The weekly edition can reuse
+the validated midweek recap and its citations alongside the later posts.
+The automatic queue checks due editions even when listing activity stops.
 Reading settings v9 migrates the former one-day choice to three days.
 Hidden-age profiles are included in fresh settings; explicit saved exclusions
 remain honored. Filter labels and help icons share compact rows. Tone, argument

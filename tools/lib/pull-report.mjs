@@ -33,7 +33,7 @@ export function parseQuota(value) {
 
 export function parseAttempt(a,topic,run,index,threads) {
   if(typeof a.job!=='string'||!/^\w[\w-]{0,200}$/.test(a.job))throw new Error('Report job invalid');
-  const task=enumeration(a.task,['summary','marks']);
+  const task=enumeration(a.task,['summary','marks','recap']);
   const status=enumeration(a.status,['running','complete','failed']);
   if(![null,true,false].includes(a.accepted))throw new Error('Report acceptance invalid');
   let usage=null;
@@ -44,7 +44,7 @@ export function parseAttempt(a,topic,run,index,threads) {
   }
   if(a.elapsed_ms!==null&&(!Number.isFinite(a.elapsed_ms)||a.elapsed_ms<0))throw new Error('Report duration invalid');
   const section=/-section-(\d+)$/.exec(a.job),merge=/-merge-(\d+)-(\d+)$/.exec(a.job);
-  const step=task==='marks'?'Reply analysis':section?`History summary section ${reportInteger(Number(section[1]))}`:
+  const step=task==='marks'?'Reply analysis':task==='recap'?'What’s New recap':section?`History summary section ${reportInteger(Number(section[1]))}`:
     merge?`Summary merge ${reportInteger(Number(merge[1]))}, group ${reportInteger(Number(merge[2]))}`:'Final summary';
   return {topic,run,index,threads,job:a.job,task,status,accepted:a.accepted,usage,elapsed_ms:a.elapsed_ms,at:timestamp(a.started_at),step};
 }
@@ -110,7 +110,7 @@ export function collectPullReport(work,now,quota) {
     const attempts=today.filter(a=>a.topic===topic);return {threads:attempts[0].threads,tokens:tokens(attempts),attempts:attempts.length};
   }).sort((a,b)=>b.tokens-a.tokens);
   return {now,day,stage,statusAge:Math.max(0,now-statSync(join(automatic,'status.json')).mtimeMs),ledger,
-    today:summarizeAttempts(today),week:summarizeAttempts(week),summaryTokens:tokens(today.filter(a=>a.task==='summary')),
+    today:summarizeAttempts(today),week:summarizeAttempts(week),summaryTokens:tokens(today.filter(a=>a.task==='summary'||a.task==='recap')),
     replyTokens:tokens(today.filter(a=>a.task==='marks')),retries,reused:reused.length,groups,
     jobs:today.filter(a=>a.usage!==null).map(a=>({threads:a.threads,step:a.step,tokens:tokens([a]),accepted:a.accepted})).sort((a,b)=>b.tokens-a.tokens),
     scans,holds:holds.length,quota:parseQuota(quota)};

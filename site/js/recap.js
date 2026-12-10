@@ -33,3 +33,23 @@ export function recapProblems(recaps, windows) {
   }
   return problems;
 }
+
+// The reporting day ends at midnight UTC. The following 06:00 pull releases it.
+export function recapPeriod(days, asOf) {
+  if (!PULL_DAYS.includes(days)) throw new Error(`Unknown recap length ${days}`);
+  const dayMs = 86400000;
+  const time = new Date(asOf).getTime();
+  if (!Number.isFinite(time)) throw new Error(`Invalid recap timestamp ${asOf}`);
+  const pullDay = Math.floor((time - 6 * 3600000) / dayMs);
+  const weekday = new Date(pullDay * dayMs).getUTCDay();
+  const releaseDay = pullDay - (weekday - (days === 3 ? 4 : 1) + 7) % 7;
+  const midnight = releaseDay * dayMs;
+  // windowPosts consumes (cutoff, through], with millisecond timestamps.
+  const iso = ms => new Date(ms).toISOString();
+  return {start:iso(midnight - days * dayMs), cutoff:iso(midnight - days * dayMs - 1),
+    through:iso(midnight - 1), next:iso(midnight + 7 * dayMs + 6 * 3600000)};
+}
+
+export function periodPosts(threads, period) {
+  return windowPosts(threads, period.cutoff, period.through);
+}

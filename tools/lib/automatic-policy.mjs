@@ -1,3 +1,4 @@
+import { PULL_DAYS, periodPosts, recapPeriod } from '../../site/js/recap.js';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { readJsonStrict, writeJsonAtomic } from './fsio.mjs';
@@ -14,20 +15,49 @@ export const AUTOMATIC_POLICY = Object.freeze({id:'unattended-v1',maxTopics:20,m
   topicAttempts:30,jobTokens:200000,topicTokens:1000000,timeoutSeconds:900,
   excluded:Object.freeze([20456,41439]),identityHolds:Object.freeze([56890,59743,59350,59600])});
 
+function needsEdition(data, until) {
+  return PULL_DAYS.some(days => {
+    const period = recapPeriod(days, until);
+    if (data.recap_editions?.[days]?.start === period.start) return false;
+    return Boolean(data.recap_editions && data.recaps[days].length) || periodPosts(data.topic.threads, period).length > 0;
+  });
+}
+
+export function withDueEditions(review, store) {
+  const candidates = new Map(review.candidates.map(c => [c.id, c]));
+  const earliest = PULL_DAYS.map(days => recapPeriod(days, review.until).start).sort()[0];
+  for (const data of store.editionCandidates(earliest)) {
+    if (!needsEdition(data, review.until)) continue;
+    const {id,threads} = data.topic;
+    const candidate = candidates.get(id) ?? {id,kind:'existing',thread_ids:threads.map(t => t.id).sort((a,b) => a-b),
+      baseline_release:store.release(id),active_threads:[]};
+    candidates.set(id,{...candidate,edition_check:review.until});
+  }
+  return {...review,candidates:[...candidates.values()]};
+}
+
+export function candidateTime(candidate) {
+  const times = candidate.active_threads.map(thread => Date.parse(importTimestamp(thread.active_at)));
+  if (candidate.edition_check !== undefined) times.push(Date.parse(importTimestamp(candidate.edition_check)));
+  return Math.max(...times);
+}
+
 export function automaticSelection(review,store,lastAttempt) {
   if(review.format!=='zforum-pull-selection-1'||!Array.isArray(review.candidates))throw new Error('Invalid discovery for automation');
   importTimestamp(review.until);
   const candidates=review.candidates.filter(candidate=>{
     if(typeof candidate.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidate.id)||!['new','existing'].includes(candidate.kind)||
        !Array.isArray(candidate.thread_ids)||!candidate.thread_ids.length||candidate.thread_ids.some(id=>!Number.isSafeInteger(id)||id<1)||
-       !Array.isArray(candidate.active_threads)||!candidate.active_threads.length)throw new Error('Invalid automatic candidate');
+       !Array.isArray(candidate.active_threads)||(!candidate.active_threads.length && !(candidate.kind==='existing' && candidate.edition_check)))throw new Error('Invalid automatic candidate');
     if(candidate.thread_ids.some(id=>AUTOMATIC_POLICY.excluded.includes(id)||AUTOMATIC_POLICY.identityHolds.includes(id)||store.threadReview(id)?.decision==='exclude'))return false;
     const times=candidate.active_threads.map(thread=>Date.parse(importTimestamp(thread.active_at)));
     if(candidate.kind==='new')return true;
-    return Math.max(...times)>Date.parse(importTimestamp(store.published(candidate.id).snapshot_at));
+    const data = store.published(candidate.id);
+    return Math.max(...times)>Date.parse(importTimestamp(data.snapshot_at)) ||
+      (candidate.edition_check !== undefined && needsEdition(data, review.until));
   });
   return candidates.sort((a,b)=>lastAttempt(a.id)-lastAttempt(b.id)||
-    Math.max(...b.active_threads.map(t=>Date.parse(t.active_at)))-Math.max(...a.active_threads.map(t=>Date.parse(t.active_at)))||a.id.localeCompare(b.id));
+    candidateTime(b)-candidateTime(a)||a.id.localeCompare(b.id));
 }
 
 export function automaticDownload(review,candidate) {

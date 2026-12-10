@@ -35,6 +35,14 @@ export class ImportStore {
   cutoff() {
     return this.db.prepare("SELECT MAX(until) AS cutoff FROM import_runs WHERE status='complete' AND json_extract(state,'$.scope_thread') IS NULL AND json_extract(state,'$.selection') IS NULL").get().cutoff;
   }
+  *editionCandidates(earliest) {
+    // Older snapshots can only qualify if a previously nonempty edition needs clearing.
+    const rows = this.db.prepare(`SELECT r.data FROM published p JOIN releases r ON r.id=p.release
+      WHERE julianday(json_extract(r.data,'$.snapshot_at')) >= julianday(?)
+      OR (json_type(r.data,'$.recap_editions') IS NOT NULL AND
+        (json_array_length(r.data,'$.recaps."3"') > 0 OR json_array_length(r.data,'$.recaps."7"') > 0))`);
+    for (const row of rows.iterate(earliest)) yield JSON.parse(row.data);
+  }
   discoveryBaseline() {
     return this.db.prepare(`SELECT p.topic,p.release,
       json_extract(r.data,'$.topic.card.title') AS topic_title,

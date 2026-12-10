@@ -134,7 +134,7 @@ test("summary precedes new points; sorting is directly available and bulk contro
   assert.equal(nodes(root, 'next-post').length, 1);
   assert.equal(nodes(root, 'previous-post').length, 1);
   const news = nodes(root, "whats-new")[0];
-  click(descendants(news).find((n) => n.tag === "button" && n.textContent === "3 days"));
+  click(descendants(news).find((n) => n.tag === "button" && n.textContent === "Midweek"));
   assert.deepEqual(patches, [{ since: { kind: "pull-days", days: 3 } }]);
   root = renderTopic(data, state, actions);
   click(findId(root, "collapse-all"));
@@ -217,7 +217,7 @@ test("monthly slider and hidden-age choice render; highlights stay visible acros
   for (const key of ['flagAssumptions','highlightNew','showRatings']) assert.equal(findId(root,`setting-${key}`),undefined);
   assert.equal(findId(root,'setting-anonymous').parentNode.textContent,'Hide author names');
   assert.equal(state.open.newPoints,true);
-  assert.deepEqual(nodes(root,"since-row")[0].children.filter(n=>n.tag==="button").map(n=>n.textContent),["3 days","7 days"]);
+  assert.deepEqual(nodes(root,"since-row")[0].children.filter(n=>n.tag==="button").map(n=>n.textContent),["Midweek","Weekly"]);
 });
 
 test('filter checkboxes show included categories for every saved subset and toggle from that inclusion', t => {
@@ -383,6 +383,7 @@ test('recap shows up to three developments immediately and keeps their sources o
   const {data,state,view}=fixture(t);
   view.pulledAt=data.snapshot_at;
   for (const count of [0,1,2,3,4]) {
+    data.recap_editions = {3:{start:"2026-10-26T00:00:00.000Z"}};
     data.recaps = {3:Array.from({length:count},(_,i)=>({text:`Development ${i+1}`,cites:['7/1']}))};
     view.news.posts = count ? new Set(['7/1','7/2']) : new Set();
     state.open.newPoints=false;
@@ -398,4 +399,18 @@ test('recap shows up to three developments immediately and keeps their sources o
       assert.equal(nodes(root,'cites').length,3);
     }
   }
+});
+
+test('quiet periods, pending multi-post recaps and stale coverage have distinct reader messages', t => {
+  const {data,view}=fixture(t);
+  view.pulledAt='2026-11-05T06:00:00Z';
+  const text=()=>whatsNewSummary(view,data).textContent;
+  assert.ok(text().includes('Midweek recap · 2026-11-02 through 2026-11-04 (UTC)'));
+  assert.ok(text().includes('No updates for this period. The checked topic has no public posts for these dates.'));
+  view.news.posts=new Set(['7/1','7/2']);
+  assert.ok(text().includes('Posts were published during this period. Their combined recap is pending.'));
+  assert.equal(text().includes('No updates for this period.'),false);
+  t.mock.method(Date,'now',()=>Date.parse('2026-11-12T06:00:00Z'));
+  assert.ok(text().includes('The latest period (2026-11-09 through 2026-11-11) is awaiting a topic refresh.'));
+  assert.ok(text().includes('Next scheduled midweek update: 2026-11-19 at 06:00 UTC.'));
 });

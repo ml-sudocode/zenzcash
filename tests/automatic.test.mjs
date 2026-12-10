@@ -136,7 +136,7 @@ test('automatic pull publishes without manual gates and recovers interruptions w
   const production=join(directory,'production.sqlite'),imports=join(directory,'imports'),remoteImports=join(directory,'remote-imports');
   const binary=join(REPO_ROOT,'server/target/release/zforum-server');
   const server=async(command,...flags)=>(await runProcess(binary,[command,'--db',production,...flags],{timeoutSeconds:30})).stdout;
-  let calls=0,backups=0,publishes=0,lost=recovery==='lost receipt',now=Date.parse('2026-11-02T00:00:00.000Z');
+  let calls=0,backups=0,publishes=0,lost=recovery==='lost receipt',now=Date.parse('2026-11-02T06:00:00.000Z');
   const tasks=[];
   try {
     await server('report');
@@ -212,7 +212,7 @@ test('automatic pull publishes without manual gates and recovers interruptions w
     const checked=new DatabaseSync(production,{readOnly:true});
     const published=JSON.parse(checked.prepare('SELECT data FROM releases JOIN published ON published.release=releases.id').get().data);
     const week=[{text:'The replies debate funding.',cites:['7/2','7/4']}];
-    assert.deepEqual(published.recaps,{3:recovery==='newer activity'?[]:week,7:week});
+    assert.deepEqual(published.recaps,{3:[],7:week});
     assert.equal(checked.prepare('SELECT count(*) AS n FROM published').get().n,1);
     assert.equal(checked.prepare('SELECT label FROM accounts WHERE id=?').get('preserved').label,'Test account');checked.close();
   }finally{rmSync(directory,{recursive:true,force:true});}

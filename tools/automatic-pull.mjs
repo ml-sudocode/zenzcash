@@ -11,7 +11,7 @@ import { promptText } from './lib/prompt.mjs';
 import { runAgent } from './lib/agent-runner.mjs';
 import { prepareImport } from './lib/import-transfer.mjs';
 import { AutomaticLedger, AutomaticLimit } from './lib/automatic-ledger.mjs';
-import { AUTOMATIC_POLICY, automaticSelection, automaticDownload, automaticSpending } from './lib/automatic-policy.mjs';
+import { AUTOMATIC_POLICY, automaticSelection, withDueEditions, automaticDownload, automaticSpending } from './lib/automatic-policy.mjs';
 import { automaticBackup, automaticPublish } from './lib/automatic-transport.mjs';
 import { assertLocalPreparation } from './lib/preparation-boundary.mjs';
 import { automaticPreparations, automaticTopicRoot, discardAutomaticDraft } from './lib/automatic-preparation.mjs';
@@ -55,7 +55,7 @@ export async function automaticPull({directory=join(WORK_DIR,'automatic'),root=j
       prompts:{summary:promptText('summary'),marks:promptText('marks'),recap:promptText('recap')}};
     save('discovery');
     const discovery=await runImport({stage:'discover',since:ledger.discoverySince(),store:baselineStore,root,settings,get,progress:()=>{},clock:()=>new Date(clock()).toISOString()});
-    const fresh=automaticSelection(discovery.review,baselineStore,topic=>ledger.lastAttempt(topic));
+    const fresh=automaticSelection(withDueEditions(discovery.review,baselineStore),baselineStore,topic=>ledger.lastAttempt(topic));
     ledger.discovered(fresh,discovery.review.until);
     let slot=0;
     for(const queued of ledger.queued()) {

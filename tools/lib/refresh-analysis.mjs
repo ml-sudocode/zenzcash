@@ -18,14 +18,16 @@ import { MODEL_INPUT_FORMAT, sourceRecords, structuredPrompt } from './model-inp
 import { historicalThreadView } from './historical-view.mjs';
 import { SUMMARY_SECTION_POLICY,summarySections,boundedSummarySynthesis,expandedJobs,analysisRuns,assertRequestSize } from './summary-sections.mjs';
 
+import { scheduledPlans } from './scheduled-recap.mjs';
 import { recapPlan } from './recent-recap.mjs';
 import { recapProblems } from '../../site/js/recap.js';
 
-export const candidateIdentity=(snapshot,jobs,agent,model)=>sha256(JSON.stringify([jobs.map(item=>item.input),agent,model,...(snapshot.replyAnalysisSince===undefined?[]:[{replyAnalysisSince:snapshot.replyAnalysisSince}]),...(snapshot.summarySectionPolicy===undefined?[]:[{summarySectionPolicy:snapshot.summarySectionPolicy}])]));
+export const candidateIdentity=(snapshot,jobs,agent,model)=>sha256(JSON.stringify([jobs.map(item=>item.input),agent,model,...(snapshot.recapEditions?[snapshot.recapEditions]:[]),...(snapshot.replyAnalysisSince===undefined?[]:[{replyAnalysisSince:snapshot.replyAnalysisSince}]),...(snapshot.summarySectionPolicy===undefined?[]:[{summarySectionPolicy:snapshot.summarySectionPolicy}])]));
 
 export function frozenJobs(snapshot, prompts, summary = null) {
   const jobs=baseFrozenJobs(snapshot,prompts,summary);
-  if (snapshot.recapThrough !== undefined) {
+  if (snapshot.recapEditions) jobs.push(...scheduledPlans(snapshot, prompts.recap));
+  else if (snapshot.recapThrough !== undefined) {
     const recap = recapPlan(snapshot, prompts.recap);
     if (recap) jobs.push(recap);
   }

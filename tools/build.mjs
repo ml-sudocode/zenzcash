@@ -15,6 +15,7 @@ import { promptHash } from "./lib/prompt.mjs";
 import { MODEL_BACKENDS } from "./lib/provenance.mjs";
 import { SITE_DATA_FORMAT } from "../site/js/vocab.js";
 import { readingContract } from "./build-runtime.mjs";
+import { editionPublication } from './lib/scheduled-recap.mjs';
 import { publishedRecaps } from './lib/recent-recap.mjs';
 import { datedReplies } from './lib/reply-window.mjs';
 import { visibleText } from '../site/js/source-characters.js';
@@ -64,7 +65,8 @@ export function buildSiteData(snapshot, accounts, results) {
     format: SITE_DATA_FORMAT,
     snapshot_at: snapshotAt,
     ...(snapshot.recapThrough === undefined ? {} : {
-      last_pulled_at: snapshot.recapThrough, recaps: publishedRecaps(snapshot, results, marks),
+      last_pulled_at: snapshot.recapThrough,
+      ...(snapshot.recapEditions ? editionPublication(snapshot, results, marks) : {recaps:publishedRecaps(snapshot, results, marks)}),
       ...(snapshot.pulls.length > 1 ? {grouped_sources:snapshot.pulls.map(({thread,pulled_at}) => ({thread,pulled_at}))} : {}),
     }),
     source_sha256: sha256(JSON.stringify(threads)),

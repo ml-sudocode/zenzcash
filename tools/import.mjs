@@ -1,3 +1,4 @@
+import { scheduledEditions } from './lib/scheduled-recap.mjs';
 import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { REPO_ROOT, WORK_DIR } from "./lib/config.mjs";
@@ -156,6 +157,7 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
           if(settings.summaryReusePolicy!==undefined){snapshot.summaryReusePolicy=settings.summaryReusePolicy;snapshot.summaryBaseline=store.summaryBaseline(topic.id,settings.prompts.summary);}
           if(settings.batchRepairPolicy!==undefined)snapshot.batchRepairPolicy=settings.batchRepairPolicy;
         }
+        if (snapshot.recapThrough !== undefined) snapshot.recapEditions = scheduledEditions(snapshot, store.published(topic.id), settings.prompts.recap);
         writeJsonAtomic(snapshotPath,snapshot);
       }
       topic.changes = sourceChanges(before,snapshot);

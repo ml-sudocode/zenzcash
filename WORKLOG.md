@@ -8823,3 +8823,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   no public posts. Distinguish a pending recap from an empty period. Reuse
   completed work across pulls, including midweek material in the weekly recap,
   and include due recaps when a topic goes quiet.
+
+- **F-335 — Preview scheduled What’s New editions on Sandlab.** Midweek
+  and weekly recaps now use closed UTC calendar periods. The importer reuses
+  matching editions, checks edited or withdrawn sources, and queues due
+  editions for quiet topics. Each edition shows dates and the next scheduled
+  pull. Empty, pending and overdue states have distinct reader messages.
+  The full gate passed 312 Node tests and 64 Rust tests. Desktop, phone and
+  saved-history browser checks passed. Verified empty periods on thread-59933,
+  single-post recaps on thread-58906, and pending combined recaps on ZCG in
+  the authenticated staging app. The staging preview used the existing
+  releases and made no forum-analysis model calls. Production is unchanged.

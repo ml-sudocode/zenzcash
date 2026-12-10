@@ -1,7 +1,7 @@
 import { SITE_DATA_FORMAT } from "./vocab.js";
 import { validatePostAnalysisState } from './analysis-state.js';
 import { isCanonicalTimestamp, recapWindows } from './logic.js';
-import { recapProblems } from './recap.js';
+import { recapProblems, recapPeriod, periodPosts, PULL_DAYS } from './recap.js';
 
 export function parseCatalog(value) {
   if (!value || Object.keys(value).sort().join(",") !== "last_pull_cutoff,topics,unavailable" || !Array.isArray(value.topics) || !Array.isArray(value.unavailable)) throw new Error("Invalid topic catalog: expected exactly topics and unavailable arrays and last_pull_cutoff");
@@ -45,9 +45,18 @@ export function parseTopicContent(data, id) {
       validatePostAnalysisState(post,{originalsOnly:data.visibility_pending===true});
     }
   }
-  if (data.recaps !== undefined) {
+  if (data.recaps !== undefined || data.recap_editions !== undefined) {
     const end = data.last_pulled_at ?? data.snapshot_at;
-    const windows = recapWindows(data.topic.threads, end);
+    let windows;
+    if (data.recap_editions === undefined) windows = recapWindows(data.topic.threads, end);
+    else {
+      if (Object.keys(data.recap_editions).join(',') !== PULL_DAYS.join(',')) throw new Error(`Invalid scheduled editions for ${id}`);
+      windows = Object.fromEntries(PULL_DAYS.map(days => {
+        const period = recapPeriod(days, end), edition = data.recap_editions[days];
+        if (edition?.start !== period.start || !/^[a-f0-9]{64}$/.test(edition.input)) throw new Error(`Invalid ${days}-day edition for ${id}`);
+        return [days, periodPosts(data.topic.threads, period)];
+      }));
+    }
     const problems = recapProblems(data.recaps, windows);
     if (problems.length) throw new Error(`Invalid recent-post recaps for ${id}: ${problems.join(', ')}`);
   }

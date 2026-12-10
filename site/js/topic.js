@@ -1,6 +1,6 @@
 import { append, h, link } from "./dom.js";
-import { countLabel, greyReasons, maskMentions, orderedPosts, participantNumbers, POSTS_PER_LOAD, shortDate, sinceCutoff, whatsNew } from "./logic.js";
-import { PULL_DAYS } from "./recap.js";
+import { countLabel, greyReasons, maskMentions, orderedPosts, participantNumbers, POSTS_PER_LOAD, shortDate, recapWindows, whatsNew } from "./logic.js";
+import { PULL_DAYS, recapPeriod } from "./recap.js";
 import { renderPost, postElementId } from "./post.js";
 import { selectionBar } from "./selection-controls.js";
 import { readingControls } from "./reading-controls.js";
@@ -12,16 +12,27 @@ export const THREAD_TABS_ID = "thread-tabs";
 
 function sinceRow(view) {
   const { since } = view.state.settings;
-  return h("div", { class: "since-row", role: "group", "aria-label": "Days ending at the last forum pull" },
-    PULL_DAYS.map(days => h("button", { id: `since-${days}`, class: "chip", "aria-pressed": String(since.days === days), on: { click: () => view.actions.setSettings({ since: { kind: "pull-days", days } }) } }, `${days} days`)),
-    filterInfo("pullWindow", "What’s new time window", "Choose posts written in the 3 or 7 days ending at the last forum pull. The published snapshot supplies the end date when no pull time is available. Changing the window keeps your selected posts.", view));
+  return h("div", { class: "since-row", role: "group", "aria-label": "Recap edition" },
+    PULL_DAYS.map(days => h("button", { id: `since-${days}`, class: "chip", "aria-pressed": String(since.days === days), on: { click: () => view.actions.setSettings({ since: { kind: "pull-days", days } }) } }, days === 3 ? "Midweek" : "Weekly")),
+    filterInfo("pullWindow", "What’s new time window", "Midweek covers Monday through Wednesday. Weekly covers Monday through Sunday. Both use UTC dates. Changing editions keeps your selected posts.", view));
 }
 
 export function whatsNewSummary(view, data) {
   const { days } = view.state.settings.since;
   const keys = [...view.news.posts];
   const single = keys.length === 1 ? view.posts.get(keys[0]).analysis : null;
-  const statements = data.recaps?.[days] ?? (single ? [{text:single.summary, cites:keys}] : []);
+  const period = recapPeriod(days, view.pulledAt);
+  const upcoming = recapPeriod(days, Math.max(Date.now(), Date.parse(view.pulledAt)));
+  const date = iso => iso.slice(0, 10);
+  const editionName = days === 3 ? 'Midweek' : 'Weekly';
+  let accepted = data.recap_editions ? data.recaps[days] : null;
+  if (data.recaps && !data.recap_editions) {
+    // A legacy recap is usable only when it covered these exact public posts.
+    const rolling = recapWindows(data.topic.threads, view.pulledAt);
+    const same = PULL_DAYS.find(d => rolling[d].length === keys.length && rolling[d].every((key, i) => key === keys[i]));
+    if (same) accepted = data.recaps[same];
+  }
+  const statements = accepted ?? (single ? [{text:single.summary, cites:keys}] : []);
   const showAll = view.state.open.newPoints;
   const list = h("ul", { class: "new-points" });
   const toggle = h("button", { class: "linkish small", "aria-expanded": String(showAll), on: { click: () => {
@@ -37,11 +48,13 @@ export function whatsNewSummary(view, data) {
   refresh();
   return h("section", { class: "whats-new card" },
     h("div", { class: "section-heading" }, h("h2", {}, "What's new"), sinceRow(view)),
-    statements.length ? list : h("p", { class: "small muted" }, keys.length ? "A combined recap hasn’t been published for these posts yet." : "No public posts in this window."),
+    h("p", { class: "small" }, `${editionName} recap · ${date(period.start)} through ${date(period.through)} (UTC)`),
+    statements.length ? list : h("p", { class: "small muted" }, keys.length ? "Posts were published during this period. Their combined recap is pending." : "No updates for this period. The checked topic has no public posts for these dates."),
     statements.length > 3 ? toggle : null,
-    h("p", { class: "small muted" }, `${countLabel(view.news.posts.size, "new post")} · ${view.state.settings.since.days} days through ${shortDate(view.pulledAt)}. Based on forum timestamps, not your last visit.`),
-    h('p', { class: 'small muted newness-explanation' }, 'What’s New summarizes developments in the public posts written during the selected window.'),
-    data.grouped_sources ? h("details", { class: "small muted" }, h("summary", {}, "Source refresh times"), h("p", {}, "The window ends at the earliest included pull."), h("ul", {}, data.grouped_sources.map(({thread,pulled_at}) => h("li", {}, `${thread}: ${shortDate(pulled_at)}`)))) : null,
+    keys.length ? h("p", { class: "small muted" }, countLabel(keys.length, "public post")) : null,
+    upcoming.start !== period.start ? h("p", { class: "small muted" }, `The latest period (${date(upcoming.start)} through ${date(upcoming.through)}) is awaiting a topic refresh.`) : null,
+    h('p', { class: 'small muted newness-explanation' }, `Next scheduled ${editionName.toLowerCase()} update: ${date(upcoming.next)} at 06:00 UTC.`),
+    data.grouped_sources ? h("details", { class: "small muted" }, h("summary", {}, "Source refresh times"), h("p", {}, "Coverage uses the earliest included pull."), h("ul", {}, data.grouped_sources.map(({thread,pulled_at}) => h("li", {}, `${thread}: ${shortDate(pulled_at)}`)))) : null,
     data.analysis_pending ? h("p", { class: "notice small" }, `Newer forum data is awaiting analysis. This summary covers the checked snapshot from ${shortDate(data.snapshot_at)}.`) : null);
 }
 
@@ -99,11 +112,11 @@ export function renderTopic(data, state, actions) {
   const allPosts = topic.threads.flatMap(thread => thread.posts);
   const numbers = participantNumbers(topic);
   const pulledAt = data.last_pulled_at ?? data.snapshot_at;
-  const cutoff = sinceCutoff(state.settings.since, pulledAt);
+  const period = recapPeriod(state.settings.since.days, pulledAt);
   const view = { state, actions, allPosts, numbers, snapshotAt: data.snapshot_at, forumOrigin: data.forum_origin,
     posts: new Map(allPosts.map(post => [post.key, post])), threadOf: new Map(topic.threads.flatMap(thread => thread.posts.map(post => [post.key, thread]))),
     letterOf: new Map(topic.threads.map((thread, index) => [thread.id, String.fromCharCode(65 + index)])),
-    transform: state.settings.anonymous ? text => maskMentions(text, numbers) : text => text, cutoff, pulledAt, news: whatsNew(topic, cutoff, pulledAt) };
+    transform: state.settings.anonymous ? text => maskMentions(text, numbers) : text => text, pulledAt, news: whatsNew(topic, period.cutoff, period.through) };
   const heading = h("header", { class: "topic-head" }, h("p", { class: "back" }, h("a", { href: "#/topics" }, "← Topics")),
     h('div', { class: 'topic-title-row' }, h("h1", {}, topic.headline), topicSaveButton(topic, state, actions)));
   const sources = h("details", { class: "topic-sources small muted" }, h("summary", {}, `Source threads (${topic.threads.length})`),
