@@ -8744,3 +8744,8 @@ Its original D-181 identifier overlaps the independently maintained server log.
   this task did not change pull spending policy or redeploy the production site.
   Mobile/email delivery remains controlled by each channel follower's settings.
   Sandvm changes are committed locally at d8f87e9; that repository has no remote.
+
+- **D-236 amendment — Keep ClickUp messages outcome-only.** The user wants
+  collaborators to see what changed at a glance. State the result in one short
+  sentence per task and link the task. Identify a proposal or staging-only
+  result when that distinction matters.
