@@ -8231,3 +8231,21 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Identity holds 56890/59743/59350/59600 and Orchard exclusion 41439 remain;
   bump-only deferrals 37792/39992/42788 remain. At the START of the next pull,
   remind the user to address the post-identity issue, as requested under D-258.
+
+- **D-261 — Establish a manually operated VM import boundary before automation.**
+  On December 10 the user approved the proposed baseline, isolation verification,
+  typed host output contract, hostile-output tests and single-job VM trial as
+  the first milestone toward a full manual pull and later scheduling. Treat the
+  guest as compromised. Forum content, generated prose, arbitrary diagnostics
+  and screenshots must not enter any AI context outside the VM. Outside agents
+  may see only host-validated bounded numbers, fixed enums/booleans and constrained
+  identifiers; schema-valid prose is still untrusted. Host checks determine
+  validation/publication status, not guest assertions. Credentials remain separate
+  from the interactive login, subscription-only, and are never returned by guests.
+  This authorizes the required baseline/probe and boundary implementation work,
+  including narrowly necessary sudo operations. No production publication or
+  scheduled unattended operation is authorized yet. Existing source-selection and
+  bounded analysis-spending checkpoints remain for real forum model work; prepare
+  a concrete single-job plan before requesting any still-needed spending approval.
+  Identity-conflict holds remain until reconciled. Work in the fresh staging branch
+  feature/sandvm-content-boundary; preserve production main and staging accounts.
