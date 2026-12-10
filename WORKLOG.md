@@ -8769,3 +8769,7 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Auth. The staging database still has 479 topics, 17,136 posts and two accounts.
   Readers' success counts and elapsed times last for the current page session.
   Verified the staging update in ClickUp comment 1800250000066849.
+
+- **D-277 amendment — Search where the reader is.** The user wants a search
+  box on each topic. Keep the topic title and discussion visible, limit matches
+  to that topic’s source threads, and let readers clear results inline.
