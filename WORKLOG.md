@@ -8593,3 +8593,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   publisher. This software deployment installed that publisher; later content
   updates transfer validated data without rebuilding the website image. Daily
   limits preserve queued work rather than discarding overflow.
+
+- **D-270 — Resume frozen automatic preparations across daily deferrals.**
+  A new end-to-end next-day regression check found that unchanged source caused
+  a second summary invocation: fresh retries create a new import ID, intentionally
+  included in summary job/cache identity. Keep that provenance contract unchanged.
+  Resume the saved automatic draft and its frozen import instead of refetching it
+  after analysis interruption or a daily allowance. Recover drafts already made
+  by the first running worker, and protect resumable drafts from age-based cleanup.
+  Discard a disposable draft only if its publication baseline changed; canonical
+  source and paid artifacts remain retained. Preserve newly observed activity in
+  the queue when publishing an older frozen snapshot.
+
+  The existing ledger continues to enforce 20 topics/100 attempts per UTC day and
+  30 attempts per topic/day. On a later day's reservation, grant another bounded
+  per-topic token allowance against cumulative recorded usage; never erase prior
+  attempts/tokens or weaken the 200,000-token per-job check. Record automatic hold
+  releases under standing authorization D-266. Interrupted in-flight records become
+  explicit failed attempts with unknown usage, not successful or erased attempts.
+  Retain the failing assertion that an unchanged deferred summary is generated only
+  once; add coverage for activity arriving while that frozen work is waiting.
