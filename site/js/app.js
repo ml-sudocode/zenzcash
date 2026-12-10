@@ -3,6 +3,7 @@
 
 import { replaceContent, h } from "./dom.js";
 import { themeControl } from "./theme.js";
+import { parseSearchResults, renderSearch, searchHref } from "./discussion-search.js";
 import { renderTopics } from "./home.js";
 import { parseCuration } from "./topic-directory.js";
 import { renderHome, renderHowToUse } from "./info-pages.js";
@@ -189,6 +190,43 @@ function rememberPage() {
 }
 window.addEventListener('pagehide', () => { if (renderedHash === location.hash && !state.contentUnavailable) rememberPage(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void navigate({ restoreOnly: true }); });
+
+const discussion = { draft: '', results: null, loading: false, problem: null };
+let searchSequence = 0;
+async function loadSearch(route, keepScroll) {
+  const hash = location.hash;
+  const sequence = ++searchSequence;
+  const current = () => location.hash === hash && sequence === searchSequence;
+  if (!keepScroll) {
+    discussion.draft = route.query;
+    discussion.results = null;
+  }
+  discussion.problem = null;
+  discussion.loading = Boolean(route.query);
+  if (!keepScroll) render({ keepScroll: false });
+  if (!route.query) return;
+  try {
+    const params = new URLSearchParams({ q: route.query, page: String(route.page) });
+    if (route.topic) params.set('topic', route.topic);
+    const data = parseSearchResults(await getJson('api/discussion-search?' + params, 'Searching discussions'), route.topic);
+    if (current()) discussion.results = data;
+  } catch (error) {
+    if (current()) { discussion.problem = error.message; discussion.results = null; }
+  }
+  if (current()) { discussion.loading = false; render({ keepScroll: true }); }
+}
+function activeSearch() {
+  const route = catalogRoute(location.hash, state.catalog);
+  return route.search ?? route;
+}
+const searchActions = {
+  submit(query, topic) {
+    const hash = searchHref(query, 1, topic);
+    if (location.hash === hash) void loadSearch(activeSearch(), false);
+    else location.hash = hash;
+  },
+  retry() { void loadSearch(activeSearch(), false); },
+};
 
 const actions = {
   openAccount(reason = "choose your Zamagotchi") {
@@ -409,6 +447,7 @@ async function refreshAnswers() {
 async function checkContent() {
   try {
     const route = catalogRoute(location.hash, state.catalog);
+    if (route.kind === 'search') { await loadSearch(route, true); return; }
     if (route.kind === 'topic') {
       const requestedHash = location.hash;
       const data = await loadTopic(route.data.topic.id);
@@ -421,6 +460,7 @@ async function checkContent() {
         return;
       }
       state.data = data;
+      if (route.search) { await loadSearch(route.search, true); return; }
     } else {
       state.catalog = await loadData();
     }
@@ -440,15 +480,19 @@ function render({ keepScroll }) {
   const readingPosition = preserve ? captureReadingPosition(main) : null;
   const focused = document.activeElement;
   const focusedId = preserve ? focused.id : "";
-  const selection = focusedId === "topic-search" ? [focused.selectionStart, focused.selectionEnd] : null;
+  const selection = ["topic-search", "discussion-query"].includes(focusedId) ? [focused.selectionStart, focused.selectionEnd] : null;
   const route = catalogRoute(location.hash, state.catalog);
   let page;
   if (route.kind === "home") page = renderHome();
+  else if (route.kind === "search") page = renderSearch(route, discussion, searchActions, state.settings.anonymous);
   else if (route.kind === "topics") page = renderTopics(state.catalog, state.settings, actions, state.curation, state.directory);
   else if (route.kind === "how-to-use") page = renderHowToUse();
   else if (route.kind === "profile") page = accountPanel(state.account, personalActions, passkeys.state);
   else if (route.kind === "saved") page = savedItems(state, actions) ?? accountPanel(state.account, personalActions, passkeys.state);
-  else if (route.kind === "topic" && state.data?.topic.id === route.data.topic.id && (route.post === null || topicRoute(postRoute(state.data.topic.id, route.post), state.data.topic).kind === 'topic')) page = renderTopic(state.data, state, actions);
+  else if (route.kind === "topic" && state.data?.topic.id === route.data.topic.id && (route.post === null || topicRoute(postRoute(state.data.topic.id, route.post), state.data.topic).kind === 'topic')) {
+    const search = route.search ?? { topic: route.data.topic.id, query: '', page: 1 };
+    page = renderTopic(state.data, state, actions, renderSearch(search, discussion, searchActions, state.settings.anonymous, state.data.topic.threads));
+  }
   else if (route.kind === "unavailable") page = h("p", { class: "notice" }, "This topic is temporarily unavailable while forum visibility changes are reviewed. ", h("a", {href:"#/"}, "Back to all topics"));
   else page = h("div", {}, h("h1", {}, "Not found"), h("p", {}, "There is no page at ", h("code", {}, location.hash), ". ", h("a", { href: "#/" }, "Back to all topics")));
   replaceContent(main, [notices(), state.account.problem && route.kind !== "profile" ? h("p", { class: "notice" }, state.account.problem) : null, page]);
@@ -474,7 +518,22 @@ async function navigate({ restoreOnly = false } = {}) {
   passkeys.cancel();
   const route = catalogRoute(location.hash, state.catalog);
   state.contentUnavailable = route.kind === "unavailable";
+  if (route.kind === 'search') {
+    await loadSearch(route, false);
+    if (sequence === navigationSequence && returnView) restoreReadingPosition(main, returnView.position);
+    return;
+  }
+  const previousTopic = renderedHash === null ? null : catalogRoute(renderedHash, state.catalog);
+  if (route.kind === 'topic' && previousTopic?.kind === 'topic' && route.post === null &&
+      previousTopic.data.topic.id === route.data.topic.id && state.data?.topic.id === route.data.topic.id &&
+      main.querySelector('.topic') && (route.search || previousTopic.search)) {
+    // Search and clear operate on the open reader, including its current thread and filters.
+    await loadSearch(route.search ?? { topic: route.data.topic.id, query: '', page: 1 }, false);
+    if (sequence === navigationSequence && returnView) restoreReadingPosition(main, returnView.position);
+    return;
+  }
   if (route.kind === "topic") {
+    Object.assign(discussion, { draft: route.search?.query ?? '', results: null, loading: Boolean(route.search?.query), problem: null });
     const changedTopic = state.data?.topic.id !== route.data.topic.id;
     replaceContent(main, h('p', {class:'notice'}, 'Loading topic…'));
     let data;
@@ -498,7 +557,10 @@ async function navigate({ restoreOnly = false } = {}) {
       while (state.readingHistory.bookmarksNext !== null && state.readingHistory.bookmarkPages < Math.max(1,returnView?.reader.savedPages ?? 1)) await state.readingHistory.loadBookmarks();
     }
   } catch (error) { if (sequence === navigationSequence) replaceContent(main, h("p", { class: "notice" }, error.message)); return; }
-  if (route.kind === 'topic') await refreshAnswers();
+  if (route.kind === 'topic') {
+    await refreshAnswers();
+    if (route.search && sequence === navigationSequence && location.hash === requestedHash) await loadSearch(route.search, false);
+  }
   if (sequence !== navigationSequence || location.hash !== requestedHash) return;
   if (returnView !== null && (route.kind !== 'topic' || returnView.release === state.data.release_id && returnView.visibilityPending === (state.data.visibility_pending === true))) {
     render({ keepScroll: false });

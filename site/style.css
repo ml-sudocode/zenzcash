@@ -456,3 +456,16 @@ main { max-width: 1440px; padding-right: 130px; }
   .citation-header { font-size: .9rem; }
   .section-heading { align-items: flex-start; }
 }
+
+.discussion-search { max-width: 48rem; margin: 0 auto; }
+.discussion-search.in-topic-search { margin: .8rem 0 0; }
+.in-topic-search form { max-width: 34rem; }
+.in-topic-search [role=status]:empty { margin: 0; }
+.discussion-search form label { display: block; margin-bottom: .4rem; }
+.search-input-row, .search-pages { display: flex; gap: .8rem; }
+.search-input-row input { flex: 1; min-width: 0; padding: .6rem; font: inherit; }
+.search-input-row button { padding: .45rem .9rem; }
+.search-hit { padding: 1rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.search-hit h2, .search-hit p { margin: 0 0 .4rem; }
+.search-pages { margin-top: 1.25rem; }
+.search-sources { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .9rem; }

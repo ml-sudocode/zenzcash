@@ -1,3 +1,4 @@
+import { searchRoute } from './discussion-search.js';
 import { SITE_DATA_FORMAT } from "./vocab.js";
 import { validatePostAnalysisState } from './analysis-state.js';
 import { isCanonicalTimestamp, recapWindows } from './logic.js';
@@ -65,6 +66,8 @@ export function parseTopicContent(data, id) {
 
 function listingRoute(hash, topic) {
   if (hash === `#/topic/${topic.id}`) return {kind:'topic',post:null};
+  const search = searchRoute(hash, topic.id);
+  if (search?.kind === 'search') return {kind:'topic',post:null,search};
   const prefix = `#/topic/${topic.id}/post/`;
   if (hash.startsWith(prefix)) {
     const key = hash.slice(prefix.length);
@@ -74,6 +77,8 @@ function listingRoute(hash, topic) {
 }
 
 export function catalogRoute(hash, catalog) {
+  const search = searchRoute(hash);
+  if (search) return search;
   if (hash === "" || hash === "#/") return { kind: "home" };
   for (const kind of ["topics", "how-to-use", "profile", "saved"]) if (hash === `#/${kind}`) return { kind };
   for (const data of catalog.topics) {

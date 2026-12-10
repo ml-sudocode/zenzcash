@@ -329,16 +329,11 @@ The deployment checkout is `/home/sandsharks/zforum` on main; the staging worktr
 is `/home/sandsharks/zenzcash-sandlab` on the current change branch. They share Git
 history but have separate checked-out files. Keep the deployment checkout on main.
 
-**ClickUp session recaps (D-236).** After every work session involving ClickUp
-tasks, including planning, prioritization, implementation or investigation, post
-a concise update to the Zenzcash Workspace's “Msg with Codex” channel. The user
-has explicitly authorized these recaps; do not ask for permission each time.
-Give collaborators one short, plain-language sentence per task stating only
-the outcome, and link the task. Identify a proposal, staging preview or blocker
-when it is the outcome. Do not include tokens,
-credentials, private account data or unnecessary logs. Verify delivery; if the
-channel or authorized credentials are unavailable, tell the user that the recap
-was not posted rather than claiming success or sending it elsewhere.
+**ClickUp task updates (D-236 amendment).** Write updates only in comments on the relevant
+task so teammates can follow the timestamped history. Link the task and write one
+short, plain-language sentence saying what you did and the outcome. Identify a
+proposal, staging preview or blocker as such. Verify the comment was posted.
+Leave status changes to the user.
 
 **Unattended forum automation (D-266/D-267, 2026-12-10).** The user explicitly
 removed all manual approval checkpoints from the automatic forum pipeline.

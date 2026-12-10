@@ -8859,6 +8859,64 @@ Its original D-181 identifier overlaps the independently maintained server log.
   the Fly restart at 05:18 UTC. One publication remained in the durable queue
   for the service’s configured automatic recovery.
 
+## 2026-12-10 — ClickUp task updates
+
+- **D-236 amendment — Keep ClickUp updates in task comments.** The user wants a timestamped
+  history of the work on each task. For each update, link the task and say in one
+  short sentence what you did and the outcome. This supersedes the channel recap
+  in D-236. Leave the description and status to the user.
+
+- **D-277 — Preview discussion search on staging.** Search published originals
+  and summaries across topics with snippets, dates and links to source posts.
+  Evaluate whether readers find a remembered answer and how long it takes.
+
+- **F-337 — Verify discussion search on Sandlab.** Search feature 27b3889 and
+  staging integration b492485 preserve the scheduled recaps already in preview.
+  All 66 Rust and 304 Node tests plus the browser regression suite passed. An
+  earlier run of the existing verifier test read an empty PID file and the full
+  rerun passed. The new tests cover publication, rollback, restrictions, grouped
+  sources, paging and explicit success timing.
+  A browser connected to the running staging app through loopback found 72
+  matches for “legal defense lockbox”. The first page contained all three types
+  of result and four cards citing ZCG source 58515/145. Verified the source
+  links, opening a post and returning, success confirmation, paging, no matches
+  and layout at 1440px and 390px. The public search endpoint required Basic
+  Auth. The staging database still has 479 topics, 17,136 posts and two accounts.
+  Readers' success counts and elapsed times last for the current page session.
+  Verified the staging update in ClickUp comment 1800250000066849.
+
+- **D-277 amendment — Search where the reader is.** The user wants a search
+  box on each topic. Keep the topic title and discussion visible, limit matches
+  to that topic’s source threads, and let readers clear results inline.
+
+- **F-338 — Verify search inside the topic reader on staging.** Feature 557cac6
+  and staging integration a68c0ca place the field below the title and keep scope
+  through paging, opening an original, returning and clearing. Source thread names
+  distinguish posts in grouped discussions. Search and clear reuse the open reader.
+  All 67 Rust and 305 Node tests passed. The browser suite passed on rerun after
+  its first run timed out during the parallel build. The staging build reused the
+  previous preview’s compiler layer after two full build attempts were interrupted.
+  Desktop and mobile checks against the running staging app verified that “legal
+  defense lockbox” returned 26 matches within ZCG and none in thread-59933,
+  with the topic heading still present. Confirmed exact destination post focus,
+  Back, paging, clear, success timing and mobile layout. The public endpoint
+  required Basic Auth. Verified ClickUp task comment 1800250000066864.
+
+- **D-277 amendment — Remove the search success button.** The user accepted
+  the current results layout for now and requested a low-priority ClickUp task
+  for its design. Remove the reader-facing confirmation and its session tally.
+
+- **F-339 — Verify search confirmation removal on staging.** Removed the
+  confirmation button and its session timing and counts from both search views.
+  All 67 Rust and 304 Node tests passed. Browser checks against the running
+  staging app verified the removal, opening a post, Back, paging and clear.
+  Created the low-priority design follow-up https://app.clickup.com/t/1k5a5ew7d1v.
+
 - **D-277 merge — Merge the reviewed discussion search into main.** The user
   approved merging the search branch after reviewing the staging preview and
   removing the success button. Production deployment is a separate step.
+
+- **F-340 — Verify discussion search on the combined main tree.** The merged
+  site, server and tests match the reviewed staging integration d5769d5.
+  The local gate passed 67 Rust and 314 Node tests, the passkey verifier build,
+  and the desktop and mobile browser regression checks.
