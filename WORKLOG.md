@@ -8497,3 +8497,12 @@ Its original D-181 identifier overlaps the independently maintained server log.
   preserve accounts/personal data. Publication receipts must allow recovery after
   interruption without duplicate publication or spending. Reports to outside AI
   remain fixed enums, bounded numbers and structurally checked identifiers only.
+
+- **D-267 — Preserve and drain the automation backlog across daily limits.**
+  The user clarified that topics beyond the daily limit must not be dropped.
+  Persist eligible topics in a durable backlog, retain them across restarts and
+  days, and prioritize older waiting topics over newly discovered arrivals.
+  Remove entries only after verified publication or confirmation that production
+  already contains the same/newer snapshot; explicit exclusions remain exclusions.
+  Failed topics retain their entries with bounded retry backoff so permanently
+  failing sources do not monopolize every daily slot. Test multi-day catch-up.
