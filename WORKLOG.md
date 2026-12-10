@@ -8613,3 +8613,21 @@ Its original D-181 identifier overlaps the independently maintained server log.
   explicit failed attempts with unknown usage, not successful or erased attempts.
   Retain the failing assertion that an unchanged deferred summary is generated only
   once; add coverage for activity arriving while that frozen work is waiting.
+
+- **F-331 — Verify frozen-run carry-over without repeated model spending.**
+  Implemented D-270 and kept the original failing reuse assertion. The integration
+  scenarios now pass for next-day deferral, lost publication receipt, a token hold,
+  interrupted attempts and newer activity arriving during the deferral. The
+  unchanged summary is invoked once; the resumed run publishes using its accepted
+  result. Newer queued activity survives that publication and is subsequently
+  pulled. Generated timestamp cases verify removal only when a snapshot covers
+  all observed activity; preparation paths reject invalid IDs/slots.
+
+  Full check gate passes: Rust build/lint/tests and 293 Node tests. A read-only
+  probe of the live worker's artifacts recognizes both current preparations,
+  including the first topic's deferred run. That topic has six accepted results
+  and 1,016,633 reported tokens; its 1,000,000-token ceiling deferred further calls.
+  The current worker moved to the next topic without a permission checkpoint.
+  The carry-over fix is on the development host; production's publisher protocol
+  and executable are unchanged. It will take effect on the next worker start,
+  preserving the current in-flight job.

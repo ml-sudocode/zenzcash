@@ -99,12 +99,21 @@ requests, results and guest logs stay private under `work/vm-jobs/`.
 The approved policy runs daily at 06:00 UTC through `zforum-pull.timer`. It includes
 new public topics and existing topics with newer listed activity, preserving groups,
 exclusions 20456/41439 and identity holds 56890/59743/59350/59600. Limits are 20 topics
-and 100 invocations per UTC day, 30 invocations per topic, 900 seconds per job,
-200,000 reported tokens per job and 1,000,000 per topic. Repairs count as attempts.
+and 100 invocations per UTC day, 30 invocations per topic/day, 900 seconds per job,
+200,000 reported tokens per job and a 1,000,000-token allowance per topic/day.
+Reported usage is checked after each result; crossing a ceiling defers further
+calls. Repairs count as attempts.
 The SQLite ledger reserves attempts before execution with FULL synchronous commits.
 Queued topics survive daily limits and restarts, with older waiting entries first.
 Failed topics stay queued and retry after 1, 2, 4, then at most 7 days. New arrivals
-do not reset an older entry's position. Model artifacts and caches remain reusable.
+do not reset an older entry's position. Analysis resumes the saved frozen import,
+preserving its identity and accepted work. Next-day allowances retain cumulative
+attempt/token history and explicitly record automatic hold releases. Interrupted
+attempts remain failed with unknown usage. Saved drafts also recover work created
+before this resume mechanism was installed; resumable drafts are exempt from
+seven-day preparation cleanup. A changed production baseline requires a fresh
+preparation, while canonical source/model artifacts remain retained. Publishing
+an older frozen snapshot keeps any newer observed activity in the queue.
 
 The host publishes one topic transaction at a time through
 `tools/automatic-publish.mjs`, under the production import lock and application
