@@ -8703,3 +8703,27 @@ Its original D-181 identifier overlaps the independently maintained server log.
   descriptions, never raw forum/model text or private exception logs. Explicitly
   distinguish automated signals from a human security audit; report when none
   were recorded. Keep publication unattended under D-266.
+
+- **F-333 — Implement deterministic ClickUp usage and review reports.**
+  Added a host-only notifier with daily/rolling-seven-day actual attempt totals,
+  expensive topic and step rankings, summary/reply split, cached-input subset,
+  retries, failures, reused work and unknown usage. Included D-273 scan counts,
+  validation/runtime outcomes, spending holds, pending publications, stale status
+  and identity holds. Numeric fields and enums are parsed before formatting;
+  no source/model prose or raw diagnostic text enters messages.
+
+  Sandvm commit d8f87e9 samples account/rateLimits/read during existing renewal;
+  its 15 tests pass. Installed the helper atomically without restarting a VM.
+  A real sample reports a 10,080-minute window at 30 percent used, observed at
+  2026-12-10 04:23 UTC, resetting at 07:38 UTC. No model call was made to read it.
+  The notifier labels stale/unknown quota separately from advisory token totals.
+
+  All 302 Node tests pass, including nine new tests for aggregation, numeric
+  boundaries, malformed inputs, quota thresholds, hourly/terminal cadence,
+  durable recovery after lost POST responses, delayed message visibility,
+  pagination, request-time token reads and fixed transport errors. The one first
+  test failure was an incorrect expected duplicate-key error string; corrected
+  to the existing parser's exact message, with no parser behavior change.
+  Live read-only preview succeeded. Systemd's staging verification could not
+  resolve the not-yet-merged main executable; verify again after merge.
+  No website/UI or production publisher changes; no website redeploy required.

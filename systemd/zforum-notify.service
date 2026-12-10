@@ -1,0 +1,14 @@
+[Unit]
+Description=Forum pull usage and review reports to ClickUp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=sandsharks
+WorkingDirectory=/home/sandsharks/zforum
+Environment=HOME=/home/sandsharks
+Environment=PATH=/home/sandsharks/.local/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+ExecStart=/home/sandsharks/zforum/scripts/pull-notify
+TimeoutStartSec=5min
