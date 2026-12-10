@@ -9006,3 +9006,20 @@ Its original D-181 identifier overlaps the independently maintained server log.
   deployment was explicitly left pending by D-277; obtain approval before shipping
   that UI as part of the server policy-check deployment. Do not silently claim the
   production publication gate is active before its image is updated.
+
+- **F-343 — Activate central policy on the pull host and retain held backlog.**
+  Merged 0a577cd into main and built the host release binary. Under import.lock,
+  saved the pre-migration queue privately and initialized policy-transition tracking.
+  All 205 queued topics remain; 23 are held by the registry and zero contain an
+  excluded source. No model calls or content publication were started. The daily
+  worker is inactive after its existing limit. GitHub includes the implementation.
+  Commit review found no blocking credential, injection, provenance or policy-bypass
+  issue. The new image has also been verified on staging.
+
+  A deployment question is pending: deploying current main would activate both
+  the central production publication check and D-277's reviewed search feature.
+  The user was offered combined deployment or a separate policy-only release,
+  because D-277 explicitly left search deployment awaiting approval. Until the
+  production image carries the same registry, host policy-hash verification stops
+  new automatic spending/publication. Keep the scheduled timer enabled; this is
+  a one-time rollout dependency, not a new per-pull approval checkpoint.
