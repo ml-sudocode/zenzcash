@@ -8664,3 +8664,33 @@ Its original D-181 identifier overlaps the independently maintained server log.
   the rest of the backlog continues under the daily limits. D-271's temporary
   development viewing exception remains; strict viewing hardening is deferred
   at the user's request.
+
+- **D-272 — Push automatic pull usage reports to ClickUp.**
+  The user wants usage monitoring without logging into the server or Codex,
+  including which topics/steps are expensive, and explicitly chose ClickUp.
+  Implement and activate deterministic reports to the existing designated channel,
+  now named "Msg with Codex" (workspace 90141839837, channel 2kydymex-334).
+  Its three members follow it; the configured token sends as goldilocks. Read the
+  token from ~/.config/clickup/token at request time and never expose or commit it.
+  Sending these usage reports and a verified setup message is authorized. Leave
+  ClickUp task statuses to the user; do not change notification preferences.
+
+  Reports should show daily pull progress, input/output/cached token counters,
+  rolling seven-day usage, expensive topics and individual jobs, summary versus
+  reply work, retries/failures, reused work and unknown usage. Count actual attempt
+  records once; do not recharge cached results or confuse raw tokens with percent
+  of the subscription allowance. Include host-observed subscription quota windows
+  and reset times when available, with observation timestamps and explicit unknown
+  state. Use Codex's read-only account/rateLimits/read RPC, never a model turn or
+  API key. Capture typed quota data during the existing dedicated-auth renewal so
+  reports can read it while a VM is busy without competing for its lock.
+
+  A separate host timer checks reporting every 15 minutes: initial/in-progress
+  report, at most hourly progress while working, completion/failure reports and
+  deduplicated quota threshold alerts at 75/90/100 percent used. Keep delivery
+  receipts/outbox state durable and reconcile uncertain sends with channel history
+  before retrying. Generate fixed prose from validated numbers, enums and numeric
+  topic links; forum text is unnecessary for reporting. Do not change pull spending
+  policy or pause the worker as part of this monitoring feature. Verify an actual
+  message delivery and explain that device/email push follows each member's ClickUp
+  settings. No production website redeployment is needed for host reporting.
