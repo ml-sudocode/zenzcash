@@ -4,10 +4,12 @@
 import { FEEDBACK_IDS, FEEDBACK_MAX, FEEDBACK_MIN, INTEREST_IDS, RATING_IDS, RATINGS } from "./vocab.js";
 import { AGE_BANDS, POST_VERSIONS, TONE_BANDS, SUPPORT_BANDS, ids, toneCategory, supportCategory } from "./reader-options.js";
 
+import { PULL_DAYS, windowPosts } from "./recap.js";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const RECENT_ACCOUNT_DAYS = 90;
-export const PULL_DAYS = [1, 3, 7];
+
 export const POSTS_PER_LOAD = 20;
 
 const time = (iso) => {
@@ -135,15 +137,20 @@ export function sinceCutoff(since, pulledAt) {
   return new Date(time(pulledAt) - since.days * DAY_MS).toISOString();
 }
 
+export function recapWindows(threads, through) {
+  return Object.fromEntries(PULL_DAYS.map(days => [days, windowPosts(threads, sinceCutoff({kind:"pull-days", days}, through), through)]));
+}
+
 export function whatsNew(topic, cutoff, pulledAt) {
   const within = (iso) => time(iso) > time(cutoff) && time(iso) <= time(pulledAt);
   const visible = allPosts(topic).filter((post) => !post.hidden);
   const visibleKeys = new Set(visible.map((post) => post.key));
+  const posts = new Set(windowPosts(topic.threads, cutoff, pulledAt));
   const threads = topic.threads
-    .map((thread) => ({ id: thread.id, title: thread.title, count: thread.posts.filter((post) => !post.hidden && within(post.created_at)).length }))
+    .map((thread) => ({ id: thread.id, title: thread.title, count: thread.posts.filter((post) => posts.has(post.key)).length }))
     .filter((thread) => thread.count > 0);
   return {
-    posts: new Set(visible.filter((post) => within(post.created_at)).map((post) => post.key)),
+    posts,
     threads,
     points: topic.points.filter((point) => within(point.first_at) && point.cites.some((key) => visibleKeys.has(key))).map((point) => point.id),
   };
@@ -161,7 +168,7 @@ export function ratingSummary(counts) {
 export const formatAverage = (average) => `${average > 0 ? "+" : average < 0 ? "−" : ""}${Math.abs(average).toFixed(1)}`;
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  version: 8,
+  version: 9,
   anonymous: false,
   toneBands: [],
   supportBands: [],
@@ -175,7 +182,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   showReframing: true,
   highlightNew: true,
   showRatings: true,
-  since: { kind: "pull-days", days: 1 },
+  since: { kind: "pull-days", days: 3 },
   interests: [],
 });
 
@@ -183,7 +190,7 @@ const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS).sort();
 
 // Settings saved by this page in localStorage. Anything else is rejected with the reason,
 // and the page says so rather than quietly guessing.
-function parseSettingsVersion(text, version = 8) {
+function parseSettingsVersion(text, version = DEFAULT_SETTINGS.version) {
   const legacy = version === 5;
   const value = JSON.parse(text);
   const fail = (message) => {
@@ -216,23 +223,27 @@ function parseSettingsVersion(text, version = 8) {
   const sinceOk = since !== null && typeof since === "object" && (legacy ? (
     (since.kind === "none" && Object.keys(since).length === 1)
     || (since.kind === "last-visit" && Object.keys(since).length === 1)
-    || (since.kind === "hours" && Object.keys(since).length === 2 && Number.isInteger(since.hours) && since.hours >= 1 && since.hours <= 24 * 30)) : since.kind === "pull-days" && Object.keys(since).length === 2 && PULL_DAYS.includes(since.days));
+    || (since.kind === "hours" && Object.keys(since).length === 2 && Number.isInteger(since.hours) && since.hours >= 1 && since.hours <= 24 * 30)) : since.kind === "pull-days" && Object.keys(since).length === 2 && (PULL_DAYS.includes(since.days) || (version < 9 && since.days === 1)));
   if (!sinceOk) fail(`since is ${JSON.stringify(since)}`);
   return value;
 }
 
 export const parseSettings = (text) => parseSettingsVersion(text);
 function migrateWindow(since) {
-  if (since.kind === "hours") return { kind: "pull-days", days: since.hours <= 24 ? 1 : since.hours <= 72 ? 3 : 7 };
-  if (["none", "last-visit"].includes(since.kind)) return { kind: "pull-days", days: 1 };
+  if (since.kind === "hours") return { kind: "pull-days", days: since.hours <= 72 ? 3 : 7 };
+  if (["none", "last-visit"].includes(since.kind)) return { ...DEFAULT_SETTINGS.since };
   throw new Error(`Invalid legacy time window ${JSON.stringify(since)}`);
 }
 export function migrateSettings(value) {
-  if (value?.version === 8) return parseSettings(JSON.stringify(value));
+  if (value?.version === DEFAULT_SETTINGS.version) return parseSettings(JSON.stringify(value));
+  if (value?.version === 8) {
+    const old = parseSettingsVersion(JSON.stringify(value), 8);
+    return { ...old, version: DEFAULT_SETTINGS.version, since: old.since.days === 1 ? { ...DEFAULT_SETTINGS.since } : old.since };
+  }
   if (value?.version === 7) {
     const old = parseSettingsVersion(JSON.stringify(value), 7);
     const groups = { toneBands: TONE_BANDS, supportBands: SUPPORT_BANDS, postVersions: POST_VERSIONS };
-    return parseSettings(JSON.stringify({ ...old, version: 8, ...Object.fromEntries(Object.entries(groups).map(([key, choices]) => [key, old[key].length === choices.length ? [] : old[key]])) }));
+    return migrateSettings({ ...old, version: 8, ...Object.fromEntries(Object.entries(groups).map(([key, choices]) => [key, old[key].length === choices.length ? [] : old[key]])) });
   }
   if (value?.version === 6) return migrateSettings({ ...parseSettingsVersion(JSON.stringify(value), 6), version: 7, includeHiddenAge: true });
   if (value?.version === 5) {

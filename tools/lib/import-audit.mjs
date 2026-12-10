@@ -50,16 +50,18 @@ export function summarizeForum(events) {
   return Object.fromEntries([...groups].map(([key,{paths,...row}])=>[key,{...row,unique_paths:paths.size,repeated_requests:row.requests-paths.size}]));
 }
 
+const analysisTasks = ['summary', 'marks', 'recap'];
+
 export function estimateAnalysis(topics,history,concurrency,{scopeComplete=true}={}) {
-  const samples={summary:[],marks:[]};
+  const samples=Object.fromEntries(analysisTasks.map(task=>[task,[]]));
   for(const a of history) {
     if(['monotonic','legacy_bounded'].includes(a.timing)&&a.accepted===true&&a.partial_repair!==true&&Number.isFinite(a.elapsed_ms))samples[a.task??(a.job.startsWith('summary-')?'summary':'marks')].push(a.elapsed_ms);
   }
   let low=0,high=0,remaining=0;const byType={};
-  for(const task of ['summary','marks'])byType[task]={samples:samples[task].length,median_ms:quantile(samples[task],.5),p90_ms:quantile(samples[task],.9)};
+  for(const task of analysisTasks)byType[task]={samples:samples[task].length,median_ms:quantile(samples[task],.5),p90_ms:quantile(samples[task],.9)};
   for(const topic of topics) {
     const misses=(topic.jobs??[]).filter(j=>j.cache==='miss'||j.cache==='depends-on-summary');
-    for(const task of ['summary','marks']) {
+    for(const task of analysisTasks) {
       const count=misses.filter(j=>j.task===task).length;remaining+=count;
       const estimate=byType[task];
       // Summaries precede reply workers; topics currently execute sequentially.
@@ -102,7 +104,7 @@ export function writeImportAudit(state,root,preview,progress) {
   const directory=join(root,state.id),eventsPath=join(directory,'audit-events.json');
   const events=existsSync(eventsPath)?readJsonStrict(eventsPath):[];
   const attempts=preview.topics.flatMap(t=>(t.attempts??[]).map(a=>({...a,topic:t.id,task:a.task??(a.job.startsWith('summary-')?'summary':'marks')})));
-  const sections=['summary','marks'].map(task=>({section:task,...summarizeAttempts(attempts.filter(a=>a.task===task))}));
+  const sections=analysisTasks.map(task=>({section:task,...summarizeAttempts(attempts.filter(a=>a.task===task))}));
   const byTopic=preview.topics.map(t=>({topic:t.id,...summarizeAttempts(attempts.filter(a=>a.topic===t.id)),retained_summaries:(t.jobs??[]).filter(j=>j.cache==='accepted-summary').length,retained_replies:(t.jobs??[]).filter(j=>j.cache==='accepted-reply').reduce((n,j)=>n+j.replies,0),assessed_replies:(t.jobs??[]).filter(j=>j.task==='marks'&&j.cache!=='accepted-reply').reduce((n,j)=>n+j.replies,0),dated_replies:t.dated_replies??0}));
   const timings=Object.fromEntries([...new Set(events.map(e=>e.category))].map(category=>{
     const rows=events.filter(e=>e.category===category);

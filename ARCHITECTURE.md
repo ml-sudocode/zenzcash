@@ -237,8 +237,14 @@ that source-tag colors represent AI-rated original-post tone, not truth or argum
 quality. It uses the filter names Good (restrained), Moderate (pointed) and Bad
 (adversarial or attacking). Both source colors and tone filtering use the same
 effective score, including a material harsh passage lowering the rating.
-What's new filters stored points by the first listed citation's post date;
-later replies can increase post counts without making an existing point new.
+What’s New offers three- and seven-day recaps of public posts through the
+topic’s last pull. Grouped pulls use the earliest included refresh time. The importer
+sends the overlapping originals once in a separate, cached recap job under the
+same spending limits as other analysis. It checks each citation against its window,
+uses section summaries for oversized requests, reuses an assessed single post’s
+brief, and skips empty windows. Matching windows share one result. Older releases
+show when a combined recap is unavailable. Browsing costs no model tokens.
+Reading settings v9 migrates the former one-day choice to three days.
 Hidden-age profiles are included in fresh settings; explicit saved exclusions
 remain honored. Filter labels and help icons share compact rows. Tone, argument
 support and post-type checkboxes start checked to show every category is included.

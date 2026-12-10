@@ -25,7 +25,7 @@ const expected = {schema:5,topics:1,posts:1,accounts:1};
 const env = {AWS_ACCESS_KEY_ID:"test-key",AWS_SECRET_ACCESS_KEY:"test-secret",BUCKET_NAME:"test-backups",AWS_ENDPOINT_URL_S3:"https://fly.storage.tigris.dev"};
 
 test("runtime contract builds deterministically with only tracked browser source",()=>{
-  assert.deepEqual(readingContract(),{toneBands:ids(TONE_BANDS),supportBands:ids(SUPPORT_BANDS),postVersions:ids(POST_VERSIONS),preferredVersion:["neutral","original"],threadView:["all","thread"],postOrder:["newest","oldest"],interests:INTEREST_IDS});
+  assert.deepEqual(readingContract(),{pullDays:[3,7],toneBands:ids(TONE_BANDS),supportBands:ids(SUPPORT_BANDS),postVersions:ids(POST_VERSIONS),preferredVersion:["neutral","original"],threadView:["all","thread"],postOrder:["newest","oldest"],interests:INTEREST_IDS});
   assert.equal(JSON.stringify(readingContract()),JSON.stringify(readingContract()));
 });
 

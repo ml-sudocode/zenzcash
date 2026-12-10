@@ -158,6 +158,8 @@ test('automatic pull publishes without manual gates and recovers interruptions w
       if(job.task==='summary'){
         const s={text:'The opening proposes ending funding.',cites:['7/1']};
         output={task:'summary',topic:'thread-7',card:{title:'Funding',byline:'Funding discussion',keywords:['funding','grants'],interests:['grants']},headline:'Funding proposal',overview:[s],points:[{id:'p1',...s}],issues:[{id:'q1',issue:'Should funding end?',description:s,decision_at_stake:s,positions_with_post_references:[{label:'Proposal',...s}],unresolved_status:s,points:['p1'],related_issues:[],...Object.fromEntries(ISSUE_DETAIL_IDS.map(id=>[id,[]]))}]};
+      }else if(job.task==='recap'){
+        output={recaps:{7:[{text:'The replies debate funding.',cites:['7/2','7/4']}]}};
       }else{output=goodMarks();output.posts=output.posts.filter(p=>job.expected.includes(p.post_number));output.posts.forEach(p=>p.issue_ids=[]);}
       return {output,runtime:'synthetic-vm',reported_model:null,usage:{input_tokens:recovery==='token hold'&&calls===1?AUTOMATIC_POLICY.jobTokens+1:100,cached_input_tokens:0,output_tokens:10},cost_usd:null,elapsed_ms:1};
     };
@@ -169,7 +171,7 @@ test('automatic pull publishes without manual gates and recovers interruptions w
     const options={directory:join(directory,'automatic'),root:imports,get,modelRun,publish,clock:()=>now,backup:async cycle=>{const dest=join(cycle,'baseline.sqlite');await server('backup','--to',dest);return dest;}};
     if(recovery==='lost receipt'){
       await assert.rejects(automaticPull(options),{message:'Automatic pull failed; private diagnostics retained'});
-      assert.equal(backups,1);assert.equal(publishes,1);assert.equal(calls,2);
+      assert.equal(backups,1);assert.equal(publishes,1);assert.equal(calls,3);
     }else{
       const deferred=await automaticPull(options);
       assert.equal(deferred.topics_published,0);assert.equal(deferred.topics_failed,1);assert.equal(deferred.topics_queued,1);
@@ -186,8 +188,8 @@ test('automatic pull publishes without manual gates and recovers interruptions w
     }
     const result=await automaticPull(options);assert.equal(result.topics_published,1);assert.equal(result.topics_queued,recovery==='newer activity'?1:0);
     assert.equal(backups,1);assert.equal(publishes,recovery==='lost receipt'?2:1);
-    assert.deepEqual(tasks,['lost receipt','token hold'].includes(recovery)?['summary','marks']:['summary','marks','marks']);
-    assert.equal(calls,['lost receipt','token hold'].includes(recovery)?2:3);
+    assert.deepEqual(tasks,['lost receipt','token hold'].includes(recovery)?['summary','marks','recap']:['summary','marks','marks','recap']);
+    assert.equal(calls,['lost receipt','token hold'].includes(recovery)?3:4);
     const run=readdirSync(remoteImports).find(name=>/^[a-f0-9-]{36}$/.test(name));
     const acknowledgment=JSON.parse(readFileSync(join(remoteImports,run,'audit-events.json'),'utf8')).find(event=>event.category==='review.acknowledgment');
     assert.equal(acknowledgment.operator,AUTOMATIC_POLICY.id);
@@ -199,15 +201,18 @@ test('automatic pull publishes without manual gates and recovers interruptions w
     }
     if(recovery==='interrupted attempt'){
       const attempts=JSON.parse(readFileSync(join(imports,run,'thread-7','candidate','manifest.json'),'utf8')).attempts;
-      assert.equal(attempts.length,3);assert.equal(attempts[1].status,'failed');assert.equal(attempts[1].accepted,false);
+      assert.equal(attempts.length,4);assert.equal(attempts[1].status,'failed');assert.equal(attempts[1].accepted,false);
       assert.equal(attempts[1].usage,null);assert.equal(attempts[1].error,'Automatic worker interrupted before accepting a result');
     }
     if(recovery==='newer activity'){
       now+=86400000;
       const latest=await automaticPull(options);assert.equal(latest.topics_published,1);assert.equal(latest.topics_queued,0);
-      assert.equal(calls,3);assert.equal(backups,2);assert.equal(publishes,2);
+      assert.equal(calls,4);assert.equal(backups,2);assert.equal(publishes,2);
     }
     const checked=new DatabaseSync(production,{readOnly:true});
+    const published=JSON.parse(checked.prepare('SELECT data FROM releases JOIN published ON published.release=releases.id').get().data);
+    const week=[{text:'The replies debate funding.',cites:['7/2','7/4']}];
+    assert.deepEqual(published.recaps,{3:recovery==='newer activity'?[]:week,7:week});
     assert.equal(checked.prepare('SELECT count(*) AS n FROM published').get().n,1);
     assert.equal(checked.prepare('SELECT label FROM accounts WHERE id=?').get('preserved').label,'Test account');checked.close();
   }finally{rmSync(directory,{recursive:true,force:true});}

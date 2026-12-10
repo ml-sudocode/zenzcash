@@ -28,6 +28,10 @@ export function summaryOutputSchema(job) {
 }
 
 export function modelOutputSchema(job) {
+  if (job?.task === 'recap') {
+    const statement = object({text, cites:list(text)});
+    return object({recaps:object(Object.fromEntries(Object.keys(job.windows).map(days => [days,list(statement)])))});
+  }
   if (job?.task === 'summary' && typeof job.topic === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job.topic)) return summaryOutputSchema(job);
   if (job?.task !== 'marks' || !Number.isSafeInteger(job.topic_id) || job.topic_id < 1) throw new Error('Invalid model job');
   const passage = {exact_span:text, severity:enumeration(SEVERITIES), scope:enumeration(SCOPES), confidence:enumeration(CONFIDENCES)};

@@ -6,7 +6,9 @@ import { writeJsonAtomic, writeFileAtomic } from "./lib/fsio.mjs";
 import { INTEREST_IDS } from "../site/js/vocab.js";
 import { TONE_BANDS, SUPPORT_BANDS, POST_VERSIONS, ids } from "../site/js/reader-options.js";
 
-export const readingContract = () => ({ toneBands: ids(TONE_BANDS), supportBands: ids(SUPPORT_BANDS), postVersions: ids(POST_VERSIONS), preferredVersion: ["neutral", "original"], threadView: ["all", "thread"], postOrder: ["newest", "oldest"], interests: INTEREST_IDS });
+import { PULL_DAYS } from "../site/js/recap.js";
+
+export const readingContract = () => ({ pullDays: PULL_DAYS, toneBands: ids(TONE_BANDS), supportBands: ids(SUPPORT_BANDS), postVersions: ids(POST_VERSIONS), preferredVersion: ["neutral", "original"], threadView: ["all", "thread"], postOrder: ["newest", "oldest"], interests: INTEREST_IDS });
 
 export function buildRuntime(site) {
   const modules = readdirSync(join(site,'js')).sort();

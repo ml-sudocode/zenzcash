@@ -23,7 +23,7 @@ export async function checkSummaryUsability({ send, evaluate, waitFor, capture }
     assert.equal(await evaluate("document.querySelectorAll('.citation-legend li').length"), 4);
     assert.equal(await evaluate("document.querySelector('#setting-showReframing')"), null);
     assert.equal(await evaluate("document.body.textContent.includes('View AI note on reframing')"), false);
-    assert.match(await evaluate("document.querySelector('.newness-explanation').textContent"), /first cited post/);
+    assert.match(await evaluate("document.querySelector('.newness-explanation').textContent"), /public posts written during the selected window/);
     assert.equal(await evaluate(`(()=>{
       return [...document.querySelectorAll('.control-heading')].every(heading=>{
         const label=heading.firstElementChild.getBoundingClientRect(),info=heading.querySelector('.info-button').getBoundingClientRect();

@@ -52,7 +52,7 @@ export async function automaticPull({directory=join(WORK_DIR,'automatic'),root=j
     baselineStore=new ImportStore(baseline,{readOnly:true});
     const settings={...readJsonStrict(join(REPO_ROOT,'tools/import-config.json')),concurrency:1,
       timeoutSeconds:AUTOMATIC_POLICY.timeoutSeconds,maxCallsPerTopic:AUTOMATIC_POLICY.topicAttempts,
-      prompts:{summary:promptText('summary'),marks:promptText('marks')}};
+      prompts:{summary:promptText('summary'),marks:promptText('marks'),recap:promptText('recap')}};
     save('discovery');
     const discovery=await runImport({stage:'discover',since:ledger.discoverySince(),store:baselineStore,root,settings,get,progress:()=>{},clock:()=>new Date(clock()).toISOString()});
     const fresh=automaticSelection(discovery.review,baselineStore,topic=>ledger.lastAttempt(topic));

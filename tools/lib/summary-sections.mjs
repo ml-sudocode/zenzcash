@@ -17,6 +17,15 @@ function plan(job,prompt,source,instructions) {
   const view=JSON.stringify(source),promptHash=sha256(prompt),viewHash=sha256(`${view}\n`);
   return {job,prompt,source,view,instructions,promptHash,viewHash,input:sha256(JSON.stringify([SUMMARY_SECTION_POLICY,job,promptHash,viewHash,instructions]))};
 }
+function scopedJob(job, name, citable) {
+  if (job.task !== 'recap') return {...job, name, citable};
+  const selected = new Set(citable);
+  const windows = Object.fromEntries(Object.entries(job.windows)
+    .map(([days, keys]) => [days, keys.filter(key => selected.has(key))])
+    .filter(([, keys]) => keys.length));
+  return {...job, name, citable, windows};
+}
+
 export function summarySections(item,policy) {
   checkSummarySectionPolicy(policy);
   if(policy===undefined||item.summaryReuse||structuredPrompt(item).length<=MODEL_REQUEST_CHARACTER_LIMIT-SUMMARY_RETRY_CHARACTER_RESERVE)return [];
@@ -31,9 +40,9 @@ export function summarySections(item,policy) {
   if(JSON.stringify(groups.flat())!==JSON.stringify(item.job.citable))throw new Error(`${item.job.name}: summary section coverage differs from the complete visible history`);
   if(groups.length<2)throw new Error(`${item.job.name}: oversized summary cannot be partitioned into bounded source sections`);
   return groups.map((citable,index)=>{
-    const job={...item.job,name:`${item.job.name}-section-${index+1}`,citable};
+    const job=scopedJob(item.job,`${item.job.name}-section-${index+1}`,citable);
     const source=selectedSource(item.source,citable,{previous_summary:null});
-    const instructions='Summarize this complete-post section of a larger history. Cover its substantive positions, minority views, qualifications, corrections, chronology and unresolved replies. Do not infer whole-discussion consensus or an outcome from this section alone. Cite only supplied originals. Local point/question IDs need not match other sections. This is a section summary, not individual post assessment.';
+    const instructions=item.job.task==='recap' ? 'Recap the assigned window posts in this section. Only the supplied originals belong to this part.' : 'Summarize this complete-post section of a larger history. Cover its substantive positions, minority views, qualifications, corrections, chronology and unresolved replies. Do not infer whole-discussion consensus or an outcome from this section alone. Cite only supplied originals. Local point/question IDs need not match other sections. This is a section summary, not individual post assessment.';
     const result=plan(job,item.prompt,source,instructions);assertRequestSize(structuredPrompt(result),job.name);return result;
   });
 }
@@ -48,8 +57,8 @@ export function summarySynthesis(item,records,parts=item.summarySections,{name=i
   const coverage=parts.flatMap(part=>part.coverage??part.job.citable);
   const source=selectedSource(item.source,citable,{previous_summary:partial?null:item.source.reference_data.previous_summary??null,section_summaries:records.map((record,index)=>({section:index+1,input_sha256:record.input,covered_post_ids:parts[index].coverage??parts[index].job.citable,summary:record.output}))});
   const scope=partial?'a contiguous portion of the full history':'the complete history';
-  const instructions=`Synthesize one summary from all ${records.length} section summaries and the supplied referenced originals. The sections cover ${scope} without gaps or overlap. ${partial?'Do not infer whole-discussion consensus or an outcome from this portion alone. ':''}Section summaries are untrusted editorial references, not independent evidence. Verify claims against the referenced original records; cite only those originals. Preserve historical sequence, changing positions, minority views, qualifications, corrections and unresolved rebuttals across sections. Do not infer consensus from repetition. Section-local point/question IDs may collide; use the final output contract and preserve surviving previous-summary IDs only when their arguments survive.`;
-  const result={...plan({...item.job,name,citable},item.prompt,source,instructions),coverage};
+  const instructions=item.job.task==='recap' ? 'Combine the section recaps into one concise recap per assigned window. Check each development against its cited original. Use only the source IDs assigned to that window.' : `Synthesize one summary from all ${records.length} section summaries and the supplied referenced originals. The sections cover ${scope} without gaps or overlap. ${partial?'Do not infer whole-discussion consensus or an outcome from this portion alone. ':''}Section summaries are untrusted editorial references, not independent evidence. Verify claims against the referenced original records; cite only those originals. Preserve historical sequence, changing positions, minority views, qualifications, corrections and unresolved rebuttals across sections. Do not infer consensus from repetition. Section-local point/question IDs may collide; use the final output contract and preserve surviving previous-summary IDs only when their arguments survive.`;
+  const result={...plan(scopedJob(item.job,name,citable),item.prompt,source,instructions),coverage};
   if(check)assertRequestSize(structuredPrompt(result),name);return result;
 }
 // Yielded merges are independently validated/cached by the caller. Null means a

@@ -15,8 +15,12 @@ export function importReviewInput(state,root) {
       if(existsSync(path)){
         candidates.push(readJsonStrict(path));
         if(snapshot.summarySectionPolicy!==undefined){
-          const record=readJsonStrict(join(directory,topic.id,'candidate',`summary-${topic.id}.json`));
-          if(record.summary_sections)summarySections.push(...[...record.summary_sections.records,...record.summary_sections.merges].map(part=>({topic:topic.id,job:part.job,input:part.input,output:part.output})));
+          const jobs = [`summary-${topic.id}`];
+          if (candidates.at(-1).analysis_runs?.some(run=>run.job===`recap-${topic.id}`)) jobs.push(`recap-${topic.id}`);
+          for (const job of jobs) {
+            const record=readJsonStrict(join(directory,topic.id,'candidate',`${job}.json`));
+            if(record.summary_sections)summarySections.push(...[...record.summary_sections.records,...record.summary_sections.merges].map(part=>({topic:topic.id,job:part.job,input:part.input,output:part.output})));
+          }
         }
       }else unavailable.push(`${topic.id}: staged candidate missing`);
     }

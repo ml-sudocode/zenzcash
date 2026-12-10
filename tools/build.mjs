@@ -15,6 +15,7 @@ import { promptHash } from "./lib/prompt.mjs";
 import { MODEL_BACKENDS } from "./lib/provenance.mjs";
 import { SITE_DATA_FORMAT } from "../site/js/vocab.js";
 import { readingContract } from "./build-runtime.mjs";
+import { publishedRecaps } from './lib/recent-recap.mjs';
 import { datedReplies } from './lib/reply-window.mjs';
 import { visibleText } from '../site/js/source-characters.js';
 
@@ -62,6 +63,10 @@ export function buildSiteData(snapshot, accounts, results) {
   return {
     format: SITE_DATA_FORMAT,
     snapshot_at: snapshotAt,
+    ...(snapshot.recapThrough === undefined ? {} : {
+      last_pulled_at: snapshot.recapThrough, recaps: publishedRecaps(snapshot, results, marks),
+      ...(snapshot.pulls.length > 1 ? {grouped_sources:snapshot.pulls.map(({thread,pulled_at}) => ({thread,pulled_at}))} : {}),
+    }),
     source_sha256: sha256(JSON.stringify(threads)),
     forum_origin: FORUM_ORIGIN,
     feedback_version: sha256(JSON.stringify([...marks].map(([key, entry]) => [key, entry.neutral_rendition]).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0))),

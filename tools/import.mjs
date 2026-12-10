@@ -138,6 +138,9 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
           checkpoint: async value => { writeJsonAtomic(join(topicDirectory,"fetch-progress.json"),value); if (value.cursor) progress(`  ${topic.id}: ${value.cursor.fetched}/${value.cursor.total} source posts fetched`); },
         });
         snapshot.modelInputFormat=MODEL_INPUT_FORMAT;
+        if (settings.prompts.recap !== undefined) {
+          snapshot.recapThrough = snapshot.pulls.map(pull => pull.pulled_at).sort((a,b) => Date.parse(a)-Date.parse(b))[0];
+        }
         if(settings.summarySectionPolicy!==undefined)snapshot.summarySectionPolicy=settings.summarySectionPolicy;
         if (before.source_sha256 === snapshot.source_sha256 && before.previousSummary) snapshot.previousSummary = before.previousSummary;
         else if (before.source_sha256 !== snapshot.source_sha256) {
@@ -219,7 +222,7 @@ if (import.meta.main) {
   try {
     const active=store.active();
     if(options.stage==='analyze'&&(active===null||!existsSync(join(WORK_DIR,'imports',active.id,SPENDING_REVIEW))))throw new Error('Analysis requires a per-topic spending-review.json bound to the reviewed run');
-    const settings=options.stage!=='fetch'&&active!==null?active.settings:{...readJsonStrict(join(REPO_ROOT,"tools/import-config.json")),prompts:{summary:promptText("summary"),marks:promptText("marks")}};
+    const settings=options.stage!=='fetch'&&active!==null?active.settings:{...readJsonStrict(join(REPO_ROOT,"tools/import-config.json")),prompts:{summary:promptText("summary"),marks:promptText("marks"),recap:promptText("recap")}};
     await runImport({...options,store,root:join(WORK_DIR,"imports"),settings,get:forumClient(),server,modelRun:runAgent});
   } finally { store.close(); }
 }

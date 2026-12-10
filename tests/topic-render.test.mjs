@@ -217,7 +217,7 @@ test("monthly slider and hidden-age choice render; highlights stay visible acros
   for (const key of ['flagAssumptions','highlightNew','showRatings']) assert.equal(findId(root,`setting-${key}`),undefined);
   assert.equal(findId(root,'setting-anonymous').parentNode.textContent,'Hide author names');
   assert.equal(state.open.newPoints,true);
-  assert.deepEqual(nodes(root,"since-row")[0].children.filter(n=>n.tag==="button").map(n=>n.textContent),["1 day","3 days","7 days"]);
+  assert.deepEqual(nodes(root,"since-row")[0].children.filter(n=>n.tag==="button").map(n=>n.textContent),["3 days","7 days"]);
 });
 
 test('filter checkboxes show included categories for every saved subset and toggle from that inclusion', t => {
@@ -261,7 +261,7 @@ test('newness is labeled per post and each post owns its analysis and feedback f
   const {posts,state,view,data}=fixture(t);
   const post=posts[1];
   view.news.posts.add(post.key);
-  for(const days of [1,3,7])for(const highlight of [false,true])for(const isNew of [false,true]) {
+  for(const days of [3,7])for(const highlight of [false,true])for(const isNew of [false,true]) {
     state.settings.since.days=days;
     state.settings.highlightNew=highlight;
     if(isNew)view.news.posts.add(post.key);else view.news.posts.delete(post.key);
@@ -379,21 +379,21 @@ test("failed default rendering stays collapsed without hiding other posts", t =>
   assert.deepEqual([...state.collapsed], [posts[0].key]);
 });
 
-test('new points show up to three immediately; Show all preserves their sources and order', t => {
+test('recap shows up to three developments immediately and keeps their sources on expansion', t => {
   const {data,state,view}=fixture(t);
   view.pulledAt=data.snapshot_at;
-  for (const count of [0,1,2,3,5]) {
-    data.topic.points=Array.from({length:count},(_,i)=>({id:`p${i+1}`,text:`New point ${i+1}`,cites:['7/1']}));
-    view.news.points=data.topic.points.map(p=>p.id);
+  for (const count of [0,1,2,3,4]) {
+    data.recaps = {3:Array.from({length:count},(_,i)=>({text:`Development ${i+1}`,cites:['7/1']}))};
+    view.news.posts = count ? new Set(['7/1','7/2']) : new Set();
     state.open.newPoints=false;
-    const root=whatsNewSummary(data.topic,view,data);
+    const root=whatsNewSummary(view,data);
     assert.equal(nodes(root,'cites').length,Math.min(count,3));
-    const more=descendants(root).find(n=>n.tag==='button'&&n.textContent===`Show all ${count} points`);
+    const more=descendants(root).find(n=>n.tag==='button'&&n.textContent===`Show all ${count} developments`);
     assert.equal(Boolean(more),count>3);
     if (more) {
       click(more);
       assert.equal(nodes(root,'cites').length,count);
-      assert.equal(more.textContent,'Show fewer points');
+      assert.equal(more.textContent,'Show fewer developments');
       click(more);
       assert.equal(nodes(root,'cites').length,3);
     }

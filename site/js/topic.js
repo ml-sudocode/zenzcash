@@ -1,5 +1,6 @@
 import { append, h, link } from "./dom.js";
-import { countLabel, greyReasons, maskMentions, orderedPosts, participantNumbers, POSTS_PER_LOAD, PULL_DAYS, shortDate, sinceCutoff, whatsNew } from "./logic.js";
+import { countLabel, greyReasons, maskMentions, orderedPosts, participantNumbers, POSTS_PER_LOAD, shortDate, sinceCutoff, whatsNew } from "./logic.js";
+import { PULL_DAYS } from "./recap.js";
 import { renderPost, postElementId } from "./post.js";
 import { selectionBar } from "./selection-controls.js";
 import { readingControls } from "./reading-controls.js";
@@ -12,12 +13,15 @@ export const THREAD_TABS_ID = "thread-tabs";
 function sinceRow(view) {
   const { since } = view.state.settings;
   return h("div", { class: "since-row", role: "group", "aria-label": "Days ending at the last forum pull" },
-    PULL_DAYS.map(days => h("button", { id: `since-${days}`, class: "chip", "aria-pressed": String(since.days === days), on: { click: () => view.actions.setSettings({ since: { kind: "pull-days", days } }) } }, `${days} day${days === 1 ? "" : "s"}`)),
-    filterInfo("pullWindow", "What’s new time window", "Look back 1, 3 or 7 days from the last forum pull (or the published snapshot when no pull time is recorded). A summary point’s date is the date of its first listed source post. Later replies about that point do not reset its date. Changing this window does not generate a new summary or change your selected posts.", view));
+    PULL_DAYS.map(days => h("button", { id: `since-${days}`, class: "chip", "aria-pressed": String(since.days === days), on: { click: () => view.actions.setSettings({ since: { kind: "pull-days", days } }) } }, `${days} days`)),
+    filterInfo("pullWindow", "What’s new time window", "Choose posts written in the 3 or 7 days ending at the last forum pull. The published snapshot supplies the end date when no pull time is available. Changing the window keeps your selected posts.", view));
 }
 
-export function whatsNewSummary(topic, view, data) {
-  const points = topic.points.filter(point => view.news.points.includes(point.id));
+export function whatsNewSummary(view, data) {
+  const { days } = view.state.settings.since;
+  const keys = [...view.news.posts];
+  const single = keys.length === 1 ? view.posts.get(keys[0]).analysis : null;
+  const statements = data.recaps?.[days] ?? (single ? [{text:single.summary, cites:keys}] : []);
   const showAll = view.state.open.newPoints;
   const list = h("ul", { class: "new-points" });
   const toggle = h("button", { class: "linkish small", "aria-expanded": String(showAll), on: { click: () => {
@@ -26,17 +30,17 @@ export function whatsNewSummary(topic, view, data) {
   } } });
   const refresh = () => {
     list.replaceChildren();
-    append(list, (view.state.open.newPoints ? points : points.slice(0, 3)).map(point => h("li", {}, view.transform(point.text), " ", cites(point.cites, view))));
-    toggle.textContent = view.state.open.newPoints ? "Show fewer points" : `Show all ${points.length} points`;
+    append(list, (view.state.open.newPoints ? statements : statements.slice(0, 3)).map(statement => h("li", {}, view.transform(statement.text), " ", cites(statement.cites, view))));
+    toggle.textContent = view.state.open.newPoints ? "Show fewer developments" : `Show all ${statements.length} developments`;
     toggle.setAttribute("aria-expanded", String(view.state.open.newPoints));
   };
   refresh();
   return h("section", { class: "whats-new card" },
     h("div", { class: "section-heading" }, h("h2", {}, "What's new"), sinceRow(view)),
-    points.length ? list : h("p", { class: "small muted" }, "No new summary points in this window."),
-    points.length > 3 ? toggle : null,
+    statements.length ? list : h("p", { class: "small muted" }, keys.length ? "A combined recap hasn’t been published for these posts yet." : "No public posts in this window."),
+    statements.length > 3 ? toggle : null,
     h("p", { class: "small muted" }, `${countLabel(view.news.posts.size, "new post")} · ${view.state.settings.since.days} days through ${shortDate(view.pulledAt)}. Based on forum timestamps, not your last visit.`),
-    h('p', { class: 'small muted newness-explanation' }, 'Shows existing summary points whose first cited post falls in this window. Later replies count as new posts but do not make an older point new. This is not a separate summary of every recent reply.'),
+    h('p', { class: 'small muted newness-explanation' }, 'What’s New summarizes developments in the public posts written during the selected window.'),
     data.grouped_sources ? h("details", { class: "small muted" }, h("summary", {}, "Source refresh times"), h("p", {}, "The window ends at the earliest included pull."), h("ul", {}, data.grouped_sources.map(({thread,pulled_at}) => h("li", {}, `${thread}: ${shortDate(pulled_at)}`)))) : null,
     data.analysis_pending ? h("p", { class: "notice small" }, `Newer forum data is awaiting analysis. This summary covers the checked snapshot from ${shortDate(data.snapshot_at)}.`) : null);
 }
@@ -116,7 +120,7 @@ export function renderTopic(data, state, actions) {
         h("div", { class: "summary-actions" }, exploreArguments(view, questions), h("button", { class: "linkish small", on: { click: () => actions.listenOverview() } }, "Listen to summary"),
           h("button", { class: "linkish small", on: { click: () => document.getElementById('discussion').scrollIntoView({block:'start',behavior:'instant'}) } }, "Read posts ↓")),
         questions),
-      whatsNewSummary(topic, view, data),
+      whatsNewSummary(view, data),
       state.ratings.status === "error" ? h("p", { class: "notice" }, `Mind-change ratings unavailable: ${state.ratings.problem}`) : null,
       state.feedback.status === "error" ? h("p", { class: "notice" }, `Re-write feedback unavailable: ${state.feedback.problem}`) : null,
       state.reader.problem ? h("p", { class: "notice" }, state.reader.problem) : null,

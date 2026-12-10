@@ -18,13 +18,22 @@ import { MODEL_INPUT_FORMAT, sourceRecords, structuredPrompt } from './model-inp
 import { historicalThreadView } from './historical-view.mjs';
 import { SUMMARY_SECTION_POLICY,summarySections,boundedSummarySynthesis,expandedJobs,analysisRuns,assertRequestSize } from './summary-sections.mjs';
 
+import { recapPlan } from './recent-recap.mjs';
+import { recapProblems } from '../../site/js/recap.js';
+
 export const candidateIdentity=(snapshot,jobs,agent,model)=>sha256(JSON.stringify([jobs.map(item=>item.input),agent,model,...(snapshot.replyAnalysisSince===undefined?[]:[{replyAnalysisSince:snapshot.replyAnalysisSince}]),...(snapshot.summarySectionPolicy===undefined?[]:[{summarySectionPolicy:snapshot.summarySectionPolicy}])]));
 
 export function frozenJobs(snapshot, prompts, summary = null) {
   const jobs=baseFrozenJobs(snapshot,prompts,summary);
-  const sections=summarySections(jobs[0],snapshot.summarySectionPolicy);
-  if(sections.length)jobs[0]={...jobs[0],input:sha256(JSON.stringify([jobs[0].input,SUMMARY_SECTION_POLICY,sections.map(item=>item.input)])),summarySections:sections};
-  return jobs;
+  if (snapshot.recapThrough !== undefined) {
+    const recap = recapPlan(snapshot, prompts.recap);
+    if (recap) jobs.push(recap);
+  }
+  return jobs.map(item => {
+    if (item.job.task === 'marks') return item;
+    const sections = summarySections(item, snapshot.summarySectionPolicy);
+    return sections.length ? {...item, input:sha256(JSON.stringify([item.input, SUMMARY_SECTION_POLICY, sections.map(part=>part.input)])), summarySections:sections} : item;
+  });
 }
 function baseFrozenJobs(snapshot, prompts, summary) {
   if(snapshot.modelInputFormat!==undefined&&snapshot.modelInputFormat!==MODEL_INPUT_FORMAT)throw new Error(`Unknown model input format ${snapshot.modelInputFormat}`);
@@ -51,6 +60,10 @@ function baseFrozenJobs(snapshot, prompts, summary) {
   });
 }
 function outputProblems(output, job, threads) {
+  if (job.task === 'recap') {
+    if (!output || Object.keys(output).join(',') !== 'recaps') return ['Expected a recaps object'];
+    return recapProblems(output.recaps, job.windows);
+  }
   if(job.context_posts) {
     const context=threads.find(thread=>thread.id===job.topic_id);
     const supplied={...context,posts:context.posts.filter(post=>job.context_posts.includes(post.number))};
@@ -112,11 +125,11 @@ export function previewAnalysis({ directory, cacheDirectory, snapshot, prompts, 
       const mergeRows=[];let synthesis=null;
       if(records.every(Boolean)){
         const steps=boundedSummarySynthesis(item,records);let step=steps.next(),index=0;
-        while(!step.done){const part=step.value,merge=record?.summary_sections.merges[index++]??cachedRecord(directory,cacheDirectory,part,agent,model,snapshot.threads).record;mergeRows.push({name:part.job.name,task:'summary',replies:0,cache:merge===null?'miss':'reusable',source_characters:JSON.stringify(part.source).length,prompt_characters:structuredPrompt(part).length});step=steps.next(merge);}
+        while(!step.done){const part=step.value,merge=record?.summary_sections.merges[index++]??cachedRecord(directory,cacheDirectory,part,agent,model,snapshot.threads).record;mergeRows.push({name:part.job.name,task:item.job.task,replies:0,cache:merge===null?'miss':'reusable',source_characters:JSON.stringify(part.source).length,prompt_characters:structuredPrompt(part).length});step=steps.next(merge);}
         synthesis=step.value;
       }
-      return [...item.summarySections.map((part,index)=>({name:part.job.name,task:'summary',replies:0,cache:records[index]===null?'miss':'reusable',source_characters:JSON.stringify(part.source).length,prompt_characters:structuredPrompt(part).length})),
-        ...mergeRows,{name:item.job.name,task:'summary',replies:0,cache:record!==null?'reusable':synthesis!==null?'miss':'depends-on-summary',source_characters:synthesis===null?null:JSON.stringify(synthesis.source).length,prompt_characters:synthesis===null?null:structuredPrompt(synthesis).length}];
+      return [...item.summarySections.map((part,index)=>({name:part.job.name,task:item.job.task,replies:0,cache:records[index]===null?'miss':'reusable',source_characters:JSON.stringify(part.source).length,prompt_characters:structuredPrompt(part).length})),
+        ...mergeRows,{name:item.job.name,task:item.job.task,replies:0,cache:record!==null?'reusable':synthesis!==null?'miss':'depends-on-summary',source_characters:synthesis===null?null:JSON.stringify(synthesis.source).length,prompt_characters:synthesis===null?null:structuredPrompt(synthesis).length}];
     }
     return { name:item.job.name, task:item.job.task, replies:item.job.task==='marks'?item.job.expected.length:0, cache:pending ? "depends-on-summary" : record === null ? "miss" : "reusable",
       source_characters:JSON.stringify(item.source).length, prompt_characters:pending ? null : structuredPrompt(item).length };

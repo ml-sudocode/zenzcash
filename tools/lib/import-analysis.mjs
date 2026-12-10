@@ -45,7 +45,7 @@ export async function analyzeImportTopics({ state, root, maxCalls, modelRun, sav
     const candidate = join(root,state.id,topic.id,"candidate");
     const started = performance.now();
     const plans=expandedJobs(frozenJobs(snapshot,settings.prompts));
-    progress(`Codex: ${topic.id}, ${topic.visible} visible posts; ${plans.filter(p=>p.reuse).length} retained replies and ${plans.filter(p=>p.summaryReuse).length} retained summaries (no model calls), ${plans.filter(p=>!p.summaryReuse&&p.job.task==='summary').length} fresh summary, ${plans.filter(p=>!p.reuse&&p.job.task==='marks').length} reply batches`);
+    progress(`Codex: ${topic.id}, ${topic.visible} visible posts; ${plans.filter(p=>p.reuse).length} retained replies and ${plans.filter(p=>p.summaryReuse).length} retained summaries (no model calls), ${plans.filter(p=>!p.summaryReuse&&p.job.task==='summary').length} fresh summary, ${plans.filter(p=>p.job.task==='recap').length} recap jobs, ${plans.filter(p=>!p.reuse&&p.job.task==='marks').length} reply batches`);
     try {
       topic.analysis = await analyzeCandidate({directory:candidate,cacheDirectory:join(root,"cache"),snapshot,prompts:settings.prompts,agent:"codex",model:settings.model,maxJobs:settings.maxCallsPerTopic,timeoutSeconds:settings.timeoutSeconds,budget:0,run,progress,concurrency:settings.concurrency});
     } catch(error) {

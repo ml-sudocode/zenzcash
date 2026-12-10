@@ -61,7 +61,7 @@ test('old navigation snapshots migrate unrestricted filters without losing readi
   saved.settings={...saved.settings,version:7,toneBands:['bad','moderate','good'],supportBands:['high'],postVersions:['rewritten','original'],includeHiddenAge:false};
   const restored=parseNavigationView(saved);
   assert.equal(restored.position.y,1234);
-  assert.equal(restored.settings.version,8);
+  assert.equal(restored.settings.version,9);
   assert.deepEqual(restored.settings.toneBands,[]);
   assert.deepEqual(restored.settings.supportBands,['high']);
   assert.deepEqual(restored.settings.postVersions,[]);

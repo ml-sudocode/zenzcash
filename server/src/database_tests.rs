@@ -738,9 +738,9 @@ fn schema_five_availability_migration_preserves_every_table_row(){
 }
 
 #[test]
-fn preferences_v8_contract_and_ternary_input_are_strict() {
-    let contract = json!({"threadView":["all","thread"],"postOrder":["newest","oldest"],"preferredVersion":["neutral","original"],"toneBands":["bad","moderate","good"],"supportBands":["low","medium","high"],"postVersions":["rewritten","original"],"interests":["grants"]});
-    let prefs = json!({"version":8,"anonymous":false,"toneBands":["bad","good"],"supportBands":[],"minAccountMonths":6,"includeHiddenAge":false,"postVersions":["rewritten"],"threadView":"all","postOrder":"newest","preferredVersion":"neutral","flagAssumptions":true,"showReframing":true,"highlightNew":true,"showRatings":true,"since":{"kind":"pull-days","days":1},"interests":[]});
+fn preferences_v9_contract_and_ternary_input_are_strict() {
+    let contract = json!({"pullDays":[3,7],"threadView":["all","thread"],"postOrder":["newest","oldest"],"preferredVersion":["neutral","original"],"toneBands":["bad","moderate","good"],"supportBands":["low","medium","high"],"postVersions":["rewritten","original"],"interests":["grants"]});
+    let prefs = json!({"version":9,"anonymous":false,"toneBands":["bad","good"],"supportBands":[],"minAccountMonths":6,"includeHiddenAge":false,"postVersions":["rewritten"],"threadView":"all","postOrder":"newest","preferredVersion":"neutral","flagAssumptions":true,"showReframing":true,"highlightNew":true,"showRatings":true,"since":{"kind":"pull-days","days":3},"interests":[]});
     account_types::Preferences::validate(&prefs,&contract).unwrap();
     for included in [true,false] {
         let mut valid=prefs.clone();valid["includeHiddenAge"]=json!(included);
@@ -750,7 +750,7 @@ fn preferences_v8_contract_and_ternary_input_are_strict() {
         let mut invalid=prefs.clone();invalid["includeHiddenAge"]=value;
         assert!(account_types::Preferences::validate(&invalid,&contract).is_err());
     }
-    for (key,value,error) in [("version",json!(7),"preferences require version 8 and minimum account age 0 to 1200 months"),("toneBands",json!(["good","good"]),"invalid toneBands list"),("minAccountMonths",json!(1201),"preferences require version 8 and minimum account age 0 to 1200 months"),("since",json!({"kind":"pull-days","days":2}),"pull window must be 1, 3 or 7 days")] {
+    for (key,value,error) in [("version",json!(8),"preferences require version 9 and minimum account age 0 to 1200 months"),("toneBands",json!(["good","good"]),"invalid toneBands list"),("minAccountMonths",json!(1201),"preferences require version 9 and minimum account age 0 to 1200 months"),("since",json!({"kind":"pull-days","days":1}),"pull window must be 3 or 7 days")] {
         let mut invalid=prefs.clone(); invalid[key]=value;
         assert_eq!(account_types::Preferences::validate(&invalid,&contract).unwrap_err(),error);
     }
@@ -758,7 +758,7 @@ fn preferences_v8_contract_and_ternary_input_are_strict() {
         let mut valid=prefs.clone(); valid["minAccountMonths"]=json!(months);
         account_types::Preferences::validate(&valid,&contract).unwrap();
     }
-    for days in [1,3,7] {
+    for days in [3,7] {
         let mut valid=prefs.clone(); valid["since"]=json!({"kind":"pull-days","days":days});
         account_types::Preferences::validate(&valid,&contract).unwrap();
     }

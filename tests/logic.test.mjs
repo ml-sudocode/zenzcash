@@ -130,17 +130,17 @@ test("calendar age boundaries clamp month ends; hidden-age inclusion is independ
   }
 });
 
-test("What's new uses only 1/3/7 days ending at the pull, excludes hidden/future posts, and counts point introductions", () => {
+test("What's new uses only 3/7 days ending at the pull, excludes hidden/future posts, and counts point introductions", () => {
   const pulledAt = "2026-11-01T12:00:00Z";
   const dates = ["2026-10-24T12:00:00Z", "2026-10-25T12:00:00Z", "2026-10-26T12:00:00Z", "2026-10-29T12:00:00Z", "2026-10-30T12:00:00Z", "2026-10-31T12:00:00Z", "2026-11-01T11:00:00Z", pulledAt, "2026-11-01T13:00:00Z"];
-  const posts = dates.map((created_at, i) => ({ key: `7/${i+1}`, created_at, hidden: false }));
+  const posts = dates.map((created_at, i) => ({ key: `7/${i+1}`, number:i+1, created_at, hidden: false }));
   posts.push({ key: "7/10", created_at: pulledAt, hidden: true });
   const topic = { threads: [{ id: 7, title: "Example", posts }], points: posts.map((post, i) => ({ id: `p${i+1}`, first_at: post.created_at, cites: [post.key] })) };
-  for (const [days, cutoff, keys] of [[1, "2026-10-31T12:00:00.000Z", [7,8]], [3, "2026-10-29T12:00:00.000Z", [5,6,7,8]], [7, "2026-10-25T12:00:00.000Z", [3,4,5,6,7,8]]]) {
+  for (const [days, cutoff, keys] of [[3, "2026-10-29T12:00:00.000Z", [5,6,7,8]], [7, "2026-10-25T12:00:00.000Z", [3,4,5,6,7,8]]]) {
     assert.equal(sinceCutoff({ kind: "pull-days", days }, pulledAt), cutoff);
     assert.deepEqual(whatsNew(topic, cutoff, pulledAt), { posts: new Set(keys.map(i=>`7/${i}`)), threads: [{ id: 7, title: "Example", count: keys.length }], points: keys.map(i=>`p${i}`) });
   }
-  for (const since of [{ kind:"hours", hours:24 },{kind:"none"},{kind:"last-visit"},{kind:"pull-days",days:2}]) assert.throws(()=>sinceCutoff(since,pulledAt), {message:`invalid pull window ${JSON.stringify(since)}`});
+  for (const since of [{ kind:"hours", hours:24 },{kind:"none"},{kind:"last-visit"},{kind:"pull-days",days:1},{kind:"pull-days",days:2}]) assert.throws(()=>sinceCutoff(since,pulledAt), {message:`invalid pull window ${JSON.stringify(since)}`});
   assert.deepEqual(whatsNew(topic, pulledAt, pulledAt), {posts:new Set(), threads:[], points:[]});
 });
 
@@ -186,29 +186,35 @@ test("rating averages always lie between the lowest and highest rating value, an
   }
 });
 
-test("saved v8 settings round-trip and reject malformed choices and boundaries", () => {
+test("saved v9 settings round-trip and reject malformed choices and boundaries", () => {
   assert.deepEqual(parseSettings(JSON.stringify(DEFAULT_SETTINGS)), DEFAULT_SETTINGS);
   for (const toneBands of [[], ["good"], ["bad", "good"]]) {
     const value = { ...DEFAULT_SETTINGS, toneBands, minAccountMonths: 6 };
     assert.deepEqual(parseSettings(JSON.stringify(value)), value);
   }
   const reject = (patch, message) => assert.throws(() => parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, ...patch })), { message: `saved settings are invalid: ${message}` });
-  reject({ version: 4 }, "version must be 8");
+  reject({ version: 4 }, "version must be 9");
   reject({ includeHiddenAge: "yes" }, "includeHiddenAge must be true or false");
   reject({ preferredVersion: "diff" }, "preferredVersion must be neutral or original");
   reject({ anonymous: "yes" }, "anonymous must be true or false");
   reject({ toneBands: ["good", "good"] }, "toneBands must list distinct ids from bad, moderate, good");
   for (const minAccountMonths of [-1, 1.5, 1201, null, "6"]) reject({ minAccountMonths }, "minAccountMonths must be 0–1200 whole months");
   for (let months=0; months<=1200; months++) assert.equal(parseSettings(JSON.stringify({...DEFAULT_SETTINGS,minAccountMonths:months})).minAccountMonths,months);
-  for (const days of [1,3,7]) assert.deepEqual(parseSettings(JSON.stringify({...DEFAULT_SETTINGS,since:{kind:"pull-days",days}})).since,{kind:"pull-days",days});
-  for (const days of [0,2,4,6,8,1.5,"1",null]) reject({since:{kind:"pull-days",days}}, `since is ${JSON.stringify({kind:"pull-days",days})}`);
+  for (const days of [3,7]) assert.deepEqual(parseSettings(JSON.stringify({...DEFAULT_SETTINGS,since:{kind:"pull-days",days}})).since,{kind:"pull-days",days});
+  for (const days of [0,1,2,4,6,8,1.5,"1",null]) reject({since:{kind:"pull-days",days}}, `since is ${JSON.stringify({kind:"pull-days",days})}`);
   reject({ since: { kind: "none", hours: 3 } }, 'since is {"kind":"none","hours":3}');
   reject({ extra: 1 }, `keys are ${[...Object.keys(DEFAULT_SETTINGS), "extra"].sort().join(", ")}`);
   assert.throws(() => parseSettings("[]"), { message: "saved settings are invalid: not an object" });
 });
+test("saved one-day windows migrate to three days and preserve other preferences", () => {
+  for (const days of [1, 3, 7]) {
+    const old = { ...DEFAULT_SETTINGS, version: 8, anonymous: true, since: { kind: "pull-days", days } };
+    assert.deepEqual(migrateSettings(old), { ...old, version: 9, since: { kind: "pull-days", days: days === 1 ? 3 : days } });
+  }
+});
 test("legacy settings migrate explicitly without retaining removed hidden filters", () => {
   const old = { anonymous: true, tonePreset: "restrained_only", supportPreset: "well_supported", unassessed: "arguments_only", includedFunctions: [], minAccountMonths: 12, filteredFlags: ["repetition"], preferredVersion: "original", flagAssumptions: false, showReframing: true, highlightNew: true, showRatings: true, since: { kind: "last-visit" }, interests: ["grants"] };
-  assert.deepEqual(migrateSettings(old), { ...DEFAULT_SETTINGS, anonymous: true, toneBands: ["good"], supportBands: ["high"], minAccountMonths: 12, preferredVersion: "original", flagAssumptions: false, since: { kind: "pull-days", days: 1 }, interests: ["grants"] });
+  assert.deepEqual(migrateSettings(old), { ...DEFAULT_SETTINGS, anonymous: true, toneBands: ["good"], supportBands: ["high"], minAccountMonths: 12, preferredVersion: "original", flagAssumptions: false, since: { kind: "pull-days", days: 3 }, interests: ["grants"] });
   assert.deepEqual(migrateSettings(DEFAULT_SETTINGS), DEFAULT_SETTINGS);
   assert.throws(() => migrateSettings({}), { message: "Unrecognized saved reading settings" });
 });
@@ -219,7 +225,7 @@ test('v7 filter migration clears unrestricted groups and preserves specific sele
     const selected=allowed.filter((_,i)=>bits&2**i);
     const old={...structuredClone(DEFAULT_SETTINGS),version:7,includeHiddenAge:false,minAccountMonths:12,[key]:selected};
     const migrated=migrateSettings(old);
-    assert.deepEqual(migrated,{...old,version:8,[key]:selected.length===allowed.length?[]:selected});
+    assert.deepEqual(migrated,{...old,version:9,[key]:selected.length===allowed.length?[]:selected});
   }
 });
 
@@ -343,8 +349,8 @@ test("v5 migration removes upper bounds and gaps and chooses the lowest selected
     const expected=[0,6,12,36,20].filter((_,i)=>bits & 2**i);
     assert.deepEqual(migrateSettings({...old,ageBands:bands}),{...DEFAULT_SETTINGS,minAccountMonths:expected.length?Math.min(...expected):0});
   }
-  for (const [hours, days] of [[1,1],[24,1],[25,3],[72,3],[73,7],[720,7]]) assert.deepEqual(migrateSettings({...old,since:{kind:"hours",hours}}).since,{kind:"pull-days",days});
-  for(const kind of ["none","last-visit"]) assert.deepEqual(migrateSettings({...old,since:{kind}}).since,{kind:"pull-days",days:1});
+  for (const [hours, days] of [[1,3],[24,3],[25,3],[72,3],[73,7],[720,7]]) assert.deepEqual(migrateSettings({...old,since:{kind:"hours",hours}}).since,{kind:"pull-days",days});
+  for(const kind of ["none","last-visit"]) assert.deepEqual(migrateSettings({...old,since:{kind}}).since,{kind:"pull-days",days:3});
   assert.throws(()=>migrateSettings({...old,ageBands:["old"]}),{message:"saved settings are invalid: ageBands must list distinct ids from under6, 6to12, 12to36, 36plus, custom"});
   assert.throws(()=>migrateSettings({...old,customAge:{min:6,max:6}}),{message:"saved settings are invalid: customAge must have min 0–1200 and max greater than min or null"});
 });

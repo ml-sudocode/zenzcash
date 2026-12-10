@@ -30,6 +30,7 @@ tools/**
 !model/
 model/**
 !model/summary.md
+!model/recap.md
 !model/marks.md
 !model/initial/
 !model/initial/**

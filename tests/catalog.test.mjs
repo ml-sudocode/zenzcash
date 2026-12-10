@@ -110,5 +110,5 @@ test("header pages have separate routes and informational home hides impact stat
   assert.equal(home.textContent.includes('Zcon 7 in Cancun in October 2026'),true);
   assert.equal(home.textContent.includes('Impact statistics'),false);
   const guide=renderHowToUse();
-  for(const text of ['1 day ending at the last forum pull','all posts in a forum thread','pre-written prompt','same file to NotebookLM']) assert.equal(guide.textContent.includes(text),true);
+  for(const text of ['3 days ending at the last forum pull','all posts in a forum thread','pre-written prompt','same file to NotebookLM']) assert.equal(guide.textContent.includes(text),true);
 });

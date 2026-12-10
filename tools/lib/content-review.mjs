@@ -53,6 +53,7 @@ function referenceFields(value,prefix) {
 }
 function candidateFields(data) {
   const fields=snapshotFields({threads:data.topic.threads},'candidate');
+  if (data.recaps !== undefined) fields.push(...referenceFields(data.recaps,'candidate.recaps'));
   for(const key of ['card','headline','overview','points','issues'])fields.push(...referenceFields(data.topic[key],`candidate.${key}`));
   for(const thread of data.topic.threads)for(const post of thread.posts.filter(post=>!post.hidden))fields.push(...referenceFields(post.analysis,'candidate.analysis').map(field=>({...field,thread:thread.id,post:post.key})));
   return fields;

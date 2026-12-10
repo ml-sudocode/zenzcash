@@ -1,6 +1,7 @@
 import { SITE_DATA_FORMAT } from "./vocab.js";
 import { validatePostAnalysisState } from './analysis-state.js';
-import { isCanonicalTimestamp } from './logic.js';
+import { isCanonicalTimestamp, recapWindows } from './logic.js';
+import { recapProblems } from './recap.js';
 
 export function parseCatalog(value) {
   if (!value || Object.keys(value).sort().join(",") !== "last_pull_cutoff,topics,unavailable" || !Array.isArray(value.topics) || !Array.isArray(value.unavailable)) throw new Error("Invalid topic catalog: expected exactly topics and unavailable arrays and last_pull_cutoff");
@@ -43,6 +44,12 @@ export function parseTopicContent(data, id) {
       keys.add(post.key);
       validatePostAnalysisState(post,{originalsOnly:data.visibility_pending===true});
     }
+  }
+  if (data.recaps !== undefined) {
+    const end = data.last_pulled_at ?? data.snapshot_at;
+    const windows = recapWindows(data.topic.threads, end);
+    const problems = recapProblems(data.recaps, windows);
+    if (problems.length) throw new Error(`Invalid recent-post recaps for ${id}: ${problems.join(', ')}`);
   }
   return data;
 }
