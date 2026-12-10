@@ -8838,3 +8838,9 @@ Its original D-181 identifier overlaps the independently maintained server log.
 - **D-276 amendment — Clarify overdue recap wording.** When a midweek or
   weekly edition is overdue, say which recap is pending and which dates the
   reader is viewing. Use actual dates even if several editions have elapsed.
+
+- **D-276 release — Ship the reviewed What’s New feature.** The user
+  approved shipping the midweek and weekly recaps, including the clearer
+  pending message. Release the reviewed recap branch through main with the
+  existing production backup, deployment checks and automatic pull schedule.
+  Discussion search and a manual content backfill are outside this release.
