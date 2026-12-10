@@ -8414,3 +8414,13 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Production checkout remains on main. The one-attempt marks check proposed in
   F-325 is still pending user spending approval; do not invoke it or retry the
   exhausted summary trial. Automatic daily pulls/publishing are not enabled.
+
+- **D-265 — Approve the prepared one-attempt VM marks check and continue.**
+  In response to the explicit next-step proposal (one post, one VM attempt,
+  no retries, five-minute limit, no publication), the user said "ok do that".
+  Approve work/vm-marks-trial-20261210/request.json for frozen thread 59933:
+  gpt-6.1-sol, 24,424 request bytes, exactly one invocation, 300-second VM limit.
+  Reserve the attempt durably before invocation; do not retry on failure.
+  Continue with fresh verified production snapshot and discovery for the first
+  live VM pull. Present the actual download selection and analysis allowance
+  under existing checkpoints; the as-yet-unreviewed daily policy is not enabled.
