@@ -9099,3 +9099,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Local Docker has already built and verified the identical application on
   staging. Preserve the startup backup and production verification; this changes
   only the build transport, with no code or security-check bypass.
+
+- **F-347 — Deploy and verify recovery-code entry in production.**
+  Login renewal succeeded. The wrapper passed all release checks on 956d431;
+  Depot began building just as its stalled attempt was cancelled, and no remote
+  release occurred from that attempt. The local Docker continuation from clean
+  main fca2077 completed through deployer, deploying
+  registry.fly.io/zencash:deployment-01M9GZDQANP92YM318X8A5WFNP on the existing
+  sjc machine. The startup Tigris backup completed at
+  2026-12-10T22:01:09.445Z, followed by successful Fly health and DNS checks.
+  Accounts (8), topics (482), posts (17,603) and the published-release digest
+  match the pre-deployment baseline; host/production processing policies match.
+
+  Live browser verification at 1280px and 390px passed: the new recovery guidance
+  appears, malformed input is rejected locally with the expected character count,
+  editing clears the error, and there is no horizontal overflow or console error.
+  Inspected both screenshots. These production checks made zero authentication
+  requests and consumed no recovery codes. Successful recovery, cancellation,
+  unused-code invalidation and revocation were tested against disposable accounts
+  in the release gate. Evidence is private in work/recovery-release/. No forum
+  model calls or content publications were started for this release.
