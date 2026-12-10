@@ -8790,3 +8790,9 @@ Its original D-181 identifier overlaps the independently maintained server log.
 - **D-277 amendment — Remove the search success button.** The user accepted
   the current results layout for now and requested a low-priority ClickUp task
   for its design. Remove the reader-facing confirmation and its session tally.
+
+- **F-338 — Verify search confirmation removal on staging.** Removed the
+  confirmation button and its session timing and counts from both search views.
+  All 67 Rust and 304 Node tests passed. Browser checks against the running
+  staging app verified the removal, opening a post, Back, paging and clear.
+  Created the low-priority design follow-up https://app.clickup.com/t/1k5a5ew7d1v.

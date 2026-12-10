@@ -17,8 +17,7 @@ topic ID before counting and paging, including all source threads in a group.
 The Topics directory also links to cross-topic search. The server keeps the search index in memory and checks
 published release IDs and restricted post IDs in one read transaction per search.
 Changed topics are indexed from the reader-visible release. Results link to the
-cited forum posts. Readers can mark a successful search and see the time from
-submission to confirmation in their current page session.
+cited forum posts.
 
 ## Preparing the content
 

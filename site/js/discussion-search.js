@@ -31,23 +31,6 @@ export function parseSearchResults(data, topic) {
   return data;
 }
 
-export class SearchSession {
-  attempts = 0;
-  successes = 0;
-  elapsed = 0;
-  active = null;
-  start(query, now) {
-    this.attempts++;
-    this.active = { query, start: now, found: false };
-  }
-  found(query, now) {
-    if (this.active?.query !== query || this.active.found) return;
-    this.active.found = true;
-    this.successes++;
-    this.elapsed += now - this.active.start;
-  }
-}
-
 export function renderSearch(route, state, actions, anonymous, threads) {
   const input = h('input', { id: 'discussion-query', type: 'search', value: state.draft,
     on: { input: e => { state.draft = e.target.value; e.target.setCustomValidity(''); } } });
@@ -64,7 +47,6 @@ export function renderSearch(route, state, actions, anonymous, threads) {
   } } }, h('label', { for: 'discussion-query' }, route.topic ? 'Search this topic' : 'Search original posts and summaries'),
   h('div', { class: 'search-input-row' }, input, h('button', { type: 'submit' }, 'Search')));
   const results = state.results;
-  const session = state.session;
   const show = text => anonymous ? text.replace(/@[\w.-]+/g, '@reader') : text;
   const resultTitle = hit => {
     if (!route.topic) return show(hit.title);
@@ -87,9 +69,5 @@ export function renderSearch(route, state, actions, anonymous, threads) {
       h('div', { class: 'search-sources' }, hit.sources.map(key => link('https://forum.zcashcommunity.com/t/' + key, 'Forum source ' + key))))),
     results && (route.page > 1 || route.page * results.page_size < results.total) ? h('nav', { class: 'search-pages', 'aria-label': 'Search results pages' },
       route.page > 1 ? h('a', { href: searchHref(route.query, route.page - 1, route.topic) }, 'Previous page') : null,
-      route.page * results.page_size < results.total ? h('a', { href: searchHref(route.query, route.page + 1, route.topic) }, 'Next page') : null) : null,
-    Boolean(results?.hits.length) && session.active?.query === searchHref(route.query, 1, route.topic) ? h('section', { class: 'search-outcome' },
-      h('button', { type: 'button', disabled: session.active.found, on: { click: actions.found } }, session.active.found ? 'Marked as found' : 'I found what I needed'),
-      session.successes ? h('p', { class: 'small muted', role: 'status' },
-        `This session: ${session.successes} of ${session.attempts} searches marked successful. Average time to find an answer: ${Math.round(session.elapsed / session.successes / 1000)} seconds.`) : null) : null);
+      route.page * results.page_size < results.total ? h('a', { href: searchHref(route.query, route.page + 1, route.topic) }, 'Next page') : null) : null);
 }

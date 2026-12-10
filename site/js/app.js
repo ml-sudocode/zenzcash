@@ -3,7 +3,7 @@
 
 import { replaceContent, h } from "./dom.js";
 import { themeControl } from "./theme.js";
-import { parseSearchResults, renderSearch, SearchSession, searchHref } from "./discussion-search.js";
+import { parseSearchResults, renderSearch, searchHref } from "./discussion-search.js";
 import { renderTopics } from "./home.js";
 import { parseCuration } from "./topic-directory.js";
 import { renderHome, renderHowToUse } from "./info-pages.js";
@@ -191,7 +191,7 @@ function rememberPage() {
 window.addEventListener('pagehide', () => { if (renderedHash === location.hash && !state.contentUnavailable) rememberPage(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void navigate({ restoreOnly: true }); });
 
-const discussion = { draft: '', results: null, loading: false, problem: null, session: new SearchSession() };
+const discussion = { draft: '', results: null, loading: false, problem: null };
 let searchSequence = 0;
 async function loadSearch(route, keepScroll) {
   const hash = location.hash;
@@ -222,16 +222,10 @@ function activeSearch() {
 const searchActions = {
   submit(query, topic) {
     const hash = searchHref(query, 1, topic);
-    discussion.session.start(hash, performance.now());
     if (location.hash === hash) void loadSearch(activeSearch(), false);
     else location.hash = hash;
   },
   retry() { void loadSearch(activeSearch(), false); },
-  found() {
-    const route = activeSearch();
-    discussion.session.found(searchHref(route.query, 1, route.topic), performance.now());
-    render({ keepScroll: true });
-  },
 };
 
 const actions = {
@@ -524,8 +518,6 @@ async function navigate({ restoreOnly = false } = {}) {
   passkeys.cancel();
   const route = catalogRoute(location.hash, state.catalog);
   state.contentUnavailable = route.kind === "unavailable";
-  const search = route.kind === 'search' ? route : route.search;
-  if (search?.query && discussion.session.active === null) discussion.session.start(searchHref(search.query, 1, search.topic), performance.now());
   if (route.kind === 'search') {
     await loadSearch(route, false);
     if (sequence === navigationSequence && returnView) restoreReadingPosition(main, returnView.position);
