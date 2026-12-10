@@ -9056,3 +9056,13 @@ Its original D-181 identifier overlaps the independently maintained server log.
   retains its next run at December 11, 06:00 UTC. The policy synchronization
   rollout dependency is resolved. No forum model calls or content publication
   were started for this deployment verification.
+
+- **D-280 — Merge and deploy the reviewed recovery-code entry fix.**
+  The user approves the recommendation to merge fix/recovery-code-entry and
+  redeploy, including the browser-test correction to use an unused old code
+  when verifying replacement invalidation. Integrate with current main in the
+  staging worktree, preserve all current policy/search changes, verify the
+  recovery flow and staging preview, then deploy clean main through deployer
+  and scripts/fly-deploy. Verify backup, public health and the recovery UI while
+  preserving production accounts/content. Do not exercise recovery against a
+  real production account or start forum model calls for this release.
