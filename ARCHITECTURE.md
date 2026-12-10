@@ -15,18 +15,19 @@ JavaScript ES modules.
 Node.js tools fetch public threads from the Zcash community forum and retain the
 original posts. AI analysis runs separately from the web server:
 
-Each pull begins with `scripts/zforum import discover --db LOCAL_SNAPSHOT`, also
-the default import stage. It reads listing metadata and retained local excerpts,
-records request counts/timing, and stops for thread selection before full downloads.
-It uses a read-only local database copy and leaves the published cutoff unchanged.
-After approved sources are fetched, a second review approves analysis scope and
-spending. Neither review authorizes publication.
+`scripts/automatic-pull` runs the complete pipeline without manual checkpoints.
+It downloads a fresh production backup, verifies its checksum and SQLite
+integrity, discovers forum listings, and adds eligible topics to a durable queue.
+The existing discover/fetch/analyze/publish stages remain the internal workflow.
+Preparation uses disposable local database copies; only validated prepared
+content is sent back to production. The full-poll cutoff stays unchanged for
+selected topic updates.
 
 Analysis also checks a run-specific spending review before each model call. A token
 spike holds further work on that topic while other topics continue. The hold and
-total attempt count survive restarts; releasing a hold requires a recorded user
-decision. Usage is available after a call finishes, so already-running calls may
-complete before a hold takes effect.
+total attempt count survive restarts. Automation defers failed topics with retry
+backoff and continues other work. Usage is available after a call finishes, so
+an invocation can exceed a token threshold before it is observed.
 
 Approved downloads use `fetch --selection FILE --db LOCAL_DRAFT`. The selection
 embeds the discovery packet and its hash, exact topic choices and history scope;
@@ -53,7 +54,8 @@ full-poll checkpoint and the reader's search or interest filters.
    accepted assessments remain available.
 3. **Validate and publish.** The tools check output structure, source references
    and quoted evidence. Accepted results retain their model and prompt provenance
-   and can be reused. Publication is a separate, explicit step.
+   and can be reused. Automation takes a production backup, stages the prepared
+   topic, records scan findings under the standing policy and publishes atomically.
 
 Readers receive stored results; browsing, listening and saving posts do not
 trigger model calls. Listening uses browser speech synthesis. AI exports package
@@ -62,8 +64,100 @@ selected originals for readers to take to a service of their choice.
 Validation checks structure and source references, not whether an interpretation
 is correct. Originals remain separate from generated text and available to readers.
 
-Maintainer rules, including approval before new analysis spending, are in
+Maintainer rules, including standing automation authorization D-266/D-267, are in
 [CLAUDE.md](CLAUDE.md).
+
+The VM summary trial uses `tools/vm-summary-trial.mjs prepare RUN_DIRECTORY
+THREAD_ID TRIAL_DIRECTORY` to seal one existing frozen summary request and its
+host verification context. Run the generated `TRIAL_DIRECTORY/job` through the
+separate sandvm runner, then use `tools/vm-summary-trial.mjs verify TRIAL_DIRECTORY
+RESULT_FILE`. The verifier reuses the canonical summary validator and writes a
+private validated artifact; it does not publish or replace an accepted import.
+The intended hardened boundary allows only fixed typed reports in an AI context
+outside the VM. D-271 temporarily permits the outside development AI to inspect
+content and diagnostics when useful for implementation/debugging. Restoring the
+strict viewing rule remains subsequent hardening work; VM-only unattended model
+execution and validation remain active. Under the hardened rule, source files,
+results, diagnostics and screenshots remain untrusted even when schema-valid.
+The trial supports one unsectioned summary. The normal importer now uses sandvm
+for every model invocation: summaries, reply batches, partial repairs and section
+merges. Jobs run sequentially, including when resuming an older frozen run that
+requested concurrency. Each job receives a closed output schema; canonical
+importer validation still checks references, evidence, target coverage and
+provenance. Historical outputs remain reusable without model calls.
+
+The runner requires the dedicated ChatGPT subscription in `/etc/sandvm/codex`.
+It invokes the host-only `sandvm-auth refresh` helper before each job; the helper
+uses Codex's account RPC and creates no model turn. The guest receives only the
+dedicated login, never interactive or deployment credentials. There is no API-key
+or host-model fallback. The dedicated credential exposure is accepted in D-263.
+
+Use `scripts/zforum` for operational commands. Its outer process captures raw
+progress, previews and errors in `work/operations/LOG_ID.log` (mode 0600), and
+prints a closed JSON status report. `log_id` identifies that private human-review
+file; it is not permission to show the file to an outside AI. For transfers, use
+`node tools/operational-cli.mjs import-transfer ...`. Direct underlying tool
+entrypoints are internal and can print content-bearing diagnostics. VM job
+requests, results and guest logs stay private under `work/vm-jobs/`.
+
+The approved policy runs daily at 06:00 UTC through `zforum-pull.timer`. It includes
+new public topics and existing topics with newer listed activity, preserving groups,
+exclusions 20456/41439 and identity holds 56890/59743/59350/59600. Limits are 20 topics
+and 100 invocations per UTC day, 30 invocations per topic/day, 900 seconds per job,
+200,000 reported tokens per job and a 1,000,000-token allowance per topic/day.
+Reported usage is checked after each result; crossing a ceiling defers further
+calls. Repairs count as attempts.
+The SQLite ledger reserves attempts before execution with FULL synchronous commits.
+Queued topics survive daily limits and restarts, with older waiting entries first.
+Failed topics stay queued and retry after 1, 2, 4, then at most 7 days. New arrivals
+do not reset an older entry's position. Analysis resumes the saved frozen import,
+preserving its identity and accepted work. Next-day allowances retain cumulative
+attempt/token history and explicitly record automatic hold releases. Interrupted
+attempts remain failed with unknown usage. Saved drafts also recover work created
+before this resume mechanism was installed; resumable drafts are exempt from
+seven-day preparation cleanup. A changed production baseline requires a fresh
+preparation, while canonical source/model artifacts remain retained. Publishing
+an older frozen snapshot keeps any newer observed activity in the queue.
+
+The host publishes one topic transaction at a time through
+`tools/automatic-publish.mjs`, under the production import lock and application
+user. Backup credentials remain on production. An uncertain SSH result is stored
+as a pending publication and recovered before new spending; the publisher checks
+the completed run and current release instead of publishing it twice. Source scan
+findings are audited as automatic policy acknowledgments, explicitly without
+human review. Invalid or inconsistent content fails validation rather than becoming
+a request for permission. Automatic inclusion does not claim an editorial reading
+of a new thread's prose by the outside coordinator.
+
+Operational state is `work/automatic/status.json`; its fixed enums and counts are
+the normal outside-AI reports. The intended hardened policy reserves private logs,
+candidates and ledger data for code or human inspection; D-271's temporary
+development exception is described above. `systemctl status zforum-pull.timer zforum-pull.service`
+shows scheduling/service status; `systemctl start zforum-pull.service` starts a
+run under the same durable daily limits. No API keys are used for model analysis.
+
+`scripts/pull-notify` independently reports to ClickUp's "Msg with Codex" channel.
+`zforum-notify.timer` checks every 15 minutes, sends changed progress at most
+hourly, terminal-state updates, and 75/90/100-percent quota alerts. It does not
+interrupt or approve the pull worker. The report groups actual attempt records
+by UTC day and rolling seven days, ranks topics and steps, and separates summary,
+reply, cached-input, rejected, failed, running and unknown usage. Reused job
+records are not charged again. Tokens are guest-reported advisory accounting;
+the dedicated account's quota windows are separately sampled on the host during
+login renewal by sandvm `d8f87e9`, then read via `sudo sandvm-auth quota`.
+Old quota observations and passed reset times are labeled, not extrapolated.
+
+Security/development review includes numeric source-scan findings, rejection and
+failure counts, spending holds, pending publication receipts, stale worker status
+and the existing identity holds. These are operational cues, not a security audit.
+Fixed prose and numeric thread links keep source/model text out of messages.
+The ClickUp credential is read from `~/.config/clickup/token` at request time;
+redirects are refused. A private SQLite outbox in `work/notifications` reserves
+messages before sending and verifies delivery against channel history. Uncertain
+requests are reconciled before retry; this reduces duplicate delivery but cannot
+provide server-side exactly-once semantics. Failed checks retain the outbox and
+private diagnostics for the next timer run. Check `zforum-notify.service` for
+delivery failures. Phone/email delivery follows each member's ClickUp settings.
 
 ## Sandlab staging
 

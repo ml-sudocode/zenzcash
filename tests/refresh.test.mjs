@@ -11,7 +11,6 @@ import { readJsonStrict, writeJsonAtomic } from "../tools/lib/fsio.mjs";
 import { fetchSnapshot, sourceChanges } from "../tools/lib/refresh-source.mjs";
 import { forumClient } from "../tools/lib/forum-client.mjs";
 import { analyzeCandidate, frozenJobs, validateCandidate } from "../tools/lib/refresh-analysis.mjs";
-import { isolatedArguments, runnerArguments } from "../tools/lib/agent-runner.mjs";
 import { compareCandidates, parseRefreshArgs } from "../tools/refresh.mjs";
 import { runProcess } from "../tools/lib/process.mjs";
 import { buildSiteData } from "../tools/build.mjs";
@@ -112,23 +111,7 @@ test("candidates resume completed jobs, validate exact artifacts, and compare fr
     assert.throws(() => validateCandidate(options.directory,snapshot,prompts), /identity mismatch/);
   } finally { rmSync(directory,{recursive:true,force:true}); }
 });
-test("runner arguments forbid ambient tools/config and mount only runtime, public job and provider credential", () => {
-  const codex = runnerArguments("codex","exact-model",1);
-  assert.ok(codex.includes("features.shell_tool=false"));
-  assert.ok(codex.includes("read-only"));
-  assert.ok(codex.includes("features.apps=false"));
-  assert.ok(codex.includes("features.plugins=false"));
-  assert.ok(codex.includes("features.multi_agent=false"));
-  assert.ok(codex.includes("features.image_generation=false"));
-  const claude = runnerArguments("claude","exact-model",1);
-  assert.ok(claude.includes("--strict-mcp-config"));
-  assert.equal(claude[claude.indexOf("--tools")+1], "");
-  assert.throws(() => runnerArguments("codex","--model-injection",1), /explicit model/);
-  const args = isolatedArguments("/opt/codex","/tmp/public-job","/home/operator","/home/operator/.codex/auth.json",codex);
-  assert.ok(args.includes("--unshare-all"));
-  const writable = args.flatMap((arg,index) => arg === "--bind" ? [args[index+1]] : []);
-  assert.deepEqual(writable,["/tmp/public-job"]);
-  assert.ok(!args.includes("/home/operator/zforum"));
+test("refresh options reject ambiguous paths, models, limits and dates", () => {
   assert.throws(() => parseRefreshArgs(["refresh","--run","../../db","--agent","codex","--model","m","--candidate","a"]), /simple name/);
   assert.throws(() => parseRefreshArgs(["refresh","--run","r","--agent","codex"]), /requires/);
   assert.throws(() => parseRefreshArgs(["fetch","--run","r","--timeout-seconds","0"]), /limits/);

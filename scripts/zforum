@@ -5,14 +5,14 @@ cd "$(dirname "$0")/.."
 mkdir -p work
 if [[ "${1:-}" == "review-content" ]]; then
   shift
-  exec flock -n -E 75 work/import.lock node tools/review-content.mjs "$@"
+  exec flock -n -E 75 work/import.lock node tools/operational-cli.mjs review-content "$@"
 fi
 if [[ "${1:-}" == "review-thread" ]]; then
   shift
-  exec flock -n -E 75 work/import.lock node tools/review-thread.mjs "$@"
+  exec flock -n -E 75 work/import.lock node tools/operational-cli.mjs review-thread "$@"
 fi
 if [[ "${1:-}" == "import" ]]; then
   shift
-  exec flock -n -E 75 work/import.lock node tools/import.mjs "$@"
+  exec flock -n -E 75 work/import.lock node tools/operational-cli.mjs import "$@"
 fi
-exec flock -n -E 75 work/import.lock node tools/refresh.mjs "$@"
+exec flock -n -E 75 work/import.lock node tools/operational-cli.mjs refresh "$@"

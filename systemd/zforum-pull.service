@@ -1,0 +1,21 @@
+[Unit]
+Description=Automatic isolated forum pull and publication
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=sandsharks
+WorkingDirectory=/home/sandsharks/zforum
+Environment=HOME=/home/sandsharks
+Environment=PATH=/home/sandsharks/.local/bin:/home/sandsharks/.fly/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+ExecStart=/home/sandsharks/zforum/scripts/automatic-pull
+Restart=on-failure
+RestartSec=15min
+RuntimeMaxSec=22h
+KillMode=control-group
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

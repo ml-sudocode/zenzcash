@@ -6,7 +6,7 @@
   "excludedDiscoveryThreads": [20456],
   "newTopicReplyAnalysisPolicy": "new-topics-six-months-v1",
   "summarySectionPolicy": "full-history-sections-v1",
-  "concurrency": 2,
+  "concurrency": 1,
   "timeoutSeconds": 900,
   "maxCallsPerTopic": 1000,
   "discoveryMaxPages": 1000
