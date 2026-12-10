@@ -60,7 +60,8 @@ export async function checkPasskeys({ send, evaluate, waitFor, click, capture, d
   await click("Download recovery codes");
   await waitFor("document.querySelector('.recovery-codes') !== null");
   for(let attempt=0;attempt<50&&!readdirSync(downloads).includes('zenzcash-recovery-codes.txt');attempt++) await new Promise(resolve=>setTimeout(resolve,20));
-  assert.equal(readFileSync(join(downloads,"zenzcash-recovery-codes.txt"),"utf8"), `Zenzcash recovery codes for http://localhost:8017\nEach code works once. Keep these private.\n\n${originalCodes.join("\n")}\n`);
+  const download = readFileSync(join(downloads,"zenzcash-recovery-codes.txt"),"utf8");
+  assert.equal(download, `Zenzcash recovery codes for http://localhost:8017\nEach code works once. Keep these private.\n\n${originalCodes.join("\n")}\n`);
   await click("I saved my codes · hide them");
   assert.equal(await evaluate("document.querySelector('.recovery-codes') === null"), true);
   await signOut();
@@ -68,6 +69,26 @@ export async function checkPasskeys({ send, evaluate, waitFor, click, capture, d
   await waitFor(guest);
   await signIn();
   assert.equal(await evaluate("fetch('api/me').then(r=>r.json()).then(a=>a.personal.label)"), label);
+  const enterCode = async code => evaluate(`document.querySelector('details').open=true;document.querySelector('input[aria-label="One recovery code"]').value=${JSON.stringify(code)}`);
+  await signOut();
+  await send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
+  authenticatorId = await addDevice();
+  const downloadedCode = download.split("\n")[3];
+  await send("WebAuthn.setAutomaticPresenceSimulation", { authenticatorId, enabled: false });
+  await enterCode(downloadedCode);
+  await click("Recover and create a passkey");
+  await waitFor("document.querySelector('.passkey-status').textContent.includes('Waiting for your browser')");
+  await click("Cancel passkey request");
+  await waitFor(idle);
+  await send("WebAuthn.setAutomaticPresenceSimulation", { authenticatorId, enabled: true });
+  await enterCode(` ${downloadedCode} `);
+  await click("Recover and create a passkey");
+  await waitFor(`(${profile}) || ((${idle}) && document.querySelector('.passkey-status').textContent !== '')`);
+  assert.equal(await evaluate(profile), true, "A single downloaded code with clipboard padding must recover the account");
+  await waitFor(idle);
+  const afterDownload = await evaluate("fetch('api/me').then(r=>r.json()).then(a=>a.personal)");
+  assert.equal(afterDownload.label, label);
+  assert.equal(afterDownload.recovery_remaining, 9);
   assert.equal(await evaluate("document.querySelector('.recovery-codes') === null"), true);
   await click("Verify again with passkey");
   await waitFor(idle);
@@ -89,10 +110,10 @@ export async function checkPasskeys({ send, evaluate, waitFor, click, capture, d
   await signOut();
   await send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
   authenticatorId = await addDevice();
-  const enterCode = async code => evaluate(`document.querySelector('details').open=true;document.querySelector('input[aria-label="One recovery code"]').value=${JSON.stringify(code)}`);
   await enterCode(originalCodes[0]);
   await click("Recover and create a passkey");
-  await waitFor("document.querySelector('.passkey-status').textContent.includes('recovery code invalid or already used')");
+  const unmatched = "document.querySelector('.passkey-status').textContent === 'This code didn’t match an unused code for this site. Try another line from your latest recovery-code file. Replacing codes invalidates earlier files.'";
+  await waitFor(unmatched);
   await enterCode(replacementCodes[0]);
   await send("WebAuthn.setAutomaticPresenceSimulation", { authenticatorId, enabled: false });
   await click("Sign in with a passkey");
@@ -111,7 +132,7 @@ export async function checkPasskeys({ send, evaluate, waitFor, click, capture, d
   await signOut();
   await enterCode(replacementCodes[0]);
   await click("Recover and create a passkey");
-  await waitFor("document.querySelector('.passkey-status').textContent.includes('recovery code invalid or already used')");
+  await waitFor(unmatched);
   // The replaced device no longer grants access, even though it retains its key.
   await send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
   authenticatorId = await addDevice();

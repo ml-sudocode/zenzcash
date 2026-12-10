@@ -66,9 +66,19 @@ export function accountPanel(account, actions, request = { phase: "idle", proble
   const authenticate = (label, mode) => h("button", { class: "chip", disabled: busy || unavailable, on: { click: () => actions.authenticate(mode) } }, label);
   const unavailable = !account.auth_available || !globalThis.PublicKeyCredential;
   const code = h("input", { type: "password", "aria-label": "One recovery code" });
+  const formatProblem = h("span", { role: "status" });
+  code.addEventListener("input", () => { formatProblem.textContent = ""; });
+  const recover = () => {
+    const line = code.value.trim();
+    if (!/^[0-9a-f]{64}$/.test(line)) {
+      formatProblem.textContent = `Copy one complete line of 64 characters (0–9 and lowercase a–f) from your recovery codes. Your entry has ${line.length} characters.`;
+      return;
+    }
+    actions.recover(line);
+  };
   const recovery = h("details", {}, h("summary", {}, "Recover with one of your codes"),
-    h("p", {}, "This creates a new passkey, revokes old passkeys and signs out other sessions. Only the code you use is consumed; your other codes remain valid."), code,
-    h("button", { class: "chip", disabled: !request.canRecover || unavailable, on: { click: () => actions.recover(code.value) } }, busy && request.canRecover ? "Cancel sign-in and recover" : "Recover and create a passkey"));
+    h("p", {}, "Paste one unused line from the latest recovery-code file for this site. Completing recovery creates a new passkey, revokes old passkeys and signs out other sessions. Your other unused codes still work."), code,
+    h("button", { class: "chip", disabled: !request.canRecover || unavailable, on: { click: recover } }, busy && request.canRecover ? "Cancel sign-in and recover" : "Recover and create a passkey"), formatProblem);
   const guest = h("div", {},
     account.sign_in_reason ? h("p", { class: "notice", role: "status" }, `Sign in to ${account.sign_in_reason}. This saves your choices to your account across devices. `, account.sign_in_return ? h("a", { href: account.sign_in_return }, "Back to reading") : null) : null,
     h("p", {}, "Browse freely. Sign in with a passkey to save topics, posts, read/unread choices, filters and your Zamagotchi across devices. No email or password reset."),

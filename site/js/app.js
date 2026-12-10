@@ -119,7 +119,11 @@ async function loadTopic(id) {
 }
 
 async function apiError(response, action) {
-  return new Error(`${action} failed: HTTP ${response.status} ${(await response.text()).slice(0, 200)}`);
+  const body = (await response.text()).slice(0, 200);
+  let detail;
+  try { detail = JSON.parse(body)?.error; }
+  catch { detail = undefined; }
+  return new Error(`${action} failed: HTTP ${response.status} ${body}`, { cause: { status: response.status, detail } });
 }
 
 async function getJson(path, action) {
