@@ -8694,3 +8694,12 @@ Its original D-181 identifier overlaps the independently maintained server log.
   policy or pause the worker as part of this monitoring feature. Verify an actual
   message delivery and explain that device/email push follows each member's ClickUp
   settings. No production website redeployment is needed for host reporting.
+
+- **D-273 — Include security and development review in pull notifications.**
+  The user requests review-worthy security/development observations in ClickUp
+  messages. Include recorded scan findings (not a claim of an attack), rejected
+  model results, unknown usage, retries, deferred failures, uncertain publication,
+  stale worker state and existing identity holds. Use validated counts and fixed
+  descriptions, never raw forum/model text or private exception logs. Explicitly
+  distinguish automated signals from a human security audit; report when none
+  were recorded. Keep publication unattended under D-266.
