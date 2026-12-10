@@ -38,6 +38,18 @@ export class AutomaticLedger {
   queued(){return this.db.prepare('SELECT topic,candidate FROM queue WHERE available_at<=? ORDER BY first_seen,topic').all(this.clock())
     .map(row=>parseStrictJson(row.candidate,'Automatic queue'));}
   backlog(){return this.db.prepare('SELECT count(*) AS n FROM queue').get().n;}
+  has(topic){if(!topicId(topic))throw new Error('Invalid queue topic');return this.db.prepare('SELECT 1 FROM queue WHERE topic=?').get(topic)!==undefined;}
+  finishTopic(topic,snapshotAt){
+    if(!topicId(topic))throw new Error('Invalid queue topic');
+    const cutoff=Date.parse(importTimestamp(snapshotAt));
+    const row=this.db.prepare('SELECT candidate FROM queue WHERE topic=?').get(topic);
+    if(!row)throw new Error('Missing published queue topic');
+    const candidate=parseStrictJson(row.candidate,'Automatic queue');
+    const latest=Math.max(...candidate.active_threads.map(thread=>Date.parse(importTimestamp(thread.active_at))));
+    if(!Number.isFinite(latest))throw new Error('Invalid queued activity');
+    if(latest<=cutoff)this.remove(topic);
+    else this.db.prepare('UPDATE queue SET failures=0,available_at=? WHERE topic=?').run(this.clock(),topic);
+  }
   remove(topic){if(!topicId(topic))throw new Error('Invalid queue topic');this.db.prepare('DELETE FROM queue WHERE topic=?').run(topic);}
   defer(topic){
     const row=this.db.prepare('SELECT failures FROM queue WHERE topic=?').get(topic);

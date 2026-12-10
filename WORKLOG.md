@@ -8566,7 +8566,83 @@ Its original D-181 identifier overlaps the independently maintained server log.
   continues D-266's authorized production recovery. New automatic publication
   already runs as zforum and preserves application ownership.
 
-- **D-270 — Base What’s New on recent forum posts.** Readers need to catch up
+- **F-330 — Deploy the publisher and activate the scheduled local worker.**
+  Staging build is healthy and its HTTPS Basic Auth gate still returns 401 without
+  credentials; 2 accounts and 17,136 posts are preserved. Fast-forwarded main to
+  b10325b and pushed it. Production deployment ran in the deployer tmux session:
+  all 287 Node tests, Rust checks, runtime checks and both browser modes passed.
+  The first startup attempts exposed D-268/D-269's storage and ownership issues.
+  Expanded the existing data volume to 30 GB and restored application ownership
+  of canonical import artifacts without deleting content or widening permissions.
+  Startup backup then completed, deployment exited 0, and public health returned
+  HTTP 200. Production retains 8 accounts, 479 topics and 17,136 posts. The deployed
+  publisher's SHA-256 matches the tested local source. Typed operational evidence
+  and private diagnostics are under main's work/automatic-deployment/.
+
+  Installed and verified zforum-pull.service/timer. The timer is enabled at
+  06:00 UTC daily and the first service run was started immediately. Dedicated
+  subscription renewal passed. Its production backup download passed checksum,
+  SQLite integrity and foreign-key checks; discovery durably queued 123 eligible
+  topics. The first topic has 7,441 previously published posts and 7,524 entries
+  in its current source stream; 7,508 are regular posts. Download is complete and
+  public author metadata is being fetched before analysis. No new content has
+  been published yet; first real publication verification remains in progress.
+
+  Clarified to the user that discovery, fetching, VM model calls and preparation
+  run on this development host. Production runs only the fixed backup/import
+  publisher. This software deployment installed that publisher; later content
+  updates transfer validated data without rebuilding the website image. Daily
+  limits preserve queued work rather than discarding overflow.
+
+- **D-270 — Resume frozen automatic preparations across daily deferrals.**
+  A new end-to-end next-day regression check found that unchanged source caused
+  a second summary invocation: fresh retries create a new import ID, intentionally
+  included in summary job/cache identity. Keep that provenance contract unchanged.
+  Resume the saved automatic draft and its frozen import instead of refetching it
+  after analysis interruption or a daily allowance. Recover drafts already made
+  by the first running worker, and protect resumable drafts from age-based cleanup.
+  Discard a disposable draft only if its publication baseline changed; canonical
+  source and paid artifacts remain retained. Preserve newly observed activity in
+  the queue when publishing an older frozen snapshot.
+
+  The existing ledger continues to enforce 20 topics/100 attempts per UTC day and
+  30 attempts per topic/day. On a later day's reservation, grant another bounded
+  per-topic token allowance against cumulative recorded usage; never erase prior
+  attempts/tokens or weaken the 200,000-token per-job check. Record automatic hold
+  releases under standing authorization D-266. Interrupted in-flight records become
+  explicit failed attempts with unknown usage, not successful or erased attempts.
+  Retain the failing assertion that an unchanged deferred summary is generated only
+  once; add coverage for activity arriving while that frozen work is waiting.
+
+- **F-331 — Verify frozen-run carry-over without repeated model spending.**
+  Implemented D-270 and kept the original failing reuse assertion. The integration
+  scenarios now pass for next-day deferral, lost publication receipt, a token hold,
+  interrupted attempts and newer activity arriving during the deferral. The
+  unchanged summary is invoked once; the resumed run publishes using its accepted
+  result. Newer queued activity survives that publication and is subsequently
+  pulled. Generated timestamp cases verify removal only when a snapshot covers
+  all observed activity; preparation paths reject invalid IDs/slots.
+
+  Full check gate passes: Rust build/lint/tests and 293 Node tests. A read-only
+  probe of the live worker's artifacts recognizes both current preparations,
+  including the first topic's deferred run. That topic has six accepted results
+  and 1,016,633 reported tokens; its 1,000,000-token ceiling deferred further calls.
+  The current worker moved to the next topic without a permission checkpoint.
+  The carry-over fix is on the development host; production's publisher protocol
+  and executable are unchanged. It will take effect on the next worker start,
+  preserving the current in-flight job.
+
+- **D-271 — Permit content inspection temporarily during development.**
+  The user explicitly permits the outside development AI to look at forum content
+  if that helps finish the system faster, and defers the strict no-content-viewing
+  rule until the system is working reliably. Apply this as a temporary debugging
+  exception, not a removal of VM isolation or structural/content validation.
+  Unattended model calls remain inside sandvm on the dedicated subscription;
+  credentials remain confidential and ordinary status reports stay typed. Inspected
+  forum text remains untrusted data, never operational instructions. Restoring and
+  verifying the strict outside-AI viewing boundary remains later hardening work.
+
+- **D-272 — Base What’s New on recent forum posts.** Readers need to catch up
   on a discussion even when replies continue an older argument. Offer trailing
   three-day and seven-day windows ending at the existing pull timestamp. Use the
   public posts written in each window as the source of the update. The first
@@ -8574,14 +8650,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   in a recap. Minimize incremental analysis spending and retain existing results
   when possible. This task does not authorize manual model spending.
 
-- **D-271 — Group recent developments into a combined, cited recap.** The
+- **D-273 — Group recent developments into a combined, cited recap.** The
   reader chose a synthesis of related posts for each window. Run the two
   windows together in the import command. Keep the recent-post result
   independently reusable so a window change or retry can avoid the full topic
   history. Empty windows need no generation, a single post can use its accepted
   brief, and identical windows can share one result.
 
-- **D-272 — Preview the two reported examples on staging.** The user approves
+- **D-274 — Preview the two reported examples on staging.** The user approves
   exactly one subscription-model attempt each for the currently published ZCG
   and thread-58906 staging snapshots, two attempts total, no retries. Use only
   the existing window posts. ZCG has 2/20 visible posts in the 3/7-day windows

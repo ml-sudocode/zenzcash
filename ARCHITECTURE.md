@@ -73,7 +73,11 @@ host verification context. Run the generated `TRIAL_DIRECTORY/job` through the
 separate sandvm runner, then use `tools/vm-summary-trial.mjs verify TRIAL_DIRECTORY
 RESULT_FILE`. The verifier reuses the canonical summary validator and writes a
 private validated artifact; it does not publish or replace an accepted import.
-Only fixed typed reports may enter an AI context outside the VM. Source files,
+The intended hardened boundary allows only fixed typed reports in an AI context
+outside the VM. D-271 temporarily permits the outside development AI to inspect
+content and diagnostics when useful for implementation/debugging. Restoring the
+strict viewing rule remains subsequent hardening work; VM-only unattended model
+execution and validation remain active. Under the hardened rule, source files,
 results, diagnostics and screenshots remain untrusted even when schema-valid.
 The trial supports one unsectioned summary. The normal importer now uses sandvm
 for every model invocation: summaries, reply batches, partial repairs and section
@@ -99,12 +103,21 @@ requests, results and guest logs stay private under `work/vm-jobs/`.
 The approved policy runs daily at 06:00 UTC through `zforum-pull.timer`. It includes
 new public topics and existing topics with newer listed activity, preserving groups,
 exclusions 20456/41439 and identity holds 56890/59743/59350/59600. Limits are 20 topics
-and 100 invocations per UTC day, 30 invocations per topic, 900 seconds per job,
-200,000 reported tokens per job and 1,000,000 per topic. Repairs count as attempts.
+and 100 invocations per UTC day, 30 invocations per topic/day, 900 seconds per job,
+200,000 reported tokens per job and a 1,000,000-token allowance per topic/day.
+Reported usage is checked after each result; crossing a ceiling defers further
+calls. Repairs count as attempts.
 The SQLite ledger reserves attempts before execution with FULL synchronous commits.
 Queued topics survive daily limits and restarts, with older waiting entries first.
 Failed topics stay queued and retry after 1, 2, 4, then at most 7 days. New arrivals
-do not reset an older entry's position. Model artifacts and caches remain reusable.
+do not reset an older entry's position. Analysis resumes the saved frozen import,
+preserving its identity and accepted work. Next-day allowances retain cumulative
+attempt/token history and explicitly record automatic hold releases. Interrupted
+attempts remain failed with unknown usage. Saved drafts also recover work created
+before this resume mechanism was installed; resumable drafts are exempt from
+seven-day preparation cleanup. A changed production baseline requires a fresh
+preparation, while canonical source/model artifacts remain retained. Publishing
+an older frozen snapshot keeps any newer observed activity in the queue.
 
 The host publishes one topic transaction at a time through
 `tools/automatic-publish.mjs`, under the production import lock and application
@@ -116,9 +129,10 @@ human review. Invalid or inconsistent content fails validation rather than becom
 a request for permission. Automatic inclusion does not claim an editorial reading
 of a new thread's prose by the outside coordinator.
 
-Operational state is `work/automatic/status.json`; only its fixed enums and counts
-may be shown to outside AI. Private logs, candidates and ledger data are for code
-or human inspection. `systemctl status zforum-pull.timer zforum-pull.service`
+Operational state is `work/automatic/status.json`; its fixed enums and counts are
+the normal outside-AI reports. The intended hardened policy reserves private logs,
+candidates and ledger data for code or human inspection; D-271's temporary
+development exception is described above. `systemctl status zforum-pull.timer zforum-pull.service`
 shows scheduling/service status; `systemctl start zforum-pull.service` starts a
 run under the same durable daily limits. No API keys are used for model analysis.
 

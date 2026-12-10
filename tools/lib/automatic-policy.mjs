@@ -1,11 +1,12 @@
 import { join } from 'node:path';
-import { writeJsonAtomic } from './fsio.mjs';
+import { existsSync } from 'node:fs';
+import { readJsonStrict, writeJsonAtomic } from './fsio.mjs';
 import { importTimestamp } from './import-time.mjs';
 import { sha256 } from './jobs.mjs';
 import { frozenJobs } from './refresh-analysis.mjs';
 import { expandedJobs } from './summary-sections.mjs';
 import { importSnapshot } from './import-preview.mjs';
-import { SPENDING_REVIEW } from './spending-guard.mjs';
+import { SPENDING_REVIEW, inspectSpending, releaseSpendingHold } from './spending-guard.mjs';
 import { importReviewInput } from './import-review.mjs';
 import { requireScan, acknowledgeReview } from './content-review.mjs';
 
@@ -33,8 +34,20 @@ export function automaticDownload(review,candidate) {
   return {format:'zforum-download-selection-1',review,review_sha256:sha256(JSON.stringify(review)),choices:[{id:candidate.id,history:'full'}]};
 }
 
-export function automaticSpending(state,root) {
+export function automaticSpending(state,root,{resume=false}={}) {
   const policy=AUTOMATIC_POLICY;
+  if(resume)for(const topic of state.topics){
+    const file=join(root,state.id,topic.id,'candidate','manifest.json');
+    if(!existsSync(file))continue;
+    const manifest=readJsonStrict(file);
+    if(!Array.isArray(manifest.attempts))throw new Error('Missing frozen automatic attempts');
+    let changed=false;
+    for(const attempt of manifest.attempts)if(attempt.status==='running'){
+      Object.assign(attempt,{status:'failed',accepted:false,usage:null,elapsed_ms:null,error:'Automatic worker interrupted before accepting a result'});changed=true;
+    }
+    if(changed)writeJsonAtomic(file,manifest);
+  }
+  const previous=resume?inspectSpending(state,root):null;
   const topics=state.topics.map(topic=>{
     const snapshot=importSnapshot(join(root,state.id),topic),plans=frozenJobs(snapshot,state.settings.prompts);
     const names=new Set(expandedJobs(plans).map(item=>item.job.name));
@@ -42,10 +55,13 @@ export function automaticSpending(state,root) {
     // merges than its total attempt ceiling. Authorize only that bounded set.
     for(const plan of plans.filter(item=>item.summarySections))for(let level=1;level<=Math.min(plan.summarySections.length,policy.topicAttempts);level++)
       for(let group=1;group<=Math.min(plan.summarySections.length,policy.topicAttempts);group++)names.add(`${plan.job.name}-merge-${level}-${group}`);
-    return {id:topic.id,snapshot_sha256:topic.snapshot_sha256,max_tokens:policy.topicTokens,jobs:[...names].map(name=>({name,max_tokens:policy.jobTokens}))};
+    const spent=previous?.topics.find(row=>row.id===topic.id).completed_tokens??0;
+    return {id:topic.id,snapshot_sha256:topic.snapshot_sha256,max_tokens:spent+policy.topicTokens,jobs:[...names].map(name=>({name,max_tokens:policy.jobTokens}))};
   });
-  const review={format:'zforum-spending-review-1',run:state.id,attempt_limit:policy.topicAttempts,topics};
+  const review={format:'zforum-spending-review-1',run:state.id,attempt_limit:(previous?.attempts??0)+policy.topicAttempts,topics};
   writeJsonAtomic(join(root,state.id,SPENDING_REVIEW),review);
+  for(const topic of topics)if(previous?.holds[topic.id])releaseSpendingHold(state,root,{topic:topic.id,maxTokens:topic.max_tokens,jobLimits:[],
+    reason:'Standing automation policy D-266/D-270: next-day allowance; prior attempts and usage retained. This is not human review.'});
   writeJsonAtomic(join(root,state.id,'automatic-policy.json'),{policy:policy.id,authorization:'D-266',review_sha256:sha256(JSON.stringify(review))});
   return review;
 }
