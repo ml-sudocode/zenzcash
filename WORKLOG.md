@@ -8344,3 +8344,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   are unchanged. Prioritize the existing sequential importer and publication
   workflow over additional credential infrastructure. No new model spending or
   production publication is authorized by this credential-scope decision.
+
+- **D-264 — Continue the simple VM importer integration and staging workflow.**
+  The user said to go ahead and provide progress updates after accepting D-263.
+  Implement the sequential VM runner for every existing analysis job, typed
+  operational reporting, dedicated-login host renewal and a bounded repeatable
+  workflow reusing the current importer/publication machinery. Keep model source
+  and generated prose out of outside AI contexts. Use existing paid artifacts
+  for integration/rehearsal wherever possible. Prepare concrete automation policy
+  and scheduling configuration for review; do not infer standing new analysis
+  spending or production publication permission from this implementation request.
+  Preserve the real staging application, its authentication/accounts, production
+  main, and all existing cache/provenance checks. Credential relay, parallel VMs,
+  a new orchestration service and a custom kernel are outside this minimal pass.
