@@ -65,6 +65,17 @@ is correct. Originals remain separate from generated text and available to reade
 Maintainer rules, including approval before new analysis spending, are in
 [CLAUDE.md](CLAUDE.md).
 
+The VM summary trial uses `tools/vm-summary-trial.mjs prepare RUN_DIRECTORY
+THREAD_ID TRIAL_DIRECTORY` to seal one existing frozen summary request and its
+host verification context. Run the generated `TRIAL_DIRECTORY/job` through the
+separate sandvm runner, then use `tools/vm-summary-trial.mjs verify TRIAL_DIRECTORY
+RESULT_FILE`. The verifier reuses the canonical summary validator and writes a
+private validated artifact; it does not publish or replace an accepted import.
+Only fixed typed reports may enter an AI context outside the VM. Source files,
+results, diagnostics and screenshots remain untrusted even when schema-valid.
+The trial currently supports one unsectioned summary; the normal importer still
+uses its existing runner until the full VM workflow is implemented and approved.
+
 ## Sandlab staging
 
 The `sandlab-content-first` branch runs at https://sandlab.zenzcash.com on the development

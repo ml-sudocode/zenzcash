@@ -8249,3 +8249,46 @@ Its original D-181 identifier overlaps the independently maintained server log.
   a concrete single-job plan before requesting any still-needed spending approval.
   Identity-conflict holds remain until reconciled. Work in the fresh staging branch
   feature/sandvm-content-boundary; preserve production main and staging accounts.
+
+- **D-262 — Approve exactly one frozen forum-summary VM attempt.**
+  The user selected "Approve the one-attempt trial" for thread 59933 from the
+  December 6 snapshot: one visible post, 11,270 request bytes, gpt-6.1-sol,
+  a five-minute VM timeout and no retries. The prior accepted job recorded
+  12,429 input tokens (including 4,224 cached), 1,583 output tokens and 35 seconds;
+  these are reference measurements, not a guarantee for the trial. Bind the
+  trial to its sealed inputs and persist the attempt reservation before invoking
+  the VM. No new forum download or production publication. Keep real prose and
+  diagnostics outside this agent's context; report only checked operational data.
+
+- **F-323 — Establish sandvm baseline, subscription login and output boundary.**
+  Initialized /home/sandsharks/sandvm-src at baseline b918e4a, ignoring private
+  work and Python caches. The user explicitly requested the existing zforum
+  ml-sudocode identity for this new repository, so copied its configured name
+  and email without changing zforum or global settings. The separate sandvm
+  ChatGPT device login succeeded after the user completed the browser step;
+  no interactive auth file was copied or API key used.
+
+  Original probe matched all nine documented network expectations; tap, firewall
+  and jail were removed. Additional inventory was eight loop devices plus four
+  virtio disks, kernel 6.1.155+. First inventory assertions omitted loop devices
+  and the kernel '+' suffix; corrected the expected inventory from bounded
+  parsing without displaying guest strings. Installed e9dd458's output boundary:
+  exact archive members, no extension headers/links/duplicates, size limits,
+  strict JSON and host JSON Schema validation, private quarantine and fixed typed
+  reports. Eight test groups passed, including generated hostile inputs. The live
+  example ran successfully on the subscription login: 417 canonical result bytes,
+  all 11 probe checks matched, no content or logs shown to the outside agent.
+
+  Sandvm 1ffc9e7 adds a tested stdin-fed tool-disabled structured-job launcher
+  and credential-free probe mode. Ten sandvm test groups and shell syntax pass;
+  guest rebuild/probe is in progress. Full-credential copying remains a documented
+  prototype limitation; this trial is private and does not authorize unattended
+  publication. Credential relay/renewal, minimal kernel and network namespaces
+  remain later hardening work.
+
+  Added a bounded summary-trial adapter in staging: seal frozen inputs, request
+  strict structured output and reuse canonical citation/source validation. Six
+  adapter test groups pass, including hostile prose, forged statuses, changed
+  inputs and symlinks. The full repository check script exited zero. Prepared
+  work/vm-trial-20261210 from already-downloaded frozen input; the live forum
+  attempt is authorized by D-262 but has not yet run at this entry.
