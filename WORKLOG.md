@@ -8554,3 +8554,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   30 GB, preserving all data and backups, then verify startup and continue.
   No new model calls have run during deployment. Do not delete canonical artifacts
   or backups to make room. Keep daily spending/selection limits unchanged.
+
+- **D-269 — Restore application ownership of existing import artifacts.**
+  After expansion, the mounted volume reports 21,133,508,608 free bytes. Startup
+  progressed to archive creation, which fails with tar permission-denied errors.
+  A read-only traversal of /data/work/imports found 36,857 files, 2,473 directories,
+  zero symlinks, 9,384 root-owned entries and 29,946 application-owned entries;
+  no other owners. Restore zforum:zforum ownership recursively within that exact
+  canonical artifact directory, retaining its existing private modes and content.
+  This lets the established unprivileged startup backup read older artifacts and
+  continues D-266's authorized production recovery. New automatic publication
+  already runs as zforum and preserves application ownership.
