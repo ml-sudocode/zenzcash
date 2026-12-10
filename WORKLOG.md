@@ -9032,3 +9032,27 @@ Its original D-181 identifier overlaps the independently maintained server log.
   search, unchanged account/content counts, matching host/production policy hashes,
   and rejection of held/excluded publication using an isolated temporary probe.
   Do not start a new content pull or spend additional model calls for verification.
+
+- **F-344 — Deploy central policy enforcement and discussion search together.**
+  Deployed approved main 8021b54 through the deployer tmux session and
+  scripts/fly-deploy; the complete gate passed 69 Rust tests, 324 Node tests,
+  builds/Clippy, runtime smoke, browser regression and passkey browser checks.
+  Fly release deployment-01M9FJVBW7MC7E0NKF41T0T128 completed successfully on
+  the existing sjc machine. The startup Tigris backup completed at
+  2026-12-10T09:04:40.643Z before the server opened; the single-machine site was
+  temporarily unavailable while that backup ran, then passed health checks.
+
+  Production and host registry hashes match, with 4 exclusions and 27 holds.
+  The deployed CLI rejected excluded thread 16488 and held thread 56890 in all
+  three publication commands using valid scan receipts and temporary targets;
+  none created its target database. Production remains at 8 accounts, 482 topics
+  and 17,603 posts, with the identical published-release digest before and after.
+  Public health returned HTTP 200. Live browser checks at 1280px and 390px verified
+  global search (72 matches), ZCG-only search (26), scoped destination links,
+  empty results, clearing search and no horizontal overflow or console errors;
+  inspected both screenshots. Evidence is private in work/policy-deployment/.
+
+  The pull service remains inactive after its daily limit and the enabled timer
+  retains its next run at December 11, 06:00 UTC. The policy synchronization
+  rollout dependency is resolved. No forum model calls or content publication
+  were started for this deployment verification.
