@@ -50,6 +50,7 @@ export async function automaticPull({directory=join(WORK_DIR,'automatic'),root=j
     const cycle=randomUUID(),cycleRoot=join(directory,cycle);mkdirSync(cycleRoot,{mode:0o700});
     save('backup');const baseline=await backup(cycleRoot);
     baselineStore=new ImportStore(baseline,{readOnly:true});
+    ledger.syncProcessingPolicy(baselineStore.policy,baselineStore,new Date(clock()).toISOString());
     const settings={...readJsonStrict(join(REPO_ROOT,'tools/import-config.json')),concurrency:1,
       timeoutSeconds:AUTOMATIC_POLICY.timeoutSeconds,maxCallsPerTopic:AUTOMATIC_POLICY.topicAttempts,
       prompts:{summary:promptText('summary'),marks:promptText('marks'),recap:promptText('recap')}};
@@ -61,11 +62,12 @@ export async function automaticPull({directory=join(WORK_DIR,'automatic'),root=j
     for(const queued of ledger.queued()) {
       if(slot>=AUTOMATIC_POLICY.maxTopics)break;
       if(ledger.counts().topics>=AUTOMATIC_POLICY.maxTopics||ledger.counts().attempts>=AUTOMATIC_POLICY.maxAttempts)break;
-      if(!ledger.reserveTopic(queued.id))continue;
+      if(!baselineStore.policy.allowed(queued.thread_ids))continue;
       const candidate={...queued,baseline_release:baselineStore.release(queued.id)};
       if(candidate.baseline_release!==null)candidate.kind='existing';
       const review={...discovery.review,candidates:[candidate]};
       if(!automaticSelection(review,baselineStore,()=>0).length){ledger.remove(queued.id);continue;}
+      if(!ledger.reserveTopic(queued.id))continue;
       let preparation=preparations.get(queued.id);
       if(preparation&&(preparation.baseline!==candidate.baseline_release||preparation.cutoff!==baselineStore.cutoff())){
         discardAutomaticDraft(directory,preparation);preparation=undefined;

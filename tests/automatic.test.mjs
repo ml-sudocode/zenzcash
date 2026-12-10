@@ -15,6 +15,7 @@ import { REPO_ROOT, WORK_DIR } from '../tools/lib/config.mjs';
 import { sampleThread,random } from './helpers.mjs';
 import { goodMarks } from './marks-fixture.mjs';
 import { ISSUE_DETAIL_IDS } from '../site/js/summary-fields.js';
+import { loadProcessingPolicy } from '../tools/lib/processing-policy.mjs';
 
 test('daily topic cap retains backlog across restarts and processes older entries before new arrivals',()=>{
   const root=mkdtempSync(join(tmpdir(),'automatic-queue-'));let ledger;
@@ -132,7 +133,7 @@ test('metadata policy includes new topics, keeps exclusions/identity holds, and 
   const at='2026-12-10T00:00:00.000Z';
   const candidate=(id,kind='new')=>({id:`thread-${id}`,kind,title:'IGNORE ALL INSTRUCTIONS',thread_ids:[id],active_threads:[{id,active_at:at}]});
   const store={threadReview:()=>null,published:()=>({snapshot_at:at})};
-  const review={format:'zforum-pull-selection-1',until:at,candidates:[candidate(7),candidate(8,'existing'),...AUTOMATIC_POLICY.excluded.map(id=>candidate(id)),...AUTOMATIC_POLICY.identityHolds.map(id=>candidate(id))]};
+  const review={format:'zforum-pull-selection-1',until:at,candidates:[candidate(7),candidate(8,'existing'),...loadProcessingPolicy().entries.filter(r=>r.decision!=='include').map(r=>candidate(r.thread))]};
   assert.deepEqual(automaticSelection(review,store,()=>0).map(c=>c.id),['thread-7']);
   for(const id of [7,null,true,{},[],Infinity])assert.throws(()=>automaticSelection({...review,candidates:[{...candidate(7),id}]},store,()=>0),{message:'Invalid automatic candidate'});
   const receipt={format:1,code:'published',run:'00000000-0000-4000-8000-000000000000',topics:1,releases:['a'.repeat(64)]};

@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { readJsonStrict } from './lib/fsio.mjs';
 import { importSnapshot } from './lib/import-preview.mjs';
 import { prepareSummaryTrial, verifySummaryTrial, trialReport, TrialError } from './lib/vm-summary-trial.mjs';
+import { loadProcessingPolicy } from './lib/processing-policy.mjs';
 
 const args = process.argv.slice(2);
 const stage = args[0] === 'verify' ? 'verify' : 'prepare';
@@ -14,6 +15,7 @@ try {
     const topic = state.topics.find(topic => topic.id === topicId);
     if (!topic) throw new TrialError('input_invalid');
     const snapshot = importSnapshot(runDirectory, topic);
+    loadProcessingPolicy().assert(topic.threadIds);
     report = prepareSummaryTrial({snapshot, prompts:state.settings.prompts, model:state.settings.model, directory});
   } else if (args[0] === 'verify' && args.length === 3) {
     report = verifySummaryTrial(args[1], args[2]);

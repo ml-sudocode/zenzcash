@@ -3,6 +3,7 @@ import { readJsonStrict } from './fsio.mjs';
 import { sha256 } from './jobs.mjs';
 import { importTimestamp } from './import-time.mjs';
 import { PARTIAL_HISTORY } from './source-coverage.mjs';
+import { assertLegacyExclusions } from './processing-policy.mjs';
 
 const HISTORY_SCOPES=['full',PARTIAL_HISTORY];
 
@@ -30,6 +31,7 @@ export function validateFrozenSelection(selection) {
 }
 
 export function readDownloadSelection(file,store,settings) {
+  const policy=store.policy;assertLegacyExclusions(settings,policy);
   const value=readJsonStrict(file);
   exactKeys(value,['format','review','review_sha256','choices'],'Download selection');
   if(value.format!=='zforum-download-selection-1')throw new Error(`Unknown download selection format ${value.format}`);
@@ -49,7 +51,7 @@ export function readDownloadSelection(file,store,settings) {
     if(candidate.baseline_release!==store.release(choice.id))throw new Error(`Selected release changed: ${choice.id}`);
     const resuming=store.active()?.selection?.review_sha256===value.review_sha256;
     if(choice.history!=='full'&&(candidate.baseline_release!==null||(!resuming&&store.previous(choice.id).threads.length>0)||candidate.thread_ids.length!==1))throw new Error(`Partial history requires a new single-thread topic: ${choice.id}`);
-    for(const id of candidate.thread_ids)if((settings.excludedDiscoveryThreads??[]).includes(id)||store.threadReview(id)?.decision==='exclude')throw new Error(`Selected thread ${id} is excluded`);
+    policy.assert(candidate.thread_ids);
     return {...choice,thread_ids:candidate.thread_ids,baseline_release:candidate.baseline_release};
   });
   const selection={review_sha256:value.review_sha256,baseline_sha256:review.baseline_sha256,since,until,choices};

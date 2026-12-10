@@ -12,7 +12,7 @@ import { runProcess } from '../tools/lib/process.mjs';
 const report = bytes => ({format:1,code:'ok',accepted:true,guest_exit:0,result_bytes:bytes,probe_checks:0,publication_authorized:false});
 const auth = {format:1,code:'ready',subscription:true};
 const usage = {input_tokens:100,cached_input_tokens:20,output_tokens:30};
-const options = {agent:'codex',model:'gpt-6.1-sol',prompt:'Synthetic request',timeoutSeconds:300,job:{task:'summary',topic:'example'}};
+const options = {agent:'codex',model:'gpt-6.1-sol',prompt:'Synthetic request',timeoutSeconds:300,threadIds:[7],job:{task:'summary',topic:'example'}};
 
 test('VM runner passes literal prompts and closed schemas; serializes every task and retains private output',async()=>{
   const root=mkdtempSync(join(tmpdir(),'vm-runner-'));

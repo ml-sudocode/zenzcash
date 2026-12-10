@@ -13,6 +13,7 @@ import { fetchSnapshot, sourceChanges } from "./lib/refresh-source.mjs";
 import { discoverRecent } from "./lib/discovery.mjs";
 import { analyzeCandidate, validateCandidate } from "./lib/refresh-analysis.mjs";
 import { runAgent } from "./lib/agent-runner.mjs";
+import { loadProcessingPolicy } from './lib/processing-policy.mjs';
 import { assertLocalPreparation } from "./lib/preparation-boundary.mjs";
 import { reviewInput,scanReview,requireScan,scanNotice,authorizePublication } from './lib/content-review.mjs';
 import { writeReviewJson,reviewJson,sourceReview } from './lib/review-display.mjs';
@@ -101,6 +102,7 @@ export async function runRefresh(options, get = forumClient()) {
     }
     if(["fetch","refresh"].includes(options.command)&&!existsSync(join(directory,"frozen.json"))) {
       const topic=configuredTopic(options.topic ?? TOPIC.id);
+      loadProcessingPolicy().assert(topic.threadIds);
       const current=join(root,`current-source-${topic.id}.json`);
       const previous=existsSync(current)?readJsonStrict(current):topic.id === TOPIC.id ? loadTopic() : {threads:[]};
       const snapshot=await fetchSnapshot({get,previous,topic,
@@ -129,6 +131,7 @@ export async function runRefresh(options, get = forumClient()) {
       writeJsonAtomic(reportPath,{status:"fetched",published:false,changes:readJsonStrict(join(directory,"changes.json"))});console.log(`Frozen public snapshot: ${directory}`);return;
     }
     const {snapshot,prompts}=frozen(directory);
+    if(['refresh','analyze','publish'].includes(options.command))loadProcessingPolicy().assert(snapshot.threads.map(t=>t.id));
     if(options.topic !== undefined && options.topic !== snapshot.topic)throw new Error(`run ${options.run} belongs to ${snapshot.topic}, not ${options.topic}`);
     const candidate=join(directory,"candidates",options.candidate);
     if(["refresh","analyze"].includes(options.command)) {

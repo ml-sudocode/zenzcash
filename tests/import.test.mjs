@@ -26,6 +26,7 @@ import { importReviewInput } from '../tools/lib/import-review.mjs';
 import { readDownloadSelection } from '../tools/lib/download-selection.mjs';
 import { historicalAttempts } from '../tools/lib/import-audit.mjs';
 import { releaseSpendingHold } from '../tools/lib/spending-guard.mjs';
+import { updateProcessingPolicy } from '../tools/lib/processing-policy.mjs';
 
 function harness({reviews=false}={}) {
   const root=mkdtempSync(join(tmpdir(),"zforum-import-")),path=join(root,"db.sqlite");
@@ -34,7 +35,9 @@ function harness({reviews=false}={}) {
   db.exec(readFileSync(new URL("../server/src/import-schema.sql",import.meta.url),"utf8"));
   if(reviews){db.exec("CREATE TABLE import_thread_reviews(thread INTEGER PRIMARY KEY,decision TEXT,classification TEXT,reason TEXT);");db.exec(readFileSync(new URL('../server/src/review-schema.sql',import.meta.url),'utf8'));}
   db.close();
-  const store=new ImportStore(path);
+  const policyFile=join(root,'processing-policy.json');
+  writeJsonAtomic(policyFile,{format:'zforum-processing-policy-1',default:'include',threads:[]});
+  const store=new ImportStore(path,{policyFile});
   return {root,store,close:()=>{store.close();rmSync(root,{recursive:true,force:true});}};
 }
 const end="2026-11-02T00:00:00.000Z",start="2026-11-01T00:00:00.000Z";
@@ -99,10 +102,11 @@ test('download selection rejects corrupt, stale, excluded, unknown and truncated
     check({...packet,choices:[{id:'../escape',history:'full'}]},'Invalid selected topic ID ../escape');
     check({...packet,choices:[{id:'thread-8',history:'full'}]},'Invalid selected discovery candidate thread-8');
     check({...packet,choices:[{id:'thread-7',history:'tail'}]},'Unknown selected history tail');
-    check(packet,'Selected thread 7 is excluded',{...settings,excludedDiscoveryThreads:[7]});
+    check(packet,'Thread 7: legacy exclusion requires central policy reconciliation',{...settings,excludedDiscoveryThreads:[7]});
     h.store.recordThreadReviews([{id:7,decision:'exclude',classification:'frivolous',reason:'Only social'}]);
-    check(packet,'Selected thread 7 is excluded');
+    check(packet,'Thread 7: processing policy exclude');
     h.store.db.prepare('DELETE FROM import_thread_reviews').run();
+    updateProcessingPolicy(h.store.policyFile,[{thread:7,decision:'include',reason:'Test reinstatement',source:'Test operator'}]);
     h.store.register([{id:7}]);h.store.db.prepare('UPDATE import_topics SET snapshot=?').run(JSON.stringify({threads:[{id:7,posts:[]}]}));
     check({...packet,choices:[{id:'thread-7',history:'opening-and-latest-10'}]},'Partial history requires a new single-thread topic: thread-7');
     const prior=h.store.begin(start,end,settings);prior.status='complete';h.store.save(prior);
@@ -152,9 +156,10 @@ test('discovery-only review preserves state, uses only listings and retains grou
       h.store.db.prepare('INSERT INTO published VALUES(?,?)').run(id,id);
     }
     h.store.recordThreadReviews([{id:9,decision:'exclude',classification:'frivolous',reason:'Social-only'}]);
+    updateProcessingPolicy(h.store.policyFile,[{thread:20456,decision:'exclude',reason:'Configured exclusion',source:'Migrated test config'}]);
     const complete=h.store.begin(start,end,settings);complete.status='complete';h.store.save(complete);
     const before=readFileSync(h.store.path);
-    const readOnly=new ImportStore(h.store.path,{readOnly:true});
+    const readOnly=new ImportStore(h.store.path,{readOnly:true,policyFile:h.store.policyFile});
     try{
       const requests=[];
       const until='2026-11-03T00:00:00.000Z';
@@ -424,7 +429,7 @@ test("remote import transfers only artifacts, validates against production, and 
     const sources=exportImport(h.store.active(),h.root);
     assert.equal(JSON.stringify(sources).includes('"credential"'),false);
     const state=receiveSources(sources,local);
-    await analyzeImportTopics({state,root:local,maxCalls:4,modelRun:m.options.modelRun,save:()=>{},progress:()=>{}});
+    await analyzeImportTopics({state,root:local,maxCalls:4,modelRun:m.options.modelRun,save:()=>{},progress:()=>{},policyFile:h.store.policyFile});
     assert.equal(h.store.active().topics[0].status,"fetched");
     const bundle=exportAnalysis(state,local);
     const original=h.store.active();
@@ -816,6 +821,7 @@ test("publication response failure preserves an already committed import",async(
 test("excluded discovery threads receive no fetch or model work while tracked topics remain intact",async()=>{
   const h=harness(),m=miniOptions(h,2);
   try {
+    updateProcessingPolicy(h.store.policyFile,[{thread:8,decision:'exclude',reason:'Excluded test thread',source:'Test operator'}]);
     const options={...m.options,settings:{...m.options.settings,excludedDiscoveryThreads:[8]}};
     const state=await runImport({...options,since:start});
     assert.deepEqual(state.topics.map(t=>t.id),['thread-7']);assert.deepEqual(state.discovery.excluded_threads,[8]);
@@ -825,9 +831,10 @@ test("excluded discovery threads receive no fetch or model work while tracked to
   const tracked=harness(),existing=miniOptions(tracked,2);
   try {
     tracked.store.register([{id:8}]);
+    updateProcessingPolicy(tracked.store.policyFile,[{thread:8,decision:'exclude',reason:'Excluded tracked thread',source:'Test operator'}]);
     const state=await runImport({...existing.options,since:start,settings:{...existing.options.settings,excludedDiscoveryThreads:[8]}});
-    assert.deepEqual(state.topics.map(t=>t.id),['thread-7','thread-8']);
-    assert.equal(existing.requests.some(path=>path.startsWith('/t/8')),true);
+    assert.deepEqual(state.topics.map(t=>t.id),['thread-7']);
+    assert.equal(existing.requests.some(path=>path.startsWith('/t/8')),false);
   }finally{tracked.close()}
 });
 
@@ -1006,7 +1013,7 @@ test('reversing an exclusion preserves its history and fetches an older reinstat
     assert.throws(()=>h.store.changeThreadReview({thread:7,expected:'include',decision:'include',classification:'substantive',reason:'Reviewed again',operator:'human'}),/prior decision differs/);
     const change={thread:7,expected:'exclude',decision:'include',classification:'substantive',reason:'Reviewed again',operator:'human'};
     const result=h.store.changeThreadReview(change,()=>end);
-    assert.deepEqual(result.prior,{decision:'exclude',classification:'frivolous',reason:'Original human decision'});
+    assert.deepEqual(result.prior,{thread:7,decision:'exclude',reason:'Original human decision',source:'Explicit manual new-thread review'});
     const history=h.store.db.prepare('SELECT * FROM import_review_history').all();
     assert.equal(history.length,1);assert.equal(history[0].recorded_at,end);
     assert.deepEqual(JSON.parse(history[0].prior),result.prior);assert.deepEqual(JSON.parse(history[0].replacement),result.replacement);
@@ -1015,7 +1022,10 @@ test('reversing an exclusion preserves its history and fetches an older reinstat
     assert.deepEqual(state.discovery.threads,[{id:7}]);
     assert.equal(state.topics[0].status,'fetched');
     assert.ok(m.requests.some(path=>path.includes('/t/7/posts.json')));
-    assert.throws(()=>h.store.changeThreadReview({...change,expected:'include',decision:'exclude'}),/Finish the staged import/);
-    assert.equal(h.store.db.prepare('SELECT count(*) n FROM import_review_history').get().n,1);
+    h.store.changeThreadReview({...change,expected:'include',decision:'hold'});
+    assert.throws(()=>h.store.recordThreadReviews([{id:7,decision:'include',classification:'substantive',reason:'Stale confirmed review'}]),{message:'Thread 7: current processing policy differs; use an explicit policy change'});
+    await assert.rejects(runImport({...m.options,stage:'analyze',maxCalls:4}),{message:'Thread 7: processing policy hold'});
+    assert.deepEqual(m.calls,[]);
+    assert.equal(h.store.db.prepare('SELECT count(*) n FROM import_review_history').get().n,2);
   } finally {h.close();}
 });

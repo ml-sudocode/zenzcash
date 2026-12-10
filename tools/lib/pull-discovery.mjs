@@ -9,6 +9,7 @@ import { writeJsonAtomic } from './fsio.mjs';
 import { writeReviewJson, REVIEW_INSTRUCTIONS } from './review-display.mjs';
 import { sha256 } from './jobs.mjs';
 import { FORUM_ORIGIN } from './config.mjs';
+import { assertLegacyExclusions } from './processing-policy.mjs';
 
 export async function discoverPull({store,root,settings,get,since,clock,progress}) {
   assertLocalPreparation(store.path,root);
@@ -18,8 +19,7 @@ export async function discoverPull({store,root,settings,get,since,clock,progress
   const start=since===undefined?new Date(Date.parse(cutoff)-300000).toISOString():importTimestamp(since);
   const until=importTimestamp(clock());
   if(start>=until)throw new Error(`Discovery start ${start} must precede ${until}`);
-  const excluded=settings.excludedDiscoveryThreads??[];
-  if(!Array.isArray(excluded)||excluded.some(id=>!Number.isSafeInteger(id)||id<1)||new Set(excluded).size!==excluded.length)throw new Error('Invalid excluded discovery thread IDs');
+  const policy=store.policy;assertLegacyExclusions(settings,policy);
   const baseline=store.discoveryBaseline(),byThread=new Map(baseline.map(row=>[row.thread,row]));
   const directory=join(root,`discovery-${randomUUID()}`);
   mkdirSync(directory,{recursive:true,mode:0o700});
@@ -39,9 +39,10 @@ export async function discoverPull({store,root,settings,get,since,clock,progress
       const discovery=await discoverImport({get:listingOnly,since:start,until,maxPages:settings.discoveryMaxPages,progress});
       const candidates=new Map(),exclusions=[];
       for(const thread of discovery.threads){
-        const previous=byThread.get(thread.id),decision=store.threadReview(thread.id);
-        if(excluded.includes(thread.id)||(!previous&&decision?.decision==='exclude')){
-          exclusions.push({id:thread.id,title:thread.title,reason:excluded.includes(thread.id)?'Configured exclusion':decision.reason});continue;
+        const previous=byThread.get(thread.id),decision=policy.decision(thread.id);
+        const membership=previous?baseline.filter(row=>row.topic===previous.topic).map(row=>row.thread):[thread.id];
+        if(!policy.allowed(membership)){
+          exclusions.push({id:thread.id,title:thread.title,reason:decision.decision==='include'?'Grouped source is excluded or held':decision.reason});continue;
         }
         const id=previous?.topic??`thread-${thread.id}`;
         if(!candidates.has(id)){

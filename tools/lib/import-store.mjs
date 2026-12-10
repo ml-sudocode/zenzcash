@@ -5,10 +5,12 @@ import { isDeepStrictEqual } from "node:util";
 import { SUPPORTED_DATABASE_SCHEMAS } from "./config.mjs";
 import { publishedSummaryBaseline } from './summary-reuse.mjs';
 import { importTimestamp } from './import-time.mjs';
+import { PROCESSING_POLICY_FILE, loadProcessingPolicy, updateProcessingPolicy } from './processing-policy.mjs';
 
 export class ImportStore {
-  constructor(path, {readOnly = false} = {}) {
+  constructor(path, {readOnly = false, policyFile=PROCESSING_POLICY_FILE} = {}) {
     this.path = path;
+    this.policyFile=policyFile;
     this.db = new DatabaseSync(path,{readOnly});
     this.db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL;");
     if (!SUPPORTED_DATABASE_SCHEMAS.includes(this.db.prepare("PRAGMA user_version").get().user_version)) {
@@ -16,6 +18,7 @@ export class ImportStore {
     }
   }
   close() { this.db.close(); }
+  get policy(){return loadProcessingPolicy(this.policyFile);}
   transaction(action, {rollback=false} = {}) {
     this.db.exec("BEGIN IMMEDIATE");
     try { const result = action(); this.db.exec(rollback ? "ROLLBACK" : "COMMIT"); return result; }
@@ -55,21 +58,26 @@ export class ImportStore {
   }
   trackedThread(id) {return this.db.prepare("SELECT topic FROM import_threads WHERE thread=?").get(id)!==undefined;}
   threadReview(id) {const row=this.db.prepare("SELECT decision,classification,reason FROM import_thread_reviews WHERE thread=?").get(id);return row?{...row}:null;}
-  reinstatedThreads() {return this.db.prepare("SELECT thread AS id FROM import_thread_reviews WHERE decision='include' AND thread NOT IN (SELECT thread FROM import_threads) ORDER BY thread").all().map(row=>({...row}));}
+  reinstatedThreads() {return this.policy.entries.filter(row=>row.decision==='include'&&!this.trackedThread(row.thread)).map(row=>({id:row.thread}));}
   changeThreadReview({thread,expected,decision,classification,reason,operator},clock=()=>new Date().toISOString()) {
-    if(!Number.isSafeInteger(thread)||thread<1||!['include','exclude'].includes(expected)||!['include','exclude'].includes(decision)||!['substantive','frivolous','uncertain'].includes(classification)||typeof reason!=='string'||!reason.trim()||reason.length>240||typeof operator!=='string'||!operator.trim())throw new Error('Invalid thread-review replacement');
-    return this.transaction(()=>{
-      if(this.active()!==null)throw new Error('Finish the staged import before changing exclusions; replacement applies to a subsequent import');
-      const prior=this.threadReview(thread);
-      if(prior===null||prior.decision!==expected)throw new Error(`Thread ${thread}: prior decision differs from ${expected}`);
-      if(this.trackedThread(thread))throw new Error(`Thread ${thread}: already published/tracked; exclusion reversal is for untracked discovery decisions`);
-      const replacement={decision,classification,reason};
-      this.db.prepare('INSERT INTO import_review_history(thread,recorded_at,operator,prior,replacement,reason) VALUES(?,?,?,?,?,?)').run(thread,clock(),operator,JSON.stringify(prior),JSON.stringify(replacement),reason);
-      this.db.prepare('UPDATE import_thread_reviews SET decision=?,classification=?,reason=? WHERE thread=?').run(decision,classification,reason,thread);
-      return {thread,prior,replacement};
-    });
+    if(!Number.isSafeInteger(thread)||thread<1||!['include','exclude','hold'].includes(expected)||!['include','exclude','hold'].includes(decision)||!['substantive','frivolous','uncertain'].includes(classification)||typeof reason!=='string'||!reason.trim()||reason.length>240||typeof operator!=='string'||!operator.trim())throw new Error('Invalid thread-review replacement');
+    const prior=this.policy.decision(thread);
+    if(prior.decision!==expected)throw new Error(`Thread ${thread}: prior decision differs from ${expected}`);
+    const replacement={thread,decision,reason,source:`Operator ${operator}; ${clock()}`};
+    updateProcessingPolicy(this.policyFile,[replacement]);
+    this.db.prepare('INSERT INTO import_review_history(thread,recorded_at,operator,prior,replacement,reason) VALUES(?,?,?,?,?,?)').run(thread,clock(),operator,JSON.stringify(prior),JSON.stringify(replacement),reason);
+    return {thread,prior,replacement};
   }
   recordThreadReviews(threads) {
+    const policy=this.policy;
+    for(const row of threads){
+      const prior=policy.entries.find(entry=>entry.thread===row.id);
+      if(prior&&prior.decision!==row.decision)throw new Error(`Thread ${row.id}: current processing policy differs; use an explicit policy change`);
+    }
+    updateProcessingPolicy(this.policyFile,threads.map(row=>({thread:row.id,decision:row.decision,reason:row.reason,source:'Explicit manual new-thread review'})));
+    this.recordThreadReviewHistory(threads);
+  }
+  recordThreadReviewHistory(threads) {
     this.transaction(()=>{for(const thread of threads){
       const previous=this.threadReview(thread.id);
       if(previous!==null&&!isDeepStrictEqual({...previous},{decision:thread.decision,classification:thread.classification,reason:thread.reason}))throw new Error(`Thread ${thread.id} review changed since staging`);

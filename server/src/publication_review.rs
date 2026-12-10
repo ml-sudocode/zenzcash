@@ -32,5 +32,9 @@ pub fn checked_file(file:&Path,directory:&Path) -> Result<Value,String> {
         let ack=json(&read(&directory.join("source-review-ack.json"))?)?;
         if !matches(&ack,&meta,&["run","source_digest","candidate_digest","report_digest","detector_version"])||!nonempty(&ack["operator"])||!nonempty(&ack["reason"])||!nonempty(&ack["acknowledged_at"]){return Err("Publication blocked: exact operator acknowledgment required".into());}
     }
-    json(&text)
+    let value=json(&text)?;
+    let executable=std::env::current_exe().map_err(|e|format!("Locate publication policy: {e}"))?;
+    let root=executable.ancestors().nth(4).ok_or("Cannot locate publication policy root")?;
+    crate::processing_policy::check_file(&root.join("tools/processing-policy.json"),&value)?;
+    Ok(value)
 }

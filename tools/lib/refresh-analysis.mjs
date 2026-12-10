@@ -192,7 +192,7 @@ export async function analyzeCandidate({ directory, cacheDirectory = null, snaps
           const auditAttempt={job:item.job.name,task:item.job.task,...(repair===null?{}:{requested_posts:requested.job.expected,partial_repair:requested.job.expected.length!==item.job.expected.length}),request_sha256:sha256(prompt),status:'running',accepted:null,usage:null,elapsed_ms:null,timing:'monotonic',started_at:new Date().toISOString()};
           report.attempts.push(auditAttempt);writeJsonAtomic(manifestPath,report);
           const attemptStarted=performance.now();let result;
-          try {result=await run({agent,model,prompt,timeoutSeconds,budget,job:requested.job});}
+          try {result=await run({agent,model,prompt,timeoutSeconds,budget,job:requested.job,threadIds:snapshot.threads.map(t=>t.id)});}
           catch(error) {
             if(error.notInvoked)report.attempts.splice(report.attempts.indexOf(auditAttempt),1);
             else Object.assign(auditAttempt,{status:'failed',accepted:false,...(error.metrics??{}),elapsed_ms:performance.now()-attemptStarted,error:error.message});

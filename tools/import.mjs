@@ -31,6 +31,7 @@ import { replyAnalysisSince } from './lib/reply-window.mjs';
 import { checkSummarySectionPolicy,expandedJobs } from './lib/summary-sections.mjs';
 import { readDownloadSelection,selectionTopics } from './lib/download-selection.mjs';
 import { SPENDING_REVIEW } from './lib/spending-guard.mjs';
+import { assertLegacyExclusions, assertProcessingTopics } from './lib/processing-policy.mjs';
 
 export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, store, root, settings, get, server, modelRun, reviewNewThreads=true, reviewFile, selectionFile, clock = () => new Date().toISOString(), progress = console.log }) {
   if(selectionFile!==undefined&&(stage!=='fetch'||since!==undefined||thread!==undefined||reviewFile!==undefined))throw new Error('--selection applies only to fetch and cannot combine with timestamp, --thread or --review');
@@ -52,10 +53,11 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
   const started = performance.now();
   replyAnalysisSince(settings,{},null,clock());
   checkSummarySectionPolicy(settings.summarySectionPolicy);
-  const excluded=settings.excludedDiscoveryThreads??[];
-  if(!Array.isArray(excluded)||excluded.some(id=>!Number.isSafeInteger(id)||id<1)||new Set(excluded).size!==excluded.length)throw new Error(`Invalid excluded discovery threads: ${JSON.stringify(excluded)}`);
+  assertLegacyExclusions(settings,store.policy);
+  if(thread!==undefined)store.policy.assert([thread]);
   const selection=selectionFile===undefined?undefined:readDownloadSelection(selectionFile,store,settings);
   const state = store.begin(selection?.since??since,selection?.until??clock(),settings,thread,selection);
+  assertProcessingTopics(state.topics,store.policy);
   const directory = join(root,state.id);
   mkdirSync(directory,{recursive:true,mode:0o700});
   const audit=importAudit(directory);
@@ -80,8 +82,9 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
         ? await discoverImport({get,since:state.since,until:state.until,maxPages:settings.discoveryMaxPages,progress})
         : {since:state.since,until:state.until,threads:[{id:state.scope_thread}],passes:0};
       if(reviewNewThreads&&state.scope_thread===null&&state.selection===undefined)for(const thread of store.reinstatedThreads())if(!state.discovery.threads.some(found=>found.id===thread.id))state.discovery.threads.push(thread);
-      state.discovery.excluded_threads=state.discovery.threads.filter(t=>excluded.includes(t.id)).map(t=>t.id);
-      state.discovery.threads=state.discovery.threads.filter(t=>!excluded.includes(t.id));
+      const policy=store.policy;
+      state.discovery.excluded_threads=state.discovery.threads.filter(t=>!policy.allowed([t.id])).map(t=>t.id);
+      state.discovery.threads=state.discovery.threads.filter(t=>policy.allowed([t.id]));
       save();
     }
     if(stage==='fetch'&&state.topics.length===0) {
@@ -100,11 +103,12 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
           }
           state.review=acceptThreadReview(reviewFile,state.review,store);
         }
-        state.discovery.threads=state.discovery.threads.filter(t=>store.threadReview(t.id)?.decision!=='exclude');
+        state.discovery.threads=state.discovery.threads.filter(t=>store.policy.allowed([t.id]));
       }
       const registered=store.register(state.discovery.threads);
       state.topics = (state.selection===undefined?registered:selectionTopics(registered,state.selection))
         .filter(topic=>state.scope_thread === null || topic.threadIds.includes(state.scope_thread))
+        .filter(topic=>store.policy.allowed(topic.threadIds))
         .map(topic=>({...topic,status:"pending",baseline_release:store.release(topic.id)}));
       save();
     }
@@ -122,6 +126,7 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
     }
     for (const topic of stage === "fetch" ? state.topics : []) {
       if (topic.status !== "pending") continue;
+      store.policy.assert(topic.threadIds);
       const topicDirectory = join(directory,topic.id);
       const snapshotPath = join(topicDirectory,"snapshot.json");
       const beforePath = join(topicDirectory,"before.json");
@@ -172,9 +177,10 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
     }
     let calls = 0;
     if (stage === "analyze") {
-      calls = await analyzeImportTopics({state,root,maxCalls,modelRun,save,progress});
+      calls = await analyzeImportTopics({state,root,maxCalls,modelRun,save,progress,policyFile:store.policyFile});
     }
     if (stage === "publish") {
+      assertProcessingTopics(state.topics,store.policy);
       if (state.topics.some(topic=>!["analyzed","published"].includes(topic.status))) throw new Error("Analysis is incomplete; nothing published. Run analyze and review its preview first");
       const scan=requireScan(directory,importReviewInput(state,root));
       progress(scanNotice(directory,scan));

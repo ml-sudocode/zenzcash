@@ -25,6 +25,7 @@ site/**
 tools/**
 !tools/*.mjs
 !tools/import-config.json
+!tools/processing-policy.json
 !tools/lib/
 !tools/lib/**
 !model/

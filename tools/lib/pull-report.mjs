@@ -5,6 +5,7 @@ import { boundedPrivateFile } from './vm-protocol.mjs';
 import { parseStrictJson } from './strict-json.mjs';
 import { summarizeAttempts } from './import-audit.mjs';
 import { AUTOMATIC_POLICY } from './automatic-policy.mjs';
+import { loadProcessingPolicy } from './processing-policy.mjs';
 
 const DAY=86400000;
 export const reportInteger=(n,max=Number.MAX_SAFE_INTEGER)=>{
@@ -113,7 +114,7 @@ export function collectPullReport(work,now,quota) {
     today:summarizeAttempts(today),week:summarizeAttempts(week),summaryTokens:tokens(today.filter(a=>a.task==='summary'||a.task==='recap')),
     replyTokens:tokens(today.filter(a=>a.task==='marks')),retries,reused:reused.length,groups,
     jobs:today.filter(a=>a.usage!==null).map(a=>({threads:a.threads,step:a.step,tokens:tokens([a]),accepted:a.accepted})).sort((a,b)=>b.tokens-a.tokens),
-    scans,holds:holds.length,quota:parseQuota(quota)};
+    scans,holds:holds.length,policyHolds:loadProcessingPolicy().entries.filter(row=>row.decision==='hold').map(row=>row.thread),quota:parseQuota(quota)};
 }
 
 export function quotaAlerts(report) {
@@ -160,7 +161,7 @@ export function renderPullReport(r,{initial=false,alert=false}={}) {
   if(r.stage==='failed')text.push('The pull worker reported failure. Review the host service and private diagnostics.');
   if(!terminalStage(r.stage)&&r.statusAge>60*60000)text.push('The active-stage status is over one hour old. Check whether the worker is stalled.');
   if(!findings&&!incomplete&&!t.rejected&&!t.failed&&!r.holds&&!r.ledger.pending&&r.stage!=='failed')text.push('No new review signals recorded in these counters. This is not a security audit or proof that content is safe.');
-  text.push(`Existing identity-conflict holds remain: ${links(AUTOMATIC_POLICY.identityHolds)}. Identity reconciliation still needs development review.`,
+  text.push(`Central processing policy holds ${number(r.policyHolds.length)} threads for scope or identity review, including: ${links(r.policyHolds)}. Held threads do not receive new processing.`,
     'Counts and links are generated from validated fields. Forum text, model prose and private logs are excluded.',
     '', 'Accounting covers automated pull attempts, not development chats or other account activity. VM-reported tokens are advisory; subscription percentages are separately observed on the host. Each ClickUp member controls phone/email notifications for followed channels.');
   return text.join('\n');

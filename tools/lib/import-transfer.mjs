@@ -10,6 +10,7 @@ import { importTimestamp } from "./import-time.mjs";
 import {validateThreadReview} from './thread-review.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { selectionTopics,validateFrozenSelection } from './download-selection.mjs';
+import { assertProcessingTopics } from './processing-policy.mjs';
 
 function keys(value, expected) {
   if (!value || typeof value !== "object" || Array.isArray(value) || JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...expected].sort())) throw new Error(`Transfer requires fields: ${expected.join(", ")}`);
@@ -126,6 +127,7 @@ export function acceptAnalysis(bundle, store, root, progress = console.log) {
 export function prepareImport(store,root) {
   const state=store.active();
   if(state===null||state.topics.some(topic=>topic.status!=="analyzed"))throw new Error("Prepare requires a fully analyzed, unpublished import");
+  assertProcessingTopics(state.topics,store.policy);
   if(state.review?.status==='pending')throw new Error('Prepare requires confirmed new-thread decisions');
   if(state.settings.analysisPolicy!==REPLY_ANALYSIS_POLICY)throw new Error("Prepare requires reply-reuse-v1");
   exportAnalysis(state,root);
@@ -139,6 +141,7 @@ export async function stagePreparedImport(bundle,store,root,server,progress=cons
   const source=bundle.source;
   keys(source,["format","state","topics"]);statePaths(source.state);
   const requested=source.state;
+  assertProcessingTopics(requested.topics,store.policy);
   let review=null;
   if(requested.review!==undefined&&requested.review!==null){
     const {status,...value}=requested.review;
@@ -172,7 +175,7 @@ export async function stagePreparedImport(bundle,store,root,server,progress=cons
     const registered=(requested.selection===undefined?groups:selectionTopics(groups,requested.selection)).filter(topic=>requested.scope_thread===null||topic.threadIds.includes(requested.scope_thread));
     if(JSON.stringify(registered.map(t=>[t.id,t.threadIds]))!==JSON.stringify(requested.topics.map(t=>[t.id,t.threadIds])))throw new Error("Production topic membership changed since preparation");
     if(review!==null&&store.db.prepare('PRAGMA user_version').get().user_version<7)await server('report');
-    if(review!==null)store.recordThreadReviews(review.threads);
+    if(review!==null)store.recordThreadReviewHistory(review.threads);
     store.register(requested.discovery.threads);
     const state={id:requested.id,since,until,status:"running",scope_thread:requested.scope_thread,...(requested.selection===undefined?{}:{selection:requested.selection}),settings:requested.settings,discovery:requested.discovery,...(review===null?{}:{review}),
       topics:registered.map(t=>({...t,status:"pending",baseline_release:store.release(t.id)})),started_at:until,elapsed_ms:0};

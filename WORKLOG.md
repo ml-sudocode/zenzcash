@@ -8971,3 +8971,38 @@ Its original D-181 identifier overlaps the independently maintained server log.
   output cannot edit policy. No new analysis or identity repair is authorized.
   Validate strict parsing, precedence, grouped sources, changed-policy resumes,
   zero-call/zero-publication blocks, and reconcile the persistent queue under lock.
+
+- **F-342 — Verify the unified processing policy on staging.**
+  Added tools/processing-policy.json as the authoritative registry, reconciled
+  against the latest approved December 6 recommendation and legacy database
+  reviews: 199 explicit includes, 4 excludes and 27 holds. Unlisted topics retain
+  standing default inclusion. Removed the configuration and automation ID lists.
+  Historic database reviews/settings remain provenance only; unmigrated legacy
+  exclusions fail closed and a deliberate central include can supersede them.
+
+  Discovery, grouped selection, tracked/scoped fetch, frozen resumes, every model
+  launch, preparation/transfer and publication now consult current policy. The
+  Rust CLI independently rejects blocked sources in single, batch and merge
+  publications, even with a valid old scan receipt, before database mutation.
+  The worker checks identical host/production registry hashes before backup and
+  upload. Missing or different deployed policy blocks new spending/publication.
+  Manual review confirmations use the registry; stale confirmations cannot undo
+  newer decisions, and transferred review history cannot edit host policy.
+
+  Held queue entries persist without consuming attempts. The ledger records policy
+  transitions and requeues released threads once without requiring newer forum
+  activity. Excluded entries leave the queue; source and paid artifacts remain.
+  Operator changes now support tracked threads and unfinished runs. Policy files
+  are committed/deployed; this introduces no per-pull approval checkpoint.
+
+  Verification: builds/Clippy and 69 Rust tests passed; final Node suite passed
+  324 tests. An older character-validation fixture needed explicit source IDs for
+  the new launch contract; its exact character-error assertion is unchanged.
+  Staging rebuilt and is healthy with 2 accounts/17,136 posts and public HTTP 401.
+  The built image loaded the registry and rejected an excluded publication with a
+  valid review receipt before creating the target database. Live read-only usage
+  report generation succeeds and reports the registry's 27 holds.
+  Production rollout is still pending. Main also contains discussion search whose
+  deployment was explicitly left pending by D-277; obtain approval before shipping
+  that UI as part of the server policy-check deployment. Do not silently claim the
+  production publication gate is active before its image is updated.

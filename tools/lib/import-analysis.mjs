@@ -8,13 +8,16 @@ import { assertLocalPreparation } from './preparation-boundary.mjs';
 import { datedReplies } from './reply-window.mjs';
 import { expandedJobs } from './summary-sections.mjs';
 import { inspectSpending,checkSpendingBeforeCall } from './spending-guard.mjs';
+import { PROCESSING_POLICY_FILE, loadProcessingPolicy, assertProcessingTopics } from './processing-policy.mjs';
 
-export async function analyzeImportTopics({ state, root, maxCalls, modelRun, save, progress }) {
+export async function analyzeImportTopics({ state, root, maxCalls, modelRun, save, progress, policyFile=PROCESSING_POLICY_FILE }) {
+  assertProcessingTopics(state.topics,loadProcessingPolicy(policyFile));
   assertLocalPreparation(root);
   if (!Number.isSafeInteger(maxCalls) || maxCalls < 1) throw new Error(`Analysis requires a positive global call limit, received ${maxCalls}`);
   let calls = 0;
   let activeTopic=null;
   const run = async options => {
+    loadProcessingPolicy(policyFile).assert(state.topics.find(t=>t.id===activeTopic).threadIds);
     checkSpendingBeforeCall(state,root,activeTopic);
     if (calls >= maxCalls) throw Object.assign(new Error(`Global call limit ${maxCalls} reached; review preview then resume analyze with an explicit limit`),{notInvoked:true});
     calls++;

@@ -30,6 +30,31 @@ export class AutomaticLedger {
       this.db.exec('COMMIT');
     }catch(error){this.db.exec('ROLLBACK');throw error;}
   }
+  syncProcessingPolicy(policy,store,at) {
+    importTimestamp(at);
+    const saved=this.db.prepare("SELECT value FROM metadata WHERE key='processing_policy'").get();
+    const previous=saved?parseStrictJson(saved.value,'Stored processing policy'):[];
+    if(!Array.isArray(previous)||previous.some(row=>!Number.isSafeInteger(row.thread)||row.thread<1||!['include','exclude','hold'].includes(row.decision)))throw new Error('Invalid stored processing policy');
+    const released=previous.filter(row=>row.decision!=='include'&&policy.decision(row.thread).decision==='include');
+    const baseline=released.length?store.discoveryBaseline():[];
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      for(const {thread} of released){
+        const existing=baseline.find(row=>row.thread===thread),id=existing?.topic??`thread-${thread}`;
+        const thread_ids=existing?baseline.filter(row=>row.topic===id).map(row=>row.thread):[thread];
+        this.enqueue({id,kind:existing?'existing':'new',thread_ids,baseline_release:existing?.release??null,active_threads:[],policy_release:at});
+        this.db.prepare('UPDATE queue SET failures=0,available_at=? WHERE topic=?').run(this.clock(),id);
+      }
+      for(const row of this.db.prepare('SELECT topic,candidate FROM queue').all()){
+        const candidate=parseStrictJson(row.candidate,'Queued processing policy');
+        policy.allowed(candidate.thread_ids);
+        if(candidate.thread_ids.some(id=>policy.decision(id).decision==='exclude'))this.remove(row.topic);
+      }
+      const decisions=policy.entries.map(({thread,decision})=>({thread,decision}));
+      this.db.prepare("INSERT INTO metadata VALUES('processing_policy',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(decisions));
+      this.db.exec('COMMIT');
+    }catch(error){this.db.exec('ROLLBACK');throw error;}
+  }
   enqueue(candidate) {
     if(!topicId(candidate.id))throw new Error('Invalid queue topic');
     this.db.prepare(`INSERT INTO queue VALUES(?,?,?,?,0) ON CONFLICT(topic) DO UPDATE SET candidate=excluded.candidate`)

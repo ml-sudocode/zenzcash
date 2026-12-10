@@ -7,14 +7,15 @@ import { stagePreparedImport } from './lib/import-transfer.mjs';
 import { runImport } from './import.mjs';
 import { runProcess } from './lib/process.mjs';
 import { REPO_ROOT } from './lib/config.mjs';
-import { acknowledgeAutomaticScan, AUTOMATIC_POLICY } from './lib/automatic-policy.mjs';
+import { acknowledgeAutomaticScan } from './lib/automatic-policy.mjs';
+import { assertProcessingTopics } from './lib/processing-policy.mjs';
 import { backupToTigris } from './backup.mjs';
 
 export async function publishAutomatically({file,db,root,backup,server}) {
   const bundle=readJsonStrict(file),state=bundle.source?.state;
   if(bundle.format!=='zforum-prepared-import-1'||!state||!Array.isArray(state.topics)||state.topics.length!==1||
-      !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(state.id)||
-      state.topics.some(t=>t.threadIds.some(id=>AUTOMATIC_POLICY.excluded.includes(id)||AUTOMATIC_POLICY.identityHolds.includes(id))))throw new Error('Invalid automatic publication scope');
+      !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(state.id))throw new Error('Invalid automatic publication scope');
+  assertProcessingTopics(state.topics);
   const store=new ImportStore(db);
   try {
     const completed=store.db.prepare("SELECT state FROM import_runs WHERE id=? AND status='complete'").get(state.id);

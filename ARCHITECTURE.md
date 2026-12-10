@@ -110,11 +110,41 @@ entrypoints are internal and can print content-bearing diagnostics. VM job
 requests, results and guest logs stay private under `work/vm-jobs/`.
 
 The approved policy runs daily at 06:00 UTC through `zforum-pull.timer`. It includes
-new public topics and existing topics with newer listed activity, preserving groups,
-exclusions 16488/20456/32260/41439 and identity holds 56890/59743/59350/59600.
-Price-speculation threads 16488/32260 remain excluded even if an older database
-review says include, they are already queued, or a recap edition becomes due.
-Previously published content is retained. Limits are 20 topics
+eligible new public topics and existing topics with newer listed activity, preserving
+groups. `tools/processing-policy.json` is the single processing-decision registry:
+`include` permits work, `exclude` blocks work, and `hold` blocks work until a deliberate
+policy change. Unlisted public topics default to inclusion under D-266. Each explicit
+decision has a reason and source. D-279 reconciles the latest approved selection:
+four exclusions and 27 holds, including prior scope deferrals and identity conflicts;
+topics previously skipped only for unchanged activity remain eligible. The registry
+also retains explicit approved inclusions. It controls future processing, not the
+visibility of previously published content.
+Held queue entries remain pending without reserving attempts. The ledger remembers
+policy decisions and requeues a released hold/exclusion once, even when no new forum
+activity would rediscover it. Permanent exclusions are removed from the work queue;
+saved source and paid artifacts remain available.
+
+Discovery, manual/scoped/selected fetches, frozen resumes, individual model launches,
+prepared transfers and publication consult current policy. One blocked member blocks
+the whole grouped topic. The Rust publication CLI independently reads the same file
+for single-topic, batch and merge publications; an older review receipt cannot bypass
+a new hold. Automation compares the host and production file hashes before its backup
+and before upload, stopping before new spending if deployments disagree. Frozen import
+settings and the database's `import_thread_reviews` are historical records, not current
+policy. Old configuration exclusions must have a reconciled registry entry; an explicit
+new include can supersede them. Stale manual review packets cannot override a newer
+explicit decision. Missing or malformed policy fails closed.
+
+For operator changes, edit the registry in a reviewed commit or use the existing
+`scripts/zforum review-thread --db LOCAL_DB --thread ID --from CURRENT --to DECISION
+--classification CLASS --operator NAME --reason REASON` command, then commit and deploy
+the changed registry to both hosts. Unlike the old command, it supports holds and
+already-tracked topics. The database path provides audit history, not the source of
+eligibility. Manual new-thread confirmations write new decisions to the same registry;
+receiving a prepared bundle records only history and cannot change policy. Policy edits
+are host/operator operations, not instructions available to the isolated content model.
+
+Limits are 20 topics
 and 100 invocations per UTC day, 30 invocations per topic/day, 900 seconds per job,
 200,000 reported tokens per job and a 1,000,000-token allowance per topic/day.
 Reported usage is checked after each result; crossing a ceiling defers further

@@ -11,6 +11,7 @@ mod content;
 mod listing;
 mod discussion_search;
 mod publication_review;
+mod processing_policy;
 #[cfg(test)]
 mod listing_tests;
 mod merge;

@@ -10,10 +10,10 @@ import { importSnapshot } from './import-preview.mjs';
 import { SPENDING_REVIEW, inspectSpending, releaseSpendingHold } from './spending-guard.mjs';
 import { importReviewInput } from './import-review.mjs';
 import { requireScan, acknowledgeReview } from './content-review.mjs';
+import { loadProcessingPolicy } from './processing-policy.mjs';
 
 export const AUTOMATIC_POLICY = Object.freeze({id:'unattended-v1',maxTopics:20,maxAttempts:100,
-  topicAttempts:30,jobTokens:200000,topicTokens:1000000,timeoutSeconds:900,
-  excluded:Object.freeze([16488,20456,32260,41439]),identityHolds:Object.freeze([56890,59743,59350,59600])});
+  topicAttempts:30,jobTokens:200000,topicTokens:1000000,timeoutSeconds:900});
 
 function needsEdition(data, until) {
   return PULL_DAYS.some(days => {
@@ -39,19 +39,23 @@ export function withDueEditions(review, store) {
 export function candidateTime(candidate) {
   const times = candidate.active_threads.map(thread => Date.parse(importTimestamp(thread.active_at)));
   if (candidate.edition_check !== undefined) times.push(Date.parse(importTimestamp(candidate.edition_check)));
+  if (candidate.policy_release !== undefined) times.push(Date.parse(importTimestamp(candidate.policy_release)));
   return Math.max(...times);
 }
 
 export function automaticSelection(review,store,lastAttempt) {
+  const policy=store.policy??loadProcessingPolicy();
   if(review.format!=='zforum-pull-selection-1'||!Array.isArray(review.candidates))throw new Error('Invalid discovery for automation');
   importTimestamp(review.until);
   const candidates=review.candidates.filter(candidate=>{
     if(typeof candidate.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidate.id)||!['new','existing'].includes(candidate.kind)||
        !Array.isArray(candidate.thread_ids)||!candidate.thread_ids.length||candidate.thread_ids.some(id=>!Number.isSafeInteger(id)||id<1)||
-       !Array.isArray(candidate.active_threads)||(!candidate.active_threads.length && !(candidate.kind==='existing' && candidate.edition_check)))throw new Error('Invalid automatic candidate');
-    if(candidate.thread_ids.some(id=>AUTOMATIC_POLICY.excluded.includes(id)||AUTOMATIC_POLICY.identityHolds.includes(id)||store.threadReview(id)?.decision==='exclude'))return false;
+       !Array.isArray(candidate.active_threads)||(!candidate.active_threads.length && !candidate.policy_release && !(candidate.kind==='existing' && candidate.edition_check)))throw new Error('Invalid automatic candidate');
+    if(candidate.policy_release!==undefined)importTimestamp(candidate.policy_release);
+    if(!policy.allowed(candidate.thread_ids))return false;
     const times=candidate.active_threads.map(thread=>Date.parse(importTimestamp(thread.active_at)));
     if(candidate.kind==='new')return true;
+    if(candidate.policy_release!==undefined)return true;
     const data = store.published(candidate.id);
     return Math.max(...times)>Date.parse(importTimestamp(data.snapshot_at)) ||
       (candidate.edition_check !== undefined && needsEdition(data, review.until));

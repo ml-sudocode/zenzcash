@@ -66,7 +66,7 @@ test('every prompt field, legacy path and retry is encoded without mutating owne
 test('both runners reject every raw flagged character before executable or authentication access',()=>{
   const script=`import assert from 'node:assert/strict';import {runAgent} from './tools/lib/agent-runner.mjs';
     for(const agent of ['codex','claude'])for(const cp of ${JSON.stringify(points)}){
-      await assert.rejects(runAgent({agent,model:'test',prompt:'ok'+String.fromCodePoint(cp),timeoutSeconds:1,budget:0}),{
+      await assert.rejects(runAgent({agent,model:'test',prompt:'ok'+String.fromCodePoint(cp),timeoutSeconds:1,budget:0,threadIds:[7]}),{
         message:'AI request contains raw flagged character U+'+cp.toString(16).toUpperCase().padStart(4,'0')+' at UTF-16 offset 2; encode it before model invocation',notInvoked:true});
     }process.stdout.write('checked');`;
   const result=spawnSync(process.execPath,['--input-type=module','-e',script],{cwd:new URL('..',import.meta.url),env:{...process.env,PATH:''},encoding:'utf8',timeout:10000});

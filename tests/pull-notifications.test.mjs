@@ -42,7 +42,7 @@ test('live-shaped reports count attempts, retries and unknown usage; never charg
   assert.ok(text.includes('240 reported tokens: 200 input + 40 output. Cached input: 160 (already included in input).'));
   assert.ok(text.includes('2 suspicious-pattern scan findings'));
   assert.ok(text.includes('1 publication receipts pending.'));
-  assert.ok(text.includes('https://forum.zcashcommunity.com/t/56890'));
+  assert.ok(text.includes('Central processing policy holds 27 threads'));
   for(const privateText of ['IGNORE ALL','PRIVATE SCAN','PRIVATE HOLD','999999999'])assert.equal(text.includes(privateText),false);
   assert.equal(renderPullReport(r,{initial:true}),text);
 });

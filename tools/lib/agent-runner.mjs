@@ -7,6 +7,7 @@ import { assertRequestSize } from './summary-sections.mjs';
 import { assertAiText } from '../../site/js/source-characters.js';
 import { modelOutputSchema } from './model-output-schema.mjs';
 import { boundedPrivateFile, parseVmReport, parseVmUsage, parseAuthReport } from './vm-protocol.mjs';
+import { loadProcessingPolicy } from './processing-policy.mjs';
 
 const environment = {PATH:'/usr/local/bin:/usr/bin:/bin', LANG:'C.UTF-8'};
 let pending = Promise.resolve();
@@ -26,7 +27,8 @@ export function runAgent(options, {execute = runProcess, root = join(WORK_DIR,'v
   return operation;
 }
 
-async function runVm({agent,model,prompt,timeoutSeconds,job}, execute, root) {
+async function runVm({agent,model,prompt,timeoutSeconds,job,threadIds}, execute, root) {
+  loadProcessingPolicy().assert(threadIds);
   assertAiText(prompt);
   assertRequestSize(prompt,'Model runner');
   if (agent !== 'codex') throw new Error('sandvm requires the dedicated Codex subscription');
@@ -34,6 +36,7 @@ async function runVm({agent,model,prompt,timeoutSeconds,job}, execute, root) {
   if (!Number.isSafeInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > 3600) throw new Error('sandvm timeout must be 1 to 3600 seconds');
   const schema = modelOutputSchema(job);
   await checkSubscriptionLogin(execute);
+  loadProcessingPolicy().assert(threadIds);
   mkdirSync(root,{recursive:true,mode:0o700});
   const directory = mkdtempSync(join(root,'job-'));
   const input = join(directory,'input'), output = join(directory,'output');

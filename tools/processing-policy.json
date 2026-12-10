@@ -1,0 +1,1386 @@
+{
+  "format": "zforum-processing-policy-1",
+  "default": "include",
+  "threads": [
+    {
+      "thread": 8,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 16488,
+      "decision": "exclude",
+      "reason": "Price speculation is outside processing scope",
+      "source": "D-278 and prior exclusions; reconciled D-279"
+    },
+    {
+      "thread": 16827,
+      "decision": "include",
+      "reason": "Question about long-term Zcash viability.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 20456,
+      "decision": "exclude",
+      "reason": "Music thread is outside processing scope",
+      "source": "D-278 and prior exclusions; reconciled D-279"
+    },
+    {
+      "thread": 29765,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 32260,
+      "decision": "exclude",
+      "reason": "Price speculation is outside processing scope",
+      "source": "D-278 and prior exclusions; reconciled D-279"
+    },
+    {
+      "thread": 34554,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 37792,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 39992,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 40129,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 40744,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 41213,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 41439,
+      "decision": "exclude",
+      "reason": "Historical Orchard licensing thread remains excluded",
+      "source": "D-278 and prior exclusions; reconciled D-279"
+    },
+    {
+      "thread": 41618,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 42703,
+      "decision": "include",
+      "reason": "Network issuance and long-term sustainability proposal; include for technical and governance discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 42788,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 43855,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 44284,
+      "decision": "include",
+      "reason": "Grant committee communication and feedback policy.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 45371,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 46044,
+      "decision": "include",
+      "reason": "Technical support discussion for users unable to open topics; include for operational issues.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 46658,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 47216,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 49039,
+      "decision": "include",
+      "reason": "Zcash payment processor development.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 49337,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 50951,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 50960,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 51139,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 51247,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 52350,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 52417,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 52428,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53206,
+      "decision": "include",
+      "reason": "Wallet integration announcement and functionality claims; include for ecosystem and usability discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 53515,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53598,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53654,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53686,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53702,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53774,
+      "decision": "include",
+      "reason": "Community media project activity report.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 53815,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53852,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 53913,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54075,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54291,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54296,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54543,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54762,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54830,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 54884,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 55156,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 55223,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 55269,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 55530,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 55685,
+      "decision": "include",
+      "reason": "Operational issue affecting a Zcash outreach account.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 55840,
+      "decision": "include",
+      "reason": "Zcash bridge launch and participation.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 56324,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 56458,
+      "decision": "include",
+      "reason": "Ambassador funding proposal with adoption metrics and deliverables.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 56460,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 56475,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 56485,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 56503,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 56856,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 56890,
+      "decision": "hold",
+      "reason": "Moved-post identity reconciliation required",
+      "source": "D-253/D-258; reconciled D-279"
+    },
+    {
+      "thread": 56891,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57128,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57134,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57135,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57170,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57218,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57219,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57228,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57606,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57673,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57718,
+      "decision": "include",
+      "reason": "Technical wallet recovery guidance around a protocol upgrade.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 57800,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57807,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 57829,
+      "decision": "include",
+      "reason": "Mexico outreach grant application.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 57848,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58053,
+      "decision": "include",
+      "reason": "Anniversary framing includes educational talks and practical Zcash instruction; not social-only.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58165,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58167,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58172,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58192,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58213,
+      "decision": "include",
+      "reason": "Discussion of Zcash policy advocacy, lobbying and organizational accountability.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58229,
+      "decision": "include",
+      "reason": "Community merchandise promotion; provisionally include under D-141 and flag social/commercial scope for final review.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58389,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58405,
+      "decision": "include",
+      "reason": "Grant application for open-source Spanish Zcash education tooling; include for funding and deliverable review.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58424,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58515,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58532,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58559,
+      "decision": "include",
+      "reason": "Wallet scanning security grant proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58566,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58571,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58600,
+      "decision": "include",
+      "reason": "Retroactive grant request for a disclosed Zebra vulnerability; include for security and funding discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58610,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58611,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58647,
+      "decision": "include",
+      "reason": "Testnet developer tooling.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58656,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58682,
+      "decision": "include",
+      "reason": "Technical merchant payment software and adoption pilot.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58709,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58771,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58806,
+      "decision": "include",
+      "reason": "Security vulnerability disclosure and retroactive grant request.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58807,
+      "decision": "include",
+      "reason": "Security vulnerability disclosure and retroactive grant request.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58810,
+      "decision": "include",
+      "reason": "Developer tooling grant proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58813,
+      "decision": "include",
+      "reason": "Protocol/governance proposal for coinholder polling.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58819,
+      "decision": "include",
+      "reason": "Technical interoperability and integration grant proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58823,
+      "decision": "include",
+      "reason": "Zcash Foundation engineering release and performance update.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58825,
+      "decision": "include",
+      "reason": "Grant evaluation, accountability and impact measurement proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58826,
+      "decision": "include",
+      "reason": "Adoption program with measurable event objectives.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58827,
+      "decision": "include",
+      "reason": "Media deliverables and retroactive grant proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58829,
+      "decision": "include",
+      "reason": "Technical Orchard integration, audit and bridging grant proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58834,
+      "decision": "include",
+      "reason": "Developer education workshop and grant proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58836,
+      "decision": "include",
+      "reason": "Forum software release, usability and AI discussion tools.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58837,
+      "decision": "include",
+      "reason": "Discussion of investors and governance; retain for review.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58840,
+      "decision": "include",
+      "reason": "FROST security audit grant.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58841,
+      "decision": "include",
+      "reason": "Protocol timelock changes and programmability.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58842,
+      "decision": "include",
+      "reason": "Project infrastructure security proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58856,
+      "decision": "include",
+      "reason": "Hardware wallet storage-key protocol proposal.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58857,
+      "decision": "include",
+      "reason": "Hardware wallet development update.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58858,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58869,
+      "decision": "include",
+      "reason": "FROST co-signer spending control grant.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58873,
+      "decision": "include",
+      "reason": "Adoption and shielded tipping case discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58887,
+      "decision": "include",
+      "reason": "Claimed election implications for Zcash; retain as forum claims, not verified facts.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58901,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58906,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 58909,
+      "decision": "include",
+      "reason": "Draft consensus proposal for a ZEC-backed stablecoin; include for protocol discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58917,
+      "decision": "include",
+      "reason": "Countrywide Zcash outreach proposal with activities and deliverables; include for adoption discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58931,
+      "decision": "include",
+      "reason": "Legacy privacy-pool retirement and access to funds; include for protocol and user-impact discussion.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58936,
+      "decision": "include",
+      "reason": "Retroactive grant for verifiable mining production receipts; include for funding and technical review.",
+      "source": "Legacy reviewed decision; reconciled D-279"
+    },
+    {
+      "thread": 58977,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59124,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59199,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59200,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59201,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59204,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59219,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59273,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59310,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59311,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59330,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59350,
+      "decision": "hold",
+      "reason": "Moved-post identity reconciliation required",
+      "source": "D-253/D-258; reconciled D-279"
+    },
+    {
+      "thread": 59402,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59420,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59426,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59442,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59457,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59462,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59465,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59495,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59512,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59517,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59522,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59539,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59544,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59550,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59557,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59590,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59600,
+      "decision": "hold",
+      "reason": "Moved-post identity reconciliation required",
+      "source": "D-253/D-258; reconciled D-279"
+    },
+    {
+      "thread": 59658,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59662,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59663,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59665,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59668,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59671,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59672,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59689,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59694,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59695,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59698,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59704,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59705,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59718,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59725,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59727,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59731,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59743,
+      "decision": "hold",
+      "reason": "Moved-post identity reconciliation required",
+      "source": "D-253/D-258; reconciled D-279"
+    },
+    {
+      "thread": 59744,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59757,
+      "decision": "hold",
+      "reason": "Prior scope deferral; retain until deliberate policy review",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59759,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59760,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59761,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59762,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59767,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59771,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59776,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59780,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59784,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59791,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59793,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59802,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59803,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59804,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59805,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59806,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59809,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59813,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59814,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59819,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59825,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59826,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59835,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59847,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59848,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59850,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59851,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59854,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59855,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59857,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59865,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59866,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59868,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59869,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59871,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59873,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59874,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59877,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59881,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59884,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59889,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59890,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59891,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59892,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59893,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59894,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59895,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59896,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59909,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59912,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59915,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59928,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    },
+    {
+      "thread": 59933,
+      "decision": "include",
+      "reason": "Approved December 6 selection",
+      "source": "D-258; reconciled D-279"
+    }
+  ]
+}

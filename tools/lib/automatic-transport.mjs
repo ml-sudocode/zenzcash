@@ -2,7 +2,8 @@ import { join } from 'node:path';
 import { chmodSync, mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { runProcess } from './process.mjs';
-import { sha256File, writeJsonAtomic } from './fsio.mjs';
+import { sha256File, writeJsonAtomic, readJsonStrict } from './fsio.mjs';
+import { assertProcessingTopics, PROCESSING_POLICY_FILE, loadProcessingPolicy } from './processing-policy.mjs';
 import { inspectDatabase } from './database-backup.mjs';
 import { parseStrictJson } from './strict-json.mjs';
 
@@ -10,7 +11,15 @@ const FLY='/home/sandsharks/.fly/bin/fly';
 const app=['--app','zencash'];
 export const remoteCommand=async(command,timeoutSeconds=1800)=>(await runProcess(FLY,['ssh','console',...app,'--quiet','-C',command],{timeoutSeconds,maxStdout:4096})).stdout;
 
+export async function verifyRemoteProcessingPolicy(command=remoteCommand) {
+  loadProcessingPolicy();
+  const expected=await sha256File(PROCESSING_POLICY_FILE);
+  const result=await command('sha256sum /app/tools/processing-policy.json',60);
+  if(result.trim()!==`${expected}  /app/tools/processing-policy.json`)throw new Error('Host and production processing policies differ; synchronize policy before pulling or publishing');
+}
+
 export async function automaticBackup(directory) {
+  await verifyRemoteProcessingPolicy();
   mkdirSync(directory,{recursive:true,mode:0o700});
   const id=randomUUID(),remote=`/data/transfers/${id}.sqlite`,local=join(directory,'baseline.sqlite');
   await remoteCommand(`/app/server/target/release/zforum-server backup --db /data/zforum.sqlite --to ${remote}`,300);
@@ -33,6 +42,8 @@ export function parsePublicationReceipt(raw,run) {
 }
 
 export async function automaticPublish(file,run) {
+  assertProcessingTopics(readJsonStrict(file).source.state.topics);
+  await verifyRemoteProcessingPolicy();
   if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(run))throw new Error('Invalid publication run');
   const remote=`/data/transfers/${run}.json`;
   // SFTP refuses overwrites, so upload a fresh filename then rename atomically.
