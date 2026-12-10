@@ -8955,3 +8955,19 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Source, accepted model artifacts and existing published content are unchanged.
   The next scheduled worker loads the corrected host policy; no new analysis,
   website deployment or subscription spending was performed for this correction.
+
+- **D-279 — Centralize thread processing decisions.**
+  User approves replacing the fragmented exclusion mechanisms with one shared
+  registry. Use a strict, versioned tools/processing-policy.json with include,
+  exclude and hold decisions plus reasons/provenance; unlisted public threads
+  retain standing default inclusion. Reconcile the latest approved December 6
+  selection, existing database reviews and D-278. Permanent exclusions remain
+  exclusions; prior per-pull deferrals become explicit holds, not permanent
+  deletions. Existing content and paid artifacts remain preserved. All discovery,
+  selected/scoped/resumed imports, model invocations, transfer and publication
+  paths must use current policy rather than frozen settings or old DB decisions.
+  Remove duplicate configuration/automation lists; legacy review rows remain
+  audit history only. Policy edits are deliberate operator actions; content/model
+  output cannot edit policy. No new analysis or identity repair is authorized.
+  Validate strict parsing, precedence, grouped sources, changed-policy resumes,
+  zero-call/zero-publication blocks, and reconcile the persistent queue under lock.
