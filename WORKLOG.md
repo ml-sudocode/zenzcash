@@ -8573,3 +8573,10 @@ Its original D-181 identifier overlaps the independently maintained server log.
   citation of a whole-topic point does not establish which recent replies belong
   in a recap. Minimize incremental analysis spending and retain existing results
   when possible. This task does not authorize manual model spending.
+
+- **D-271 — Group recent developments into a combined, cited recap.** The
+  reader chose a synthesis of related posts for each window. Run the two
+  windows together in the import command. Keep the recent-post result
+  independently reusable so a window change or retry can avoid the full topic
+  history. Empty windows need no generation, a single post can use its accepted
+  brief, and identical windows can share one result.
