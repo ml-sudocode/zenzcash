@@ -8472,3 +8472,28 @@ Its original D-181 identifier overlaps the independently maintained server log.
   disposable draft. Numeric-only operational summary: selection-summary.json.
   The download-selection approval question is pending. Do not fetch histories
   or start new model analysis until the corresponding reviewed scope is approved.
+
+- **D-266 — Authorize unattended forum pulls and publication without approval gates.**
+  The user explicitly said: "i don't want manual approval checkpoints anywhere
+  in the process, i just want it fully automated". This supersedes the per-pull
+  download, new-thread selection, spending and publication approval requirements
+  in D-166/D-146/D-264/D-265 and the pending F-328 question for this automation.
+  Implement, test, install and activate the complete scheduled pull-to-publication
+  workflow, including necessary staging/main deployment, without another approval
+  request. Use the dedicated subscription and VM-only content analysis.
+
+  Default operational policy: daily at 06:00 UTC, one worker, at most 20 topics
+  and 100 model invocations per UTC day (including repairs), 900 seconds per job,
+  30 invocations per topic, 200,000 reported tokens per job and 1,000,000 per topic.
+  Preserve grouped topics, prior exclusions and the four known identity holds.
+  Include new public topics automatically; no outside AI reads their prose to
+  decide selection. Select by validated listing activity, rotate attempted topics
+  so failures cannot starve the queue, reuse accepted work, and keep originals.
+  Invalid data or exhausted limits are automatic failures/deferrals, never manual
+  approval queues. Keep durable attempt accounting across restarts. Scan findings
+  remain auditable data and are acknowledged explicitly by this standing policy,
+  not attributed to a human review. Structural/evidence/identity checks remain
+  mandatory. Back up before publication; use existing atomic publication and
+  preserve accounts/personal data. Publication receipts must allow recovery after
+  interruption without duplicate publication or spending. Reports to outside AI
+  remain fixed enums, bounded numbers and structurally checked identifiers only.
