@@ -136,6 +136,29 @@ development exception is described above. `systemctl status zforum-pull.timer zf
 shows scheduling/service status; `systemctl start zforum-pull.service` starts a
 run under the same durable daily limits. No API keys are used for model analysis.
 
+`scripts/pull-notify` independently reports to ClickUp's "Msg with Codex" channel.
+`zforum-notify.timer` checks every 15 minutes, sends changed progress at most
+hourly, terminal-state updates, and 75/90/100-percent quota alerts. It does not
+interrupt or approve the pull worker. The report groups actual attempt records
+by UTC day and rolling seven days, ranks topics and steps, and separates summary,
+reply, cached-input, rejected, failed, running and unknown usage. Reused job
+records are not charged again. Tokens are guest-reported advisory accounting;
+the dedicated account's quota windows are separately sampled on the host during
+login renewal by sandvm `d8f87e9`, then read via `sudo sandvm-auth quota`.
+Old quota observations and passed reset times are labeled, not extrapolated.
+
+Security/development review includes numeric source-scan findings, rejection and
+failure counts, spending holds, pending publication receipts, stale worker status
+and the existing identity holds. These are operational cues, not a security audit.
+Fixed prose and numeric thread links keep source/model text out of messages.
+The ClickUp credential is read from `~/.config/clickup/token` at request time;
+redirects are refused. A private SQLite outbox in `work/notifications` reserves
+messages before sending and verifies delivery against channel history. Uncertain
+requests are reconciled before retry; this reduces duplicate delivery but cannot
+provide server-side exactly-once semantics. Failed checks retain the outbox and
+private diagnostics for the next timer run. Check `zforum-notify.service` for
+delivery failures. Phone/email delivery follows each member's ClickUp settings.
+
 ## Sandlab staging
 
 The `sandlab-content-first` branch runs at https://sandlab.zenzcash.com on the development

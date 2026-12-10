@@ -8731,3 +8731,95 @@ Its original D-181 identifier overlaps the independently maintained server log.
   comparison shows exactly two changed releases, 479 topics, 17,136 current
   posts, and identical personal, post-revision and import records. These are
   staging-only previews. Delivered and verified ClickUp recap 80140073590894.
+- **D-272 — Push automatic pull usage reports to ClickUp.**
+  The user wants usage monitoring without logging into the server or Codex,
+  including which topics/steps are expensive, and explicitly chose ClickUp.
+  Implement and activate deterministic reports to the existing designated channel,
+  now named "Msg with Codex" (workspace 90141839837, channel 2kydymex-334).
+  Its three members follow it; the configured token sends as goldilocks. Read the
+  token from ~/.config/clickup/token at request time and never expose or commit it.
+  Sending these usage reports and a verified setup message is authorized. Leave
+  ClickUp task statuses to the user; do not change notification preferences.
+
+  Reports should show daily pull progress, input/output/cached token counters,
+  rolling seven-day usage, expensive topics and individual jobs, summary versus
+  reply work, retries/failures, reused work and unknown usage. Count actual attempt
+  records once; do not recharge cached results or confuse raw tokens with percent
+  of the subscription allowance. Include host-observed subscription quota windows
+  and reset times when available, with observation timestamps and explicit unknown
+  state. Use Codex's read-only account/rateLimits/read RPC, never a model turn or
+  API key. Capture typed quota data during the existing dedicated-auth renewal so
+  reports can read it while a VM is busy without competing for its lock.
+
+  A separate host timer checks reporting every 15 minutes: initial/in-progress
+  report, at most hourly progress while working, completion/failure reports and
+  deduplicated quota threshold alerts at 75/90/100 percent used. Keep delivery
+  receipts/outbox state durable and reconcile uncertain sends with channel history
+  before retrying. Generate fixed prose from validated numbers, enums and numeric
+  topic links; forum text is unnecessary for reporting. Do not change pull spending
+  policy or pause the worker as part of this monitoring feature. Verify an actual
+  message delivery and explain that device/email push follows each member's ClickUp
+  settings. No production website redeployment is needed for host reporting.
+
+- **D-273 — Include security and development review in pull notifications.**
+  The user requests review-worthy security/development observations in ClickUp
+  messages. Include recorded scan findings (not a claim of an attack), rejected
+  model results, unknown usage, retries, deferred failures, uncertain publication,
+  stale worker state and existing identity holds. Use validated counts and fixed
+  descriptions, never raw forum/model text or private exception logs. Explicitly
+  distinguish automated signals from a human security audit; report when none
+  were recorded. Keep publication unattended under D-266.
+
+- **F-333 — Implement deterministic ClickUp usage and review reports.**
+  Added a host-only notifier with daily/rolling-seven-day actual attempt totals,
+  expensive topic and step rankings, summary/reply split, cached-input subset,
+  retries, failures, reused work and unknown usage. Included D-273 scan counts,
+  validation/runtime outcomes, spending holds, pending publications, stale status
+  and identity holds. Numeric fields and enums are parsed before formatting;
+  no source/model prose or raw diagnostic text enters messages.
+
+  Sandvm commit d8f87e9 samples account/rateLimits/read during existing renewal;
+  its 15 tests pass. Installed the helper atomically without restarting a VM.
+  A real sample reports a 10,080-minute window at 30 percent used, observed at
+  2026-12-10 04:23 UTC, resetting at 07:38 UTC. No model call was made to read it.
+  The notifier labels stale/unknown quota separately from advisory token totals.
+
+  All 302 Node tests pass, including nine new tests for aggregation, numeric
+  boundaries, malformed inputs, quota thresholds, hourly/terminal cadence,
+  durable recovery after lost POST responses, delayed message visibility,
+  pagination, request-time token reads and fixed transport errors. The one first
+  test failure was an incorrect expected duplicate-key error string; corrected
+  to the existing parser's exact message, with no parser behavior change.
+  Live read-only preview succeeded. Systemd's staging verification could not
+  resolve the not-yet-merged main executable; verify again after merge.
+  No website/UI or production publisher changes; no website redeploy required.
+
+- **F-334 — Activate and verify ClickUp push reporting.**
+  Full scripts/check.sh passed: debug/release builds, Clippy with warnings denied,
+  64 Rust tests and 302 Node tests. Reviewed committed code for credential leaks,
+  injection, path traversal, numeric coercion and duplicate delivery handling;
+  no blocking findings. Merged 50926cb into main without changing or restarting
+  the active pull worker. Systemd unit verification then passed.
+
+  Sent the initial real report to "Msg with Codex", message 80140073592245, and
+  independently fetched it back to verify the usage breakdown, weekly quota and
+  security/development section. The durable outbox contains one delivered message
+  and no pending messages. Installed/enabled zforum-notify.timer; next check was
+  2026-12-10 04:30 UTC. An immediate service check exited successfully with
+  status unchanged and did not send a duplicate. The worker continued running;
+  this task did not change pull spending policy or redeploy the production site.
+  Mobile/email delivery remains controlled by each channel follower's settings.
+  Sandvm changes are committed locally at d8f87e9; that repository has no remote.
+
+- **D-236 amendment — Keep ClickUp messages outcome-only.** The user wants
+  collaborators to see what changed at a glance. State the result in one short
+  sentence per task and link the task. Identify a proposal or staging-only
+  result when that distinction matters.
+
+- **D-276 — Schedule midweek and weekly What’s New editions.** The user
+  approved Monday–Wednesday and Monday–Sunday UTC coverage, due at the first
+  Thursday and Monday 06:00 UTC pulls after the respective periods. Show both
+  dates, the next scheduled update, and an explicit message for a period with
+  no public posts. Distinguish a pending recap from an empty period. Reuse
+  completed work across pulls, including midweek material in the weekly recap,
+  and include due recaps when a topic goes quiet.
