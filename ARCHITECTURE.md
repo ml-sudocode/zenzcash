@@ -179,8 +179,11 @@ shows scheduling/service status; `systemctl start zforum-pull.service` starts a
 run under the same durable daily limits. No API keys are used for model analysis.
 
 `scripts/pull-notify` independently reports to ClickUp's "Msg with Codex" channel.
-`zforum-notify.timer` checks every 15 minutes, sends changed progress at most
-hourly, terminal-state updates, and 75/90/100-percent quota alerts. It does not
+`zforum-notify.timer` checks every 15 minutes and sends one final digest per UTC
+processing day, plus deduplicated 75/90/100-percent quota alerts and actionable
+failure alerts. Login, policy and disk blockers alert immediately; other failures
+or stalled active work alert after one hour. Routine progress and stale midnight
+repeats are suppressed. Outage tracking survives notifier restarts. It does not
 interrupt or approve the pull worker. The report groups actual attempt records
 by UTC day and rolling seven days, ranks topics and steps, and separates summary,
 reply, cached-input, rejected, failed, running and unknown usage. Reused job
@@ -192,7 +195,14 @@ Old quota observations and passed reset times are labeled, not extrapolated.
 Security/development review includes numeric source-scan findings, rejection and
 failure counts, spending holds, pending publication receipts, stale worker status
 and the existing identity holds. These are operational cues, not a security audit.
-Fixed prose and numeric thread links keep source/model text out of messages.
+Closed diagnostic categories explain citation order, inaccurate quotations,
+connection failures and other blockers without copying raw errors into messages.
+The latest publication receipts select up to three newly analyzed visible posts
+for spot-checking, prioritizing recent substantive posts cited in summaries and
+diverse topics. Strict post IDs, dates, score ranges and membership checks produce
+site/original links; unscored posts remain unscored. Only successful publications
+qualify. This selection uses existing analysis and makes no AI calls. Fixed prose
+and validated links keep source/model text out of messages.
 The ClickUp credential is read from `~/.config/clickup/token` at request time;
 redirects are refused. A private SQLite outbox in `work/notifications` reserves
 messages before sending and verifies delivery against channel history. Uncertain

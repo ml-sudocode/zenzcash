@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { randomUUID, createHash } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { parseStrictJson } from './strict-json.mjs';
 import { quotaAlerts, renderPullReport, terminalStage } from './pull-report.mjs';
@@ -68,15 +68,23 @@ export class PullNotifications {
     const last=this.last();
     const previousAlerts=last?.alerts??[];
     const alerts=quotaAlerts(report),newAlert=alerts.some(a=>!previousAlerts.includes(a));
-    // Exclude observation time so an idle worker does not generate hourly copies.
-    const digest=createHash('sha256').update(JSON.stringify({day:report.day,stage:report.stage,ledger:report.ledger,
-      today:report.today,scans:report.scans,holds:report.holds,stalled:!terminalStage(report.stage)&&report.statusAge>3600000})).digest('hex');
-    const terminal=terminalStage(report.stage);
-    const due=!last||newAlert||terminal&&digest!==last.digest||!terminal&&digest!==last.digest&&report.now-last.at>=3600000;
-    if(!due)return false;
+    const saved=this.db.prepare("SELECT value FROM state WHERE key='observation'").get();
+    const previous=saved?parseStrictJson(saved.value,'Notification observation'):null;
+    const failureSince=report.stage==='failed'?(previous?.failureSince??report.statusAt):null;
+    this.db.prepare("INSERT INTO state VALUES('observation',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+      .run(JSON.stringify({failureSince}));
+    const final=['complete','daily_limit'].includes(report.stage)&&report.statusAt>=Date.parse(report.day)&&last?.finalDay!==report.day;
+    const blocked=report.stage==='failed'&&(['authentication','policy_mismatch','disk_space'].includes(report.failureReason)||report.now-failureSince>=3600000);
+    const stalled=!terminalStage(report.stage)&&report.statusAge>=3600000;
+    const incident=blocked?`failed:${failureSince}:${report.failureReason}`:stalled?`stalled:${report.statusAt}`:null;
+    const previousIncidents=last?.incidents??[];
+    const newIncident=incident!==null&&!previousIncidents.includes(incident);
+    if(!final&&!newAlert&&!newIncident)return false;
     const id=randomUUID(),marker=`Forum report receipt: ${id}`;
     const body=renderPullReport(report,{initial:!last,alert:newAlert})+`\n\n${marker}`;
-    const metadata={at:report.now,digest,alerts:[...new Set([...previousAlerts,...alerts])].slice(-200)};
+    const metadata={at:report.now,finalDay:final?report.day:last?.finalDay??null,
+      alerts:[...new Set([...previousAlerts,...alerts])].slice(-200),
+      incidents:[...new Set([...previousIncidents,...(incident===null?[]:[incident])])].slice(-100)};
     this.db.prepare('INSERT INTO outbox(id,created,body,metadata) VALUES(?,?,?,?)').run(id,report.now,body,JSON.stringify(metadata));
     return true;
   }

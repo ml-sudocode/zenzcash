@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -10,7 +10,7 @@ import { PullNotifications, clickUpClient } from '../tools/lib/pull-notification
 const now=Date.parse('2026-12-10T04:00:00.000Z'),run='11111111-1111-1111-1111-111111111111';
 const unknown={format:1,observed_at:null,windows:[]};
 const attempt=(change={})=>({job:'summary-thread-123-section-1',task:'summary',status:'complete',accepted:true,
-  usage:{input_tokens:100,cached_input_tokens:80,output_tokens:20},elapsed_ms:1000,started_at:'2026-12-10T03:00:00.000Z',...change});
+  request_sha256:'a'.repeat(64),usage:{input_tokens:100,cached_input_tokens:80,output_tokens:20},elapsed_ms:1000,started_at:'2026-12-10T03:00:00.000Z',...change});
 const write=(path,value)=>writeFileSync(path,JSON.stringify(value));
 function fixture(t){
   const work=mkdtempSync(join(tmpdir(),'pull-report-'));t.after(()=>rmSync(work,{recursive:true,force:true}));
@@ -22,11 +22,13 @@ function fixture(t){
   write(join(root,'spending-holds.json'),{active:{'thread-123':{reason:'PRIVATE HOLD'}}});
   write(join(candidate,'manifest.json'),{attempts:[attempt(),attempt({accepted:false}),attempt({job:'marks-thread-123',task:'marks',status:'running',accepted:null,usage:null,elapsed_ms:null})],
     jobs:[{reused:true,usage:{input_tokens:999999999}},{reused:false}]});
+  write(join(candidate,'site.json'),{topic:{id:'thread-123',points:[],threads:[{id:123,posts:[]}]},recaps:{3:[],7:[]}});
   write(join(work,'automatic/status.json'),{format:1,stage:'analyzing',topics_published:1,topics_failed:0,topics_queued:2,attempts_today:3});
   const db=new DatabaseSync(join(work,'automatic/ledger.sqlite'));
-  db.exec(`CREATE TABLE queue(failures INTEGER); INSERT INTO queue VALUES(0),(1);
+  db.exec(`CREATE TABLE queue(topic TEXT,available_at INTEGER,failures INTEGER); INSERT INTO queue VALUES('thread-124',${now},0),('thread-123',${now+86400000},1);
     CREATE TABLE pending(run TEXT); INSERT INTO pending VALUES('pending');
-    CREATE TABLE receipts(topics INTEGER,at INTEGER); INSERT INTO receipts VALUES(1,${now});
+    CREATE TABLE receipts(run TEXT,topics INTEGER,at INTEGER); INSERT INTO receipts VALUES('${run}',1,${now});
+    CREATE TABLE topics(day TEXT); INSERT INTO topics VALUES('2026-12-10');
     CREATE TABLE attempts(day TEXT); INSERT INTO attempts VALUES('2026-12-10'),('2026-12-10'),('2026-12-10');`);db.close();
   return {work,root,candidate,report:()=>collectPullReport(work,now,unknown)};
 }
@@ -34,7 +36,7 @@ function fixture(t){
 test('live-shaped reports count attempts, retries and unknown usage; never charge reused jobs',t=>{
   const f=fixture(t),r=f.report();
   assert.deepEqual(r.today,{invocations:3,accepted:1,rejected:1,failed:0,incomplete:1,model_time_ms:2000,unknown_time:1,input_tokens:200,cached_input_tokens:160,output_tokens:40,unknown_usage:1});
-  assert.deepEqual(r.ledger,{queued:2,deferred:1,pending:1,published:1,reserved:3});
+  assert.deepEqual(r.ledger,{queued:2,deferred:1,pending:1,published:1,reserved:3,topics:1});
   assert.equal(r.retries,1);assert.equal(r.reused,1);assert.equal(r.summaryTokens,240);assert.equal(r.replyTokens,0);
   assert.deepEqual(r.groups,[{threads:[123],tokens:240,attempts:3}]);
   assert.equal(r.jobs[0].step,'History summary section 1');
@@ -85,6 +87,7 @@ test('quota percentages are observed independently; threshold and staleness boun
 
 test('outbox persists a lost POST response and reconciles without a second send',async t=>{
   const f=fixture(t),file=join(f.work,'delivery.sqlite'),r=f.report();let sends=0,stored;
+  r.stage='complete';
   const client={async send(body){sends++;stored=body;throw new Error('response lost');},async find(marker){return stored?.includes(marker)?'12345':null;}};
   let box=new PullNotifications(file);assert.equal(box.enqueue(r),true);
   await assert.rejects(box.deliver(client,now),/response lost/);box.close();
@@ -93,20 +96,83 @@ test('outbox persists a lost POST response and reconciles without a second send'
   assert.equal(box.enqueue(r),false);
 });
 
-test('hourly cadence, terminal change, quota alerts and idle deduplication',async t=>{
+test('one final digest per processing day, quota alerts and no routine progress',async t=>{
   const f=fixture(t),r=f.report(),box=new PullNotifications(join(f.work,'delivery.sqlite'));t.after(()=>box.close());
   const client={async send(){return '123';},async find(){return '123';}};
-  assert.equal(box.enqueue(r),true);await box.deliver(client,now);
-  r.now+=900000;r.ledger.reserved++;assert.equal(box.enqueue(r),false);
-  r.now=now+3600000;assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);
-  r.now+=3600000;assert.equal(box.enqueue(r),false);
+  for(let i=0;i<8;i++){r.now=now+i*900000;r.statusAt=r.now;r.statusAge=0;r.ledger.reserved++;assert.equal(box.enqueue(r),false);}
   r.stage='complete';assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);assert.equal(box.enqueue(r),false);
+  r.stage='daily_limit';r.ledger.published++;assert.equal(box.enqueue(r),false);
   r.quota={format:1,observed_at:r.now/1000,windows:[{window:'primary',used_percent:90,minutes:10080,resets_at:r.now/1000+5000}]};
   assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);assert.equal(box.enqueue(r),false);
 });
 
+test('midnight does not resend stale completion or failure, and a new day can finish once',async t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'delivery.sqlite'));t.after(()=>box.close());
+  const client={async send(){return '123';},async find(){return '123';}};
+  const r={...f.report(),stage:'daily_limit'};
+  assert.equal(box.enqueue(r),true);await box.deliver(client,now);
+  r.day='2026-12-11';r.now=Date.parse(r.day);r.ledger.published=0;r.ledger.reserved=0;r.ledger.topics=0;
+  assert.equal(box.enqueue(r),false);
+  r.statusAt=r.now+6*3600000;r.now=r.statusAt;r.stage='complete';
+  assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);assert.equal(box.enqueue(r),false);
+});
+
+test('completion just before midnight is delivered after midnight under its original accounting day',async t=>{
+  const f=fixture(t),file=join(f.work,'automatic/status.json'),finished=Date.parse('2026-12-10T23:59:00.000Z');
+  write(file,{format:1,stage:'complete',topics_published:1,topics_failed:0,topics_queued:2,attempts_today:3});
+  utimesSync(file,finished/1000,finished/1000);
+  const nextDay=Date.parse('2026-12-11T00:15:00.000Z'),r=collectPullReport(f.work,nextDay,unknown);
+  assert.equal(r.day,'2026-12-10');assert.equal(r.today.invocations,3);assert.equal(r.ledger.published,1);
+  assert.ok(renderPullReport(r).includes('Last pull status (2026-12-10 23:59 UTC)'));
+  const box=new PullNotifications(join(f.work,'delivery.sqlite'));t.after(()=>box.close());
+  assert.equal(box.enqueue(r),true);await box.deliver({async send(){return '123';},async find(){return '123';}},nextDay);
+  assert.equal(box.enqueue(collectPullReport(f.work,nextDay+86400000,unknown)),false);
+});
+
+test('failure alerts wait for persistent outages, deduplicate retries, and reset after recovery',async t=>{
+  const f=fixture(t),file=join(f.work,'delivery.sqlite');let box=new PullNotifications(file);
+  const client={async send(){return '123';},async find(){return '123';}};
+  const r={...f.report(),stage:'failed',failureReason:'fly_connection',statusAt:now};
+  for(let i=0;i<4;i++){r.now=now+i*900000;r.statusAt=r.now;assert.equal(box.enqueue(r),false);}
+  box.close();box=new PullNotifications(file);t.after(()=>box.close());
+  r.now=now+3600000;r.statusAt=r.now;assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);
+  for(let i=5;i<20;i++){r.now=now+i*900000;r.statusAt=r.now;assert.equal(box.enqueue(r),false);}
+  r.day='2026-12-11';r.now=Date.parse(r.day);assert.equal(box.enqueue(r),false);
+  r.stage='analyzing';r.statusAt=r.now;r.statusAge=0;assert.equal(box.enqueue(r),false);
+  r.stage='failed';r.failureReason='authentication';assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);
+  assert.equal(box.enqueue(r),false);
+});
+
+test('stalled work alerts once per unchanged status; login, disk and policy blockers alert immediately',async t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'delivery.sqlite'));t.after(()=>box.close());
+  const client={async send(){return '123';},async find(){return '123';}};
+  const r=f.report();r.now=now+3600000;r.statusAge=3600000;
+  assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);assert.equal(box.enqueue(r),false);
+  for(const failureReason of ['authentication','disk_space','policy_mismatch']){
+    r.stage='failed';r.failureReason=failureReason;r.statusAt=r.now;
+    assert.equal(box.enqueue(r),true);await box.deliver(client,r.now);assert.equal(box.enqueue(r),false);
+  }
+});
+
+test('diagnostics explain repairs and link only successfully published newly analyzed posts',t=>{
+  const f=fixture(t);mkdirSync(join(f.candidate,'attempts'));
+  write(join(f.candidate,'attempts','summary-1.json'),{request_sha256:'a'.repeat(64),problem:'validation failed: the first cite must be the earliest post making the point PRIVATE'});
+  const post={key:'123/2',number:2,created_at:'2026-12-10T01:00:00.000Z',hidden:false,raw:'PRIVATE',analysis:{dimensions:{contribution:{score:3}}}};
+  write(join(f.candidate,'site.json'),{topic:{id:'thread-123',points:[{cites:['123/2']}],threads:[{id:123,posts:[post]}]},recaps:{3:[],7:[]}});
+  write(join(f.candidate,'manifest.json'),{jobs:[],attempts:[attempt({accepted:false}),attempt({job:'marks-123-1-2',task:'marks',accepted_posts:[2]})]});
+  let r=f.report(),text=renderPullReport(r);
+  assert.equal(r.samples.length,1);assert.deepEqual(r.diagnostics[0].reasons,['citation_order']);
+  assert.ok(text.includes('A summary cited a later post before the earliest supporting post.'));
+  assert.ok(text.includes('The topic subsequently passed checks and was published.'));
+  assert.ok(text.includes('https://zenzcash.com/#/topic/thread-123/post/123/2'));
+  assert.ok(text.includes('https://forum.zcashcommunity.com/t/123/2'));
+  assert.equal(text.includes('PRIVATE'),false);
+  const db=new DatabaseSync(join(f.work,'automatic/ledger.sqlite'));db.exec('DELETE FROM receipts');db.close();
+  r=f.report();assert.deepEqual(r.samples,[]);assert.match(renderPullReport(r),/The update remains queued; eligible to retry after 2026-12-11 04:00 UTC/);
+});
+
 test('pending send waits for visibility; definitive absence retries after grace period',async t=>{
-  const f=fixture(t),box=new PullNotifications(join(f.work,'delivery.sqlite'));t.after(()=>box.close());box.enqueue(f.report());
+  const f=fixture(t),box=new PullNotifications(join(f.work,'delivery.sqlite'));t.after(()=>box.close());box.enqueue({...f.report(),stage:'complete'});
   let sends=0,visible=false;
   const client={async send(){sends++;visible=sends>1;return '123';},async find(){return visible?'123':null;}};
   await assert.rejects(box.deliver(client,now),/not yet verified/);

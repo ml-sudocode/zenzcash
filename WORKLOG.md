@@ -9148,3 +9148,24 @@ Its original D-181 identifier overlaps the independently maintained server log.
   and spot-check links in the final digest; suppress stale midnight repeats.
   The user also requests a short forum announcement draft with the expected
   completion time and planned work; provide it in chat, without posting to forum.
+
+- **F-348 — Verify clear final digests, bounded alerts and published samples.**
+  Replaced raw stage labels with plain-language outcomes, daily-budget reasons,
+  per-topic validation/connection explanations, retained partial results and retry
+  eligibility. Diagnostics project into a closed vocabulary; raw source/error text
+  is excluded. The live preview correctly explains 19 publications, one deferred
+  topic, two citation-order repairs and three quotation-validation rejections.
+  Added up to three post samples selected from successful publication receipts
+  and newly accepted post analyses, ranked by recency, citation membership and
+  bounded contribution scores with topic diversity. Links include the site and
+  original forum post. Null scores are legitimate unassessed values and remain
+  null; the first live preview exposed this case and coverage now includes it.
+
+  Removed progress notifications. Persistent incidents generate immediate alerts
+  for login/policy/disk blockers, or a single alert after an hour for other failures
+  or stale active status. Quota thresholds remain deduplicated. One final digest
+  is sent per UTC processing day, including a completion first observed after
+  midnight; terminal reports retain their accounting date rather than repeating
+  stale status with empty new-day totals. All 335 Node tests passed; the final
+  reporting-focused suite passed 19 tests. No new model calls or website changes.
+  Host activation and one verified ClickUp digest follow this commit.

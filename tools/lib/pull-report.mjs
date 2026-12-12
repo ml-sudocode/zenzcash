@@ -6,6 +6,8 @@ import { parseStrictJson } from './strict-json.mjs';
 import { summarizeAttempts } from './import-audit.mjs';
 import { AUTOMATIC_POLICY } from './automatic-policy.mjs';
 import { loadProcessingPolicy } from './processing-policy.mjs';
+import { readJsonStrict } from './fsio.mjs';
+import { attemptReasons, workerFailure, postSamples, choosePostSamples, reportStatus, REASON_TEXT } from './pull-report-details.mjs';
 
 const DAY=86400000;
 export const reportInteger=(n,max=Number.MAX_SAFE_INTEGER)=>{
@@ -56,8 +58,31 @@ export function collectPullReport(work,now,quota) {
   if(status.format!==1||Object.keys(status).sort().join(',')!=='attempts_today,format,stage,topics_failed,topics_published,topics_queued')throw new Error('Pull status invalid');
   const stage=enumeration(status.stage,['starting','recovering','backup','discovery','fetching','analyzing','publishing','daily_limit','complete','failed']);
   for(const key of ['topics_failed','topics_published','topics_queued','attempts_today'])reportInteger(status[key]);
-  const day=new Date(now).toISOString().slice(0,10),midnight=Date.parse(`${day}T00:00:00.000Z`);
-  const rows=[],scans=[],reused=[],holds=[];
+  const statusAt=Math.min(now,Math.floor(statSync(join(automatic,'status.json')).mtimeMs));
+  const day=new Date(terminalStage(stage)?statusAt:now).toISOString().slice(0,10),midnight=Date.parse(`${day}T00:00:00.000Z`);
+  const through=Math.min(now,midnight+DAY-1);
+  const rows=[],scans=[],reused=[],holds=[],diagnostics=[],samples=[];
+  const db=new DatabaseSync(join(automatic,'ledger.sqlite'),{readOnly:true});
+  let ledger,publications,deferred;
+  try {
+    db.exec('PRAGMA busy_timeout=5000; BEGIN');
+    ledger={queued:db.prepare('SELECT count(*) n FROM queue').get().n,
+      deferred:db.prepare('SELECT count(*) n FROM queue WHERE failures>0').get().n,
+      pending:db.prepare('SELECT count(*) n FROM pending').get().n,
+      published:db.prepare('SELECT coalesce(sum(topics),0) n FROM receipts WHERE at>=? AND at<=?').get(midnight,through).n,
+      reserved:db.prepare('SELECT count(*) n FROM attempts WHERE day=?').get(day).n,
+      topics:db.prepare('SELECT count(*) n FROM topics WHERE day=?').get(day).n};
+    Object.values(ledger).forEach(n=>reportInteger(n));
+    const latest=db.prepare('SELECT max(at) at FROM receipts WHERE at<=?').get(now).at;
+    publications=latest===null?[]:db.prepare('SELECT run,at FROM receipts WHERE at>=? AND at<=? ORDER BY at').all(Math.floor(reportInteger(latest)/DAY)*DAY,now);
+    for(const row of publications){if(!UUID.test(row.run))throw new Error('Report publication invalid');reportInteger(row.at);}
+    deferred=db.prepare('SELECT topic,available_at FROM queue WHERE failures>0 ORDER BY available_at,topic').all().map(row=>{
+      if(!TOPIC.test(row.topic))throw new Error('Report deferred topic invalid');
+      return {topic:row.topic,at:reportInteger(row.available_at)};
+    });
+    db.exec('COMMIT');
+  }finally{db.close();}
+  const published=new Map(publications.map(row=>[row.run,row.at]));
   const imports=join(work,'imports');
   for(const run of readdirSync(imports).filter(name=>UUID.test(name))){
     const root=join(imports,run),marker=join(root,'automatic-policy.json');
@@ -75,7 +100,15 @@ export function collectPullReport(work,now,quota) {
       if(!existsSync(path))continue;
       const manifest=read(path),attempts=array(manifest.attempts).map((a,i)=>parseAttempt(a,topic.id,run,i,threads));
       rows.push(...attempts);
-      if(attempts.some(a=>a.at>=midnight&&a.at<=now)){
+      const bad=manifest.attempts.filter(a=>timestamp(a.started_at)>=midnight&&timestamp(a.started_at)<=through&&(a.accepted===false||a.status==='failed'));
+      if(bad.length)diagnostics.push({topic:topic.id,threads,calls:bad.length,
+        partial:bad.filter(a=>Array.isArray(a.accepted_posts)&&a.accepted_posts.length>0).length,
+        reasons:attemptReasons(join(root,topic.id,'candidate'),bad),published:published.has(run),
+        retryAt:deferred.find(row=>row.topic===topic.id)?.at??null});
+      // Published site files contain full histories and exceed the VM-result size
+      // cap. Use the importer's reader, then project only checked sample metadata.
+      if(published.has(run))samples.push(...postSamples(readJsonStrict(join(root,topic.id,'candidate','site.json')),manifest,topic.id,threads,published.get(run)));
+      if(attempts.some(a=>a.at>=midnight&&a.at<=through)){
         recent=true;
         reused.push(...array(manifest.jobs).filter(j=>{if(typeof j.reused!=='boolean')throw new Error('Report reuse invalid');return j.reused;}));
       }
@@ -94,23 +127,13 @@ export function collectPullReport(work,now,quota) {
       }
     }
   }
-  const db=new DatabaseSync(join(automatic,'ledger.sqlite'),{readOnly:true});
-  let ledger;
-  try {
-    db.exec('PRAGMA busy_timeout=5000; BEGIN');
-    ledger={queued:db.prepare('SELECT count(*) n FROM queue').get().n,
-      deferred:db.prepare('SELECT count(*) n FROM queue WHERE failures>0').get().n,
-      pending:db.prepare('SELECT count(*) n FROM pending').get().n,
-      published:db.prepare('SELECT coalesce(sum(topics),0) n FROM receipts WHERE at>=? AND at<=?').get(midnight,now).n,
-      reserved:db.prepare('SELECT count(*) n FROM attempts WHERE day=?').get(day).n};
-    Object.values(ledger).forEach(n=>reportInteger(n));db.exec('COMMIT');
-  }finally{db.close();}
-  const today=rows.filter(a=>a.at>=midnight&&a.at<=now),week=rows.filter(a=>a.at>=now-7*DAY&&a.at<=now);
+  const today=rows.filter(a=>a.at>=midnight&&a.at<=through),week=rows.filter(a=>a.at>=now-7*DAY&&a.at<=now);
   const retries=today.filter(a=>rows.some(prior=>prior.run===a.run&&prior.topic===a.topic&&prior.job===a.job&&prior.index<a.index)).length;
   const groups=[...new Set(today.map(a=>a.topic))].map(topic=>{
     const attempts=today.filter(a=>a.topic===topic);return {threads:attempts[0].threads,tokens:tokens(attempts),attempts:attempts.length};
   }).sort((a,b)=>b.tokens-a.tokens);
-  return {now,day,stage,statusAge:Math.max(0,now-statSync(join(automatic,'status.json')).mtimeMs),ledger,
+  return {now,day,stage,statusAt,statusAge:now-statusAt,ledger,diagnostics,samples:choosePostSamples(samples),
+    failureReason:stage==='failed'?workerFailure(join(automatic,'failure-private.log')):null,
     today:summarizeAttempts(today),week:summarizeAttempts(week),summaryTokens:tokens(today.filter(a=>a.task==='summary'||a.task==='recap')),
     replyTokens:tokens(today.filter(a=>a.task==='marks')),retries,reused:reused.length,groups,
     jobs:today.filter(a=>a.usage!==null).map(a=>({threads:a.threads,step:a.step,tokens:tokens([a]),accepted:a.accepted})).sort((a,b)=>b.tokens-a.tokens),
@@ -130,18 +153,25 @@ const links=ids=>ids.slice(0,6).map(id=>`[Thread ${reportInteger(id)}](https://f
 export function renderPullReport(r,{initial=false,alert=false}={}) {
   const t=r.today,w=r.week,total=t.input_tokens+t.output_tokens;
   const text=[`**Forum pull — ${r.day} (UTC)**`,
-    initial?'Automatic ClickUp reporting is enabled: hourly progress while working, completion/failure updates, and quota alerts. Checks run every 15 minutes; reports use no AI calls.':alert?'Subscription usage has crossed a notification threshold.':'Scheduled usage update.',
-    `Stage: ${r.stage.replaceAll('_',' ')}. Today: ${number(r.ledger.published)} topics published; ${number(r.ledger.queued)} queued, including ${number(r.ledger.deferred)} deferred for retry.`,
-    '', '**Usage today**',
+    initial?'Automatic ClickUp reporting is enabled; reports use no AI calls.':alert?'Subscription usage has crossed a notification threshold.':'Daily pull update.',
+    `${r.day!==new Date(r.now).toISOString().slice(0,10)?`Last pull status (${date(r.statusAt)}): `:''}${reportStatus(r,AUTOMATIC_POLICY)}`,
+    `${number(r.ledger.published)} topics published on ${r.day}. Awaiting retry: ${number(r.ledger.deferred)}. Total backlog: ${number(r.ledger.queued)} topics, including held work; these are not all failures and are retained for later pulls.`,
+    '', `**Usage for ${r.day} (UTC)**`,
     `${number(total)} reported tokens: ${number(t.input_tokens)} input + ${number(t.output_tokens)} output. Cached input: ${number(t.cached_input_tokens)} (already included in input).`,
-    `Summary work: ${number(r.summaryTokens)}; reply analysis: ${number(r.replyTokens)}.`,
-    `${number(t.invocations)} model attempts; ${number(t.accepted)} accepted, ${number(t.rejected)} rejected, ${number(t.failed)} failed, ${number(t.incomplete)} running. ${number(r.retries)} repeat-job attempts; ${number(r.reused)} reused job records in today's active imports (no new token charge).`,
-    `Usage unavailable for ${number(t.unknown_usage)} attempts, including running work. Reserved invocations today: ${number(r.ledger.reserved)}.`,
+    `Topic summaries and recaps: ${number(r.summaryTokens)} tokens; individual post analysis: ${number(r.replyTokens)} tokens.`,
+    `${number(t.invocations)} AI calls: ${number(t.accepted)} fully accepted; ${number(t.rejected)} returned results that were not fully valid; ${number(t.failed)} execution failures; ${number(t.incomplete)} still running. ${number(r.retries)} calls retried earlier jobs; ${number(r.reused)} saved job results reused without another AI call.`,
+    `Usage unavailable for ${number(t.unknown_usage)} calls, including running work. Calls counted against the daily allowance: ${number(r.ledger.reserved)} of ${number(AUTOMATIC_POLICY.maxAttempts)}.`,
     `Rolling 7 days, automated pulls: ${number(w.input_tokens+w.output_tokens)} reported tokens; ${number(w.invocations)} attempts, ${number(w.unknown_usage)} with unknown usage.`,
-    '', '**Most expensive topics today**',
+    '', '**Problems and retries**',
+    ...r.diagnostics.map(d=>`${links(d.threads)}: ${number(d.calls)} ${d.calls===1?'call':'calls'} had problems${d.partial?`; ${number(d.partial)} retained valid results for some posts`:''}. ${d.reasons.map(reason=>REASON_TEXT[reason]).join(' ')} ${d.published?'The topic subsequently passed checks and was published.':d.retryAt!==null?`The update remains queued; eligible to retry after ${date(d.retryAt)}.`:'No successful publication is recorded for this update yet.'}`),
+    ...(r.diagnostics.length?[]:['No AI-call problems recorded for this reporting day.']),
+    '', '**Posts to spot-check from the latest publications**',
+    ...r.samples.map(p=>`[Thread ${reportInteger(p.thread)}, post ${reportInteger(p.post)} — view on Zenzcash](https://zenzcash.com/#/topic/${p.topic}/post/${p.thread}/${p.post}) · [Original forum post](https://forum.zcashcommunity.com/t/${p.thread}/${p.post}). Posted ${date(p.created)}; published ${date(p.publishedAt)}. ${p.cited?'Cited in the topic summary or recap. ':''}${p.score!==null&&p.score>=2?'Existing analysis rated it as adding information.':'Included for a varied spot-check.'}`),
+    ...(r.samples.length?['Selected from newly analyzed, published posts using recency, citations and existing contribution scores; no extra AI calls.']:['No newly analyzed posts available from the latest publications.']),
+    '', `**Most expensive topics for ${r.day}**`,
     ...r.groups.slice(0,5).map(g=>`${links(g.threads)}: ${number(g.tokens)} tokens (${total?(g.tokens/total*100).toFixed(1):'0.0'}%); ${number(g.attempts)} attempts.`),
-    ...(r.groups.length?[]:['No model attempts recorded today.']),
-    '', '**Most expensive individual steps today**',
+    ...(r.groups.length?[]:['No AI calls recorded for this reporting day.']),
+    '', `**Most expensive individual AI calls for ${r.day}**`,
     ...r.jobs.slice(0,5).map(j=>`${links(j.threads)} — ${j.step}: ${number(j.tokens)} tokens${j.accepted===false?' (result not accepted in full)':''}.`),
     '', '**Subscription allowance**'];
   const q=r.quota;
@@ -152,13 +182,13 @@ export function renderPullReport(r,{initial=false,alert=false}={}) {
   }
   text.push('', '**Security and development review**');
   const findings=r.scans.reduce((n,s)=>n+(s.count??0),0),incomplete=r.scans.filter(s=>s.status!=='complete').length;
-  if(findings)text.push(`${number(findings)} suspicious-pattern scan findings across today's active imports. These are review cues, not confirmed attacks; benign discussions can match. Automatic publication does not wait for human review.`);
+  if(findings)text.push(`${number(findings)} suspicious-pattern scan findings across this reporting day's active imports. These are review cues, not confirmed attacks; benign discussions can match. Automatic publication does not wait for human review.`);
   for(const scan of r.scans.filter(s=>s.count>0).slice(0,5))text.push(`${links(scan.threads)}: ${number(scan.count)} scan findings.`);
   if(incomplete)text.push(`${number(incomplete)} source scans incomplete or running; inspect before diagnosing a security issue.`);
-  if(t.rejected||t.failed)text.push(`${number(t.rejected)} model attempts were not fully accepted and ${number(t.failed)} failed. Review validation/runtime diagnostics; raw output is kept off ClickUp.`);
+  if(t.rejected||t.failed)text.push('AI-call problems are explained above. Partially valid results are retained; rejected content must pass validation before publication.');
   if(r.holds)text.push(`${number(r.holds)} active spending holds. Accepted work is retained; additional work is deferred under the automatic budget policy.`);
   if(r.ledger.pending)text.push(`${number(r.ledger.pending)} publication receipts pending. This can be normal during publishing; recovery verifies whether the transaction committed before retrying.`);
-  if(r.stage==='failed')text.push('The pull worker reported failure. Review the host service and private diagnostics.');
+  if(r.stage==='failed')text.push('The overall pull stopped; this is separate from the AI-call counts. The service retries automatically after failure.');
   if(!terminalStage(r.stage)&&r.statusAge>60*60000)text.push('The active-stage status is over one hour old. Check whether the worker is stalled.');
   if(!findings&&!incomplete&&!t.rejected&&!t.failed&&!r.holds&&!r.ledger.pending&&r.stage!=='failed')text.push('No new review signals recorded in these counters. This is not a security audit or proof that content is safe.');
   text.push(`Central processing policy holds ${number(r.policyHolds.length)} threads for scope or identity review, including: ${links(r.policyHolds)}. Held threads do not receive new processing.`,
