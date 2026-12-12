@@ -9215,3 +9215,16 @@ Its original D-181 identifier overlaps the independently maintained server log.
   No model calls or processing-policy changes. Merge and send the requested
   explanatory follow-up using the existing verified outbox, retaining its final-day
   and alert deduplication state.
+
+- **F-351 — Activate detailed failure reporting and verify the requested follow-up.**
+  Reviewed the actual 5bb2c99 commit for injection, unsafe links, artifact attribution
+  and credential exposure; no blocking security findings. Merged and pushed it to
+  main. The final reporting-focused run passed all 28 tests after the wording change;
+  the full suite had passed all 344 tests. Sent the requested explanatory follow-up
+  to the existing ClickUp channel as message 80140074135904 (4,799 bytes) through
+  the durable, verified outbox. Verified its content byte-for-byte against channel
+  history and preserved the previous final-day, quota-alert and incident state.
+  A subsequent zforum-notify.service check returned unchanged with no extra message;
+  the timer remains enabled. No model calls, new pull, website deployment or
+  validation/pipeline changes were performed. Citation sorting and Unicode handling
+  remain clearly labeled investigation/improvement suggestions.
