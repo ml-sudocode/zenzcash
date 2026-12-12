@@ -1,10 +1,7 @@
-import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
 import { boundedPrivateFile } from './vm-protocol.mjs';
-import { parseStrictJson } from './strict-json.mjs';
 import { importTimestamp } from './import-time.mjs';
 
-const read=file=>parseStrictJson(boundedPrivateFile(file).toString('utf8'),'Pull report details');
 const positive=n=>{if(!Number.isSafeInteger(n)||n<1)throw new Error('Invalid report post identifier');return n;};
 const time=value=>Date.parse(importTimestamp(value));
 const reference=value=>{
@@ -38,24 +35,6 @@ export const REASON_TEXT=Object.freeze({
   connection:'A service connection timed out or could not be established.',
   unknown:'The recorded error needs inspection of the private diagnostics; its cause is not classified.',
 });
-
-export function attemptReasons(directory, attempts) {
-  const problems=attempts.filter(a=>a.accepted===false||a.status==='failed');
-  if(!problems.length)return [];
-  const reasons=new Set(problems.filter(a=>a.status==='failed').map(a=>diagnosticReason(a.error??'')));
-  const hashes=new Set(problems.filter(a=>a.accepted===false).map(a=>{
-    if(typeof a.request_sha256!=='string'||!(/^[a-f0-9]{64}$/).test(a.request_sha256))throw new Error('Invalid diagnostic request hash');
-    return a.request_sha256;
-  }));
-  const folder=join(directory,'attempts');
-  if(existsSync(folder))for(const name of readdirSync(folder)){
-    if(!/^[\w-]+\.json$/.test(name))throw new Error('Invalid diagnostic artifact name');
-    const record=read(join(folder,name));
-    if(hashes.has(record.request_sha256)&&record.problem!==null)reasons.add(diagnosticReason(record.problem));
-  }
-  if(!reasons.size)reasons.add('unknown');
-  return [...reasons].sort();
-}
 
 export function workerFailure(file) {
   return existsSync(file)?diagnosticReason(boundedPrivateFile(file).toString('utf8')):'unknown';

@@ -9195,3 +9195,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   merge to the host and send one explicitly requested explanatory follow-up in
   the existing ClickUp reporting channel, leaving scheduled deduplication intact.
   No new model calls, forum pull or production website deploy is required.
+
+- **F-350 — Verify per-call explanations and prevention suggestions.**
+  Added task/attempt details, reported tokens, execution-versus-validation outcome,
+  affected post links, observed citation order, nonprinting code points from the
+  actual returned evidence spans, retained partial results and next-retry outcomes.
+  Matched artifacts by job/task/request hash and reported usage; missing or
+  ambiguous matches remain unclassified. Output uses fixed descriptions and
+  strictly parsed identifiers/numbers; raw diagnostic/source/model text is excluded.
+  Removed the older aggregate-only artifact reader so both levels share this
+  attribution. Reports cap topic/call/evidence detail with explicit omission counts
+  while retaining complete usage totals. Suggestions remain labeled proposals.
+
+  Live recorded-data preview explains both citation-order failures and the
+  6-to-3-to-1 post repair sequence, including U+0000 and U+0019 evidence characters.
+  It does not claim to have proven the origin of those corrupted characters.
+  All 344 Node tests passed, including new artifact ambiguity, Unicode range,
+  unsafe-reference, partial-repair, retry-attribution and output-size checks.
+  No model calls or processing-policy changes. Merge and send the requested
+  explanatory follow-up using the existing verified outbox, retaining its final-day
+  and alert deduplication state.

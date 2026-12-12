@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { collectPullReport, parseAttempt, parseQuota, quotaAlerts, renderPullReport } from '../tools/lib/pull-report.mjs';
 import { PullNotifications, clickUpClient } from '../tools/lib/pull-notifications.mjs';
+import { REASON_TEXT } from '../tools/lib/pull-report-details.mjs';
+import { MAX_CALL_DETAILS, MAX_TOPIC_PROBLEMS } from '../tools/lib/pull-call-details.mjs';
 
 const now=Date.parse('2026-12-10T04:00:00.000Z'),run='11111111-1111-1111-1111-111111111111';
 const unknown={format:1,observed_at:null,windows:[]};
@@ -156,7 +158,7 @@ test('stalled work alerts once per unchanged status; login, disk and policy bloc
 
 test('diagnostics explain repairs and link only successfully published newly analyzed posts',t=>{
   const f=fixture(t);mkdirSync(join(f.candidate,'attempts'));
-  write(join(f.candidate,'attempts','summary-1.json'),{request_sha256:'a'.repeat(64),problem:'validation failed: the first cite must be the earliest post making the point PRIVATE'});
+  write(join(f.candidate,'attempts','summary-1.json'),{job:'summary-thread-123-section-1',task:'summary',metrics:{usage:attempt().usage},request_sha256:'a'.repeat(64),problem:'validation failed: the first cite must be the earliest post making the point PRIVATE'});
   const post={key:'123/2',number:2,created_at:'2026-12-10T01:00:00.000Z',hidden:false,raw:'PRIVATE',analysis:{dimensions:{contribution:{score:3}}}};
   write(join(f.candidate,'site.json'),{topic:{id:'thread-123',points:[{cites:['123/2']}],threads:[{id:123,posts:[post]}]},recaps:{3:[],7:[]}});
   write(join(f.candidate,'manifest.json'),{jobs:[],attempts:[attempt({accepted:false}),attempt({job:'marks-123-1-2',task:'marks',accepted_posts:[2]})]});
@@ -169,6 +171,21 @@ test('diagnostics explain repairs and link only successfully published newly ana
   assert.equal(text.includes('PRIVATE'),false);
   const db=new DatabaseSync(join(f.work,'automatic/ledger.sqlite'));db.exec('DELETE FROM receipts');db.close();
   r=f.report();assert.deepEqual(r.samples,[]);assert.match(renderPullReport(r),/The update remains queued; eligible to retry after 2026-12-11 04:00 UTC/);
+});
+
+test('large diagnostic sets bound detail output without removing aggregate totals',t=>{
+  const r=fixture(t).report(),base=r.diagnostics[0],detail=base.details[0];
+  const refs=Array.from({length:4},(_,i)=>({thread:Number.MAX_SAFE_INTEGER-i,post:Number.MAX_SAFE_INTEGER}));
+  const large={...detail,evidence:{citations:[{point:100,order:refs,total:10},{point:101,order:refs,total:10}],affected:[],controls:[]}};
+  for(let count=1;count<=100;count+=7){
+    r.diagnostics=Array.from({length:count},()=>({...base,threads:refs.map(p=>p.thread),reasons:Object.keys(REASON_TEXT),details:[large]}));
+    const text=renderPullReport(r);
+    assert.ok(Buffer.byteLength(text)<40000);
+    assert.equal((text.match(/Summary point 100 listed/g)??[]).length,Math.min(count,MAX_CALL_DETAILS));
+    assert.equal((text.match(/The topic subsequently passed checks/g)??[]).length,Math.min(count,MAX_TOPIC_PROBLEMS));
+    if(count>MAX_CALL_DETAILS)assert.ok(text.includes(`Showing ${MAX_CALL_DETAILS} of ${count} problematic calls; all remain included in the usage totals.`));
+    assert.ok(text.includes('240 reported tokens: 200 input + 40 output.'));
+  }
 });
 
 test('pending send waits for visibility; definitive absence retries after grace period',async t=>{

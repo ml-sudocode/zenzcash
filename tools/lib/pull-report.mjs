@@ -7,7 +7,8 @@ import { summarizeAttempts } from './import-audit.mjs';
 import { AUTOMATIC_POLICY } from './automatic-policy.mjs';
 import { loadProcessingPolicy } from './processing-policy.mjs';
 import { readJsonStrict } from './fsio.mjs';
-import { attemptReasons, workerFailure, postSamples, choosePostSamples, reportStatus, REASON_TEXT } from './pull-report-details.mjs';
+import { workerFailure, postSamples, choosePostSamples, reportStatus, REASON_TEXT } from './pull-report-details.mjs';
+import { explainCalls, renderCall, PREVENTION, MAX_CALL_DETAILS, MAX_TOPIC_PROBLEMS } from './pull-call-details.mjs';
 
 const DAY=86400000;
 export const reportInteger=(n,max=Number.MAX_SAFE_INTEGER)=>{
@@ -100,10 +101,10 @@ export function collectPullReport(work,now,quota) {
       if(!existsSync(path))continue;
       const manifest=read(path),attempts=array(manifest.attempts).map((a,i)=>parseAttempt(a,topic.id,run,i,threads));
       rows.push(...attempts);
-      const bad=manifest.attempts.filter(a=>timestamp(a.started_at)>=midnight&&timestamp(a.started_at)<=through&&(a.accepted===false||a.status==='failed'));
-      if(bad.length)diagnostics.push({topic:topic.id,threads,calls:bad.length,
-        partial:bad.filter(a=>Array.isArray(a.accepted_posts)&&a.accepted_posts.length>0).length,
-        reasons:attemptReasons(join(root,topic.id,'candidate'),bad),published:published.has(run),
+      const details=explainCalls(join(root,topic.id,'candidate'),manifest.attempts,attempts,midnight,through);
+      if(details.length)diagnostics.push({topic:topic.id,threads,calls:details.length,
+        partial:details.filter(a=>a.retained!==null&&a.retained>0).length,details,
+        reasons:[...new Set(details.map(a=>a.reason))].sort(),published:published.has(run),
         retryAt:deferred.find(row=>row.topic===topic.id)?.at??null});
       // Published site files contain full histories and exceed the VM-result size
       // cap. Use the importer's reader, then project only checked sample metadata.
@@ -152,6 +153,8 @@ const date=ms=>new Date(ms).toISOString().replace('T',' ').slice(0,16)+' UTC';
 const links=ids=>ids.slice(0,6).map(id=>`[Thread ${reportInteger(id)}](https://forum.zcashcommunity.com/t/${reportInteger(id)})`).join(', ');
 export function renderPullReport(r,{initial=false,alert=false}={}) {
   const t=r.today,w=r.week,total=t.input_tokens+t.output_tokens;
+  const calls=r.diagnostics.flatMap(d=>d.details.map(detail=>({threads:d.threads,detail})));
+  const reasons=[...new Set(calls.map(c=>c.detail.reason))].sort();
   const text=[`**Forum pull — ${r.day} (UTC)**`,
     initial?'Automatic ClickUp reporting is enabled; reports use no AI calls.':alert?'Subscription usage has crossed a notification threshold.':'Daily pull update.',
     `${r.day!==new Date(r.now).toISOString().slice(0,10)?`Last pull status (${date(r.statusAt)}): `:''}${reportStatus(r,AUTOMATIC_POLICY)}`,
@@ -163,8 +166,15 @@ export function renderPullReport(r,{initial=false,alert=false}={}) {
     `Usage unavailable for ${number(t.unknown_usage)} calls, including running work. Calls counted against the daily allowance: ${number(r.ledger.reserved)} of ${number(AUTOMATIC_POLICY.maxAttempts)}.`,
     `Rolling 7 days, automated pulls: ${number(w.input_tokens+w.output_tokens)} reported tokens; ${number(w.invocations)} attempts, ${number(w.unknown_usage)} with unknown usage.`,
     '', '**Problems and retries**',
-    ...r.diagnostics.map(d=>`${links(d.threads)}: ${number(d.calls)} ${d.calls===1?'call':'calls'} had problems${d.partial?`; ${number(d.partial)} retained valid results for some posts`:''}. ${d.reasons.map(reason=>REASON_TEXT[reason]).join(' ')} ${d.published?'The topic subsequently passed checks and was published.':d.retryAt!==null?`The update remains queued; eligible to retry after ${date(d.retryAt)}.`:'No successful publication is recorded for this update yet.'}`),
+    ...r.diagnostics.slice(0,MAX_TOPIC_PROBLEMS).map(d=>`${links(d.threads)}: ${number(d.calls)} ${d.calls===1?'call':'calls'} had problems${d.partial?`; ${number(d.partial)} retained valid results for some posts`:''}. ${d.reasons.map(reason=>REASON_TEXT[reason]).join(' ')} ${d.published?'The topic subsequently passed checks and was published.':d.retryAt!==null?`The update remains queued; eligible to retry after ${date(d.retryAt)}.`:'No successful publication is recorded for this update yet.'}`),
+    ...(r.diagnostics.length>MAX_TOPIC_PROBLEMS?[`Showing ${MAX_TOPIC_PROBLEMS} of ${number(r.diagnostics.length)} topic problem summaries; all calls remain included in the usage totals.`]:[]),
     ...(r.diagnostics.length?[]:['No AI-call problems recorded for this reporting day.']),
+    ...(calls.length?['', '**Why individual calls had problems**',
+      'Validation retries receive the failed checks and previous output to correct. Each retry is another AI call. Usage totals count each call once; retry references below describe those same calls.',
+      ...calls.slice(0,MAX_CALL_DETAILS).map(c=>`${links(c.threads)} — ${renderCall(c.detail)}`),
+      ...(calls.length>MAX_CALL_DETAILS?[`Showing ${MAX_CALL_DETAILS} of ${number(calls.length)} problematic calls; all remain included in the usage totals.`]:[]),
+      '', '**Ways to reduce repeat failures — suggestions, not changes already made**',
+      ...reasons.map(reason=>PREVENTION[reason])]:[]),
     '', '**Posts to spot-check from the latest publications**',
     ...r.samples.map(p=>`[Thread ${reportInteger(p.thread)}, post ${reportInteger(p.post)} — view on Zenzcash](https://zenzcash.com/#/topic/${p.topic}/post/${p.thread}/${p.post}) · [Original forum post](https://forum.zcashcommunity.com/t/${p.thread}/${p.post}). Posted ${date(p.created)}; published ${date(p.publishedAt)}. ${p.cited?'Cited in the topic summary or recap. ':''}${p.score!==null&&p.score>=2?'Existing analysis rated it as adding information.':'Included for a varied spot-check.'}`),
     ...(r.samples.length?['Selected from newly analyzed, published posts using recency, citations and existing contribution scores; no extra AI calls.']:['No newly analyzed posts available from the latest publications.']),

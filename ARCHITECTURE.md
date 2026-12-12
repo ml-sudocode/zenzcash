@@ -197,6 +197,13 @@ failure counts, spending holds, pending publication receipts, stale worker statu
 and the existing identity holds. These are operational cues, not a security audit.
 Closed diagnostic categories explain citation order, inaccurate quotations,
 connection failures and other blockers without copying raw errors into messages.
+Bounded per-call details show task/attempt number, tokens, partial results and the
+next retry's scope/outcome. A stored result is attributed to a call only when its
+job, task, request hash and usage identify one artifact. Validated citation IDs and
+numeric Unicode code points explain specific evidence failures without reproducing
+source/model prose. Fixed prevention suggestions are proposals, not claims that a
+root cause has been proven or a fix deployed. Missing or ambiguous artifacts are
+explicitly unclassified; unknown usage is not treated as free.
 The latest publication receipts select up to three newly analyzed visible posts
 for spot-checking, prioritizing recent substantive posts cited in summaries and
 diverse topics. Strict post IDs, dates, score ranges and membership checks produce
