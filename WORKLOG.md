@@ -9119,3 +9119,21 @@ Its original D-181 identifier overlaps the independently maintained server log.
   unused-code invalidation and revocation were tested against disposable accounts
   in the release gate. Evidence is private in work/recovery-release/. No forum
   model calls or content publications were started for this release.
+
+- **D-281 — Explain pull outcomes and include published post samples.**
+  The user asks to implement plain-language ClickUp reports, explain the daily
+  topic limit and reporting frequency, and link interesting recently summarized
+  posts for personal spot-checks. Keep the existing spending limits unchanged:
+  20 topics is the initial D-266 workload cap, not a subscription requirement.
+  Replace raw stage labels with outcomes and concrete, fixed-category failure
+  reasons; distinguish transport failures, validation repairs and deferred topics.
+  Avoid date-rollover repeats of stale terminal status. Retain hourly progress,
+  final/failure notices and deduplicated quota alerts, checked every 15 minutes.
+  Include up to three diverse post samples from verified successful publication
+  receipts, prioritizing newly processed recent posts cited in summaries/recaps
+  and existing contribution scores. Use only strictly parsed identifiers, dates,
+  bounded scores and fixed descriptions in outgoing messages; no new AI calls,
+  raw diagnostic text or model/forum prose. Link both site and original posts.
+  Implement/test in staging, merge to the host and verify one real updated ClickUp
+  report. This explicitly authorizes that report in the existing pull-report
+  channel; no production website deployment or new content pull is needed.
