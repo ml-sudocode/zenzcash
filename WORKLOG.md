@@ -9169,3 +9169,15 @@ Its original D-181 identifier overlaps the independently maintained server log.
   stale status with empty new-day totals. All 335 Node tests passed; the final
   reporting-focused suite passed 19 tests. No new model calls or website changes.
   Host activation and one verified ClickUp digest follow this commit.
+
+- **F-349 — Activate and verify the final-digest notifier.**
+  Merged/pushed 471ff58 to main and ran zforum-notify.service successfully.
+  Verified ClickUp message 80140074135648 byte-for-byte against the durable outbox:
+  plain-language daily-limit result, 19 published topics, the deferred quotation
+  validation issue and three site/original post link pairs. Verified all three
+  site posts are visible and analyzed before sending. A second notifier check
+  returned unchanged, confirming no duplicate digest. The 15-minute timer remains
+  enabled for final-state detection and actionable alerts, with no routine progress
+  messages. The 20-topic/100-call budgets remain unchanged. No website deployment,
+  forum post, model invocation or new pull was performed. Commit security review
+  found no blocking injection, credential exposure or unsafe-link issue.
