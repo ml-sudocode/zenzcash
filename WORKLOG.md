@@ -9181,3 +9181,17 @@ Its original D-181 identifier overlaps the independently maintained server log.
   messages. The 20-topic/100-call budgets remain unchanged. No website deployment,
   forum post, model invocation or new pull was performed. Commit security review
   found no blocking injection, credential exposure or unsafe-link issue.
+
+- **D-282 — Explain individual AI-call failures and prevention opportunities.**
+  User requests enough detail in ClickUp reports to understand why calls fail
+  and identify ways to reduce future failures. Add bounded per-call explanations:
+  task, attempt number, reported token usage, validation versus execution failure,
+  affected post links/citation order and nonprinting Unicode code points when
+  recorded, partial results retained and what the next retry did. Distinguish
+  observed symptoms from unproven root causes; include fixed prevention suggestions
+  without weakening validation or changing analysis/spending policy. Preserve the
+  one-final-digest cadence and publish only validated IDs/counts/enums, not raw
+  prompts, model/source prose or private logs. Test against recorded failures,
+  merge to the host and send one explicitly requested explanatory follow-up in
+  the existing ClickUp reporting channel, leaving scheduled deduplication intact.
+  No new model calls, forum pull or production website deploy is required.
