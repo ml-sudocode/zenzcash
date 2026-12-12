@@ -9137,3 +9137,14 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Implement/test in staging, merge to the host and verify one real updated ClickUp
   report. This explicitly authorizes that report in the existing pull-report
   channel; no production website deployment or new content pull is needed.
+
+- **D-281 cadence amendment — One final digest and actionable alerts.**
+  User selects one final digest plus alerts for failures needing attention or low
+  quota. Remove routine progress messages. Keep the lightweight 15-minute status
+  check, emit at most one completion digest per UTC processing day, and preserve
+  deduplicated quota thresholds. Alert immediately for classified login, policy or
+  disk blockers; alert after one hour of persistent other failures or stale active
+  status, once per incident. Automatic retry remains enabled. Include problems
+  and spot-check links in the final digest; suppress stale midnight repeats.
+  The user also requests a short forum announcement draft with the expected
+  completion time and planned work; provide it in chat, without posting to forum.
