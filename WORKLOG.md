@@ -9273,3 +9273,19 @@ Its original D-181 identifier overlaps the independently maintained server log.
   `retain-imported-v1`. The daily timer is enabled; its next run is December 14,
   2026 at 06:00 UTC. No pull was started, no model calls were spent, and no live
   content or existing preparation was rewritten during activation.
+
+- **D-284 — Show imported and latest edited post versions with an analysis warning.**
+  User requests an edited-post marker explaining that analysis was not rerun,
+  plus both the earlier version and latest edit. Retain the original analyzed text
+  as model evidence; capture the latest observed text separately, outside analysis
+  inputs/hashes so edit-only updates still cost no model calls. Label it "latest
+  fetched edit" rather than claiming the author will never edit again. Validate
+  optional edit metadata at build, publication and browser boundaries; remove it
+  when a post is hidden/deleted or reverts to its analyzed wording. Show a persistent
+  post warning, accessible comparison of both versions, citation-preview warning
+  and topic-summary notice. Do not copy raw content into operational reports.
+  Test source retention, repeated edits, reversions, visibility, model-input
+  invariance and rendering/injection boundaries. Build and inspect a real staging
+  preview using the existing application/database and authentication. Production
+  deployment follows the repository's reviewed staging workflow; no model spending
+  or forum write is necessary for development.
