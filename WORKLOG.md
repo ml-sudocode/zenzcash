@@ -9265,3 +9265,11 @@ Its original D-181 identifier overlaps the independently maintained server log.
   preparation and no imported-post edits, so no existing paid work needs discarding.
   Activate by merging to the host checkout used by the daily timer. Publication
   validators and the website require no deployment; no real model calls were made.
+
+- **F-353 — Activate the no-edit-reanalysis policy.**
+  Reviewed ca66ca7 for unsafe source reuse, identity confusion, hidden-content
+  restoration, path handling and credential exposure; no blocking findings.
+  Merged/pushed to main and verified that the timer's host checkout loads
+  `retain-imported-v1`. The daily timer is enabled; its next run is December 14,
+  2026 at 06:00 UTC. No pull was started, no model calls were spent, and no live
+  content or existing preparation was rewritten during activation.
