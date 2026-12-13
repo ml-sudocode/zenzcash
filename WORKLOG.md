@@ -9355,3 +9355,25 @@ Its original D-181 identifier overlaps the independently maintained server log.
   edited-post display remains on its separate staging image/branch. Do not start
   a new pull or spend model calls for release verification. Existing frozen work
   retains its original evidence contract; new preparations use source passages.
+
+- **F-358 — Merge PR 20 and verify the production release.**
+  Merged the self-reviewed PR through GitHub as 2919b38; the merge tree matches
+  the approved branch exactly. GitHub CI on merged main passed (run 49121392888).
+  Clean main deployed through the deployer tmux session and scripts/fly-deploy.
+  The release gate passed 69 Rust and 362 Node tests, builds/Clippy, runtime smoke,
+  warm-cache deployment, browser regression and passkey browser checks. Fly's
+  remote builder succeeded and installed deployment-01M9QWWR67APR9AX9DR3B51EK3
+  on the existing sjc machine. The required startup backup completed at
+  2026-12-13T14:34:45.784Z before serving; Fly health and DNS checks passed.
+
+  Public health returns status ok. Accounts (8), topics (496), posts (17,936),
+  and the complete published-release digest match the pre-deployment baseline.
+  Compared host/production hashes for the import configuration, importer,
+  evidence selection, repair, schema, scan/report modules and central policy;
+  all match. Both daily pull and notifier timers remain enabled, both services
+  last exited successfully, and the notifier has run successfully since merge.
+  Existing frozen work keeps its prior contract; newly prepared jobs use source
+  references. No pull, model call or extra ClickUp message was started for this
+  release. Staging still runs image 5bb660a2d35d with the edited-post display;
+  that feature branch was not merged. Private deployment evidence is retained
+  in work/pr20-release/. Live model-failure reduction remains to be measured.
