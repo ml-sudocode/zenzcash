@@ -1,4 +1,27 @@
 import { RUBRIC_VERSION } from "../site/js/rubric.js";
+import assert from 'node:assert/strict';
+
+export function goodReferenceMarks(item) {
+  const output=goodMarks();output.posts=output.posts.filter(p=>item.job.expected.includes(p.post_number));
+  for(const post of output.posts){
+    post.issue_ids=[];
+    const segments=item.source.threads[0].posts.find(p=>p.id===post.post_ref).segments.filter(s=>s.type==='text');
+    const span=text=>{
+      for(const segment of segments)for(let first=0;first<segment.passages.length;first++)for(let last=first;last<segment.passages.length;last++){
+        const value=segment.passages.slice(first,last+1).map(p=>p.text).join('');
+        if(value.includes(text))return {first:segment.passages[first].id,last:segment.passages[last].id};
+      }
+      assert.fail(`Missing test evidence ${text}`);
+    };
+    for(const claim of post.claims)claim.exact_span=span(claim.exact_span);
+    for(const dimension of Object.values(post.dimensions))dimension.evidence_spans=dimension.evidence_spans.map(span);
+    if(post.tone_peak)post.tone_peak.exact_span=span(post.tone_peak.exact_span);
+    for(const flag of post.flags)flag.exact_span=span(flag.exact_span);
+    for(const note of post.editor_analysis)note.evidence_spans=note.evidence_spans.map(span);
+    for(const change of post.rewrite_changes)change.source_span=span(change.source_span);
+  }
+  return output;
+}
 
 const dimension = (score, rationale, span) => ({ score, confidence: "high", rationale, evidence_spans: [span], null_reason: score === null ? "not_applicable" : null });
 const claim = (id, span, paraphrase, type) => ({ claim_id: id, exact_span: span, paraphrase, type, support_refs: [], assumptions: [], verification_status: "unverified" });

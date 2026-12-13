@@ -15,6 +15,7 @@ export function diagnosticReason(text) {
   if(typeof text!=='string')throw new Error('Invalid report diagnostic');
   if(text.includes('the first cite must be the earliest post making the point'))return 'citation_order';
   if(text.includes('not verbatim authored text'))return 'quotation_mismatch';
+  if(text.includes('unexpected key(s) invalid_evidence_reference'))return 'evidence_reference';
   if(text.includes('validation failed'))return 'validation';
   if(text.includes('session has expired')||text.includes('auth_invalid')||text.includes('renewal_failed'))return 'authentication';
   if(text.includes('Host and production processing policies differ'))return 'policy_mismatch';
@@ -27,6 +28,7 @@ export function diagnosticReason(text) {
 export const REASON_TEXT=Object.freeze({
   citation_order:'A summary cited a later post before the earliest supporting post.',
   quotation_mismatch:'A quoted passage did not exactly match the original post, sometimes because of changed or invisible characters.',
+  evidence_reference:'The model returned an invalid source-passage selection; the affected post was rejected.',
   validation:'The returned content did not meet the required structure or evidence checks.',
   authentication:'A service login expired or could not be renewed.',
   policy_mismatch:'The pull host and production have different processing policies; processing stopped before further spending.',

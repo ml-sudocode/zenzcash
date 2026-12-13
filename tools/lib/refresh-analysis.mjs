@@ -21,11 +21,12 @@ import { SUMMARY_SECTION_POLICY,summarySections,boundedSummarySynthesis,expanded
 import { scheduledPlans } from './scheduled-recap.mjs';
 import { recapPlan } from './recent-recap.mjs';
 import { recapProblems } from '../../site/js/recap.js';
+import { withSourceEvidence,resolveEvidence,evidenceProof,verifiedEvidence } from './source-evidence.mjs';
 
 export const candidateIdentity=(snapshot,jobs,agent,model)=>sha256(JSON.stringify([jobs.map(item=>item.input),agent,model,...(snapshot.recapEditions?[snapshot.recapEditions]:[]),...(snapshot.replyAnalysisSince===undefined?[]:[{replyAnalysisSince:snapshot.replyAnalysisSince}]),...(snapshot.summarySectionPolicy===undefined?[]:[{summarySectionPolicy:snapshot.summarySectionPolicy}])]));
 
 export function frozenJobs(snapshot, prompts, summary = null) {
-  const jobs=baseFrozenJobs(snapshot,prompts,summary);
+  const jobs=baseFrozenJobs(snapshot,prompts,summary).map(item=>withSourceEvidence(item,snapshot.evidencePolicy));
   if (snapshot.recapEditions) jobs.push(...scheduledPlans(snapshot, prompts.recap));
   else if (snapshot.recapThrough !== undefined) {
     const recap = recapPlan(snapshot, prompts.recap);
@@ -95,10 +96,13 @@ function validateRecord(record, item, agent, model, threads) {
     validate(record.output,synthesis.job,threads);
   }else if(record.summary_sections!==undefined)throw new Error(`${item.job.name}: unexpected summary sections`);
   if(item.repairPolicy!==undefined){
-    validateRepairProvenance(record.repair,item.job.expected,item.job.name);
+    validateRepairProvenance(record.repair,item.job.expected,item.job.name,item,record.output);
     const last=record.repair.attempts.at(-1);
     if(!last||record.request_sha256!==last.request_sha256||!isDeepStrictEqual(record.metrics,last.metrics))throw new Error(`${item.job.name}: repair metrics differ from the last attempt`);
   }
+  if(item.job.evidencePolicy!==undefined&&item.repairPolicy===undefined){
+    if(!isDeepStrictEqual(record.evidence?.expected,item.job.expected)||!isDeepStrictEqual(verifiedEvidence(record.evidence,item),record.output))throw new Error(`${item.job.name}: evidence differs from frozen source selection`);
+  }else if(record.evidence!==undefined)throw new Error(`${item.job.name}: unexpected evidence provenance`);
   validate(record.output,item.job,threads);
 }
 function cachedRecord(directory, cacheDirectory, item, agent, model, threads) {
@@ -198,23 +202,26 @@ export async function analyzeCandidate({ directory, cacheDirectory = null, snaps
             else Object.assign(auditAttempt,{status:'failed',accepted:false,...(error.metrics??{}),elapsed_ms:performance.now()-attemptStarted,error:error.message});
             writeJsonAtomic(manifestPath,report);throw error;
           }
-          const {output:rawOutput,...metrics}=result;
+          const {output:transportOutput,...metrics}=result;
+          const rawOutput=resolveEvidence(transportOutput,requested);
           const problems=outputProblems(rawOutput,requested.job,snapshot.threads);
-          const acceptedPosts=repair===null?null:repair.accept(rawOutput,requested.job,prompt,metrics);
+          const proof=requested.job.evidencePolicy===undefined?undefined:evidenceProof(transportOutput,requested);
+          const acceptedPosts=repair===null?null:repair.accept(rawOutput,requested.job,prompt,metrics,proof);
           const output=repair!==null&&repair.remaining.length===0?repair.output:rawOutput;
           record={agent,model,input:item.input,request_sha256:sha256(prompt),task:item.job.task,job:item.job.name,prompt_sha256:item.promptHash,view_sha256:item.viewHash,output,metrics};
+          if(proof!==undefined&&repair===null)record.evidence=proof;
           if(sectionRecords!==null)record.summary_sections={policy:SUMMARY_SECTION_POLICY,records:sectionRecords,merges:mergeRecords,synthesis_input:summaryRequest.input};
           if(repair!==null)record.repair=repair.provenance;
           const problem=problems.length ? `${item.job.name}: validation failed (${problems.length}): ${problems.join("; ")}` : null;
           if(problem===null)validateRecord(record,item,agent,model,snapshot.threads);
-          writeJsonAtomic(join(directory,"attempts",`${item.job.name}-${randomUUID()}.json`),{...record,...(repair===null?{}:{raw_output:rawOutput}),request:prompt,problem});
+          writeJsonAtomic(join(directory,"attempts",`${item.job.name}-${randomUUID()}.json`),{...record,...(repair===null?{}:{raw_output:rawOutput}),...(proof===undefined?{}:{transport_output:transportOutput}),request:prompt,problem});
           Object.assign(auditAttempt,{status:'complete',accepted:problem===null,...(repair===null?{}:{accepted_posts:acceptedPosts}),...metrics,elapsed_ms:performance.now()-attemptStarted});
           writeJsonAtomic(manifestPath,report);
           if(problem===null)break;
           progress(`${item.job.name}: rejected attempt ${attempt+1}: ${problem}`);
           if(attempt===2)throw new Error(problem);
           requested=repair===null?summaryRequest:repair.request();
-          const previous=repair!==null&&Array.isArray(rawOutput?.posts)?{...rawOutput,posts:rawOutput.posts.filter(post=>requested.job.expected.includes(post?.post_number))}:rawOutput;
+          const previous=repair!==null&&Array.isArray(transportOutput?.posts)?{...transportOutput,posts:transportOutput.posts.filter(post=>requested.job.expected.includes(post?.post_number))}:transportOutput;
           prompt=structuredPrompt(requested,{validation_errors:problem,previous_output:previous});
         }
         writeJsonAtomic(path,record);

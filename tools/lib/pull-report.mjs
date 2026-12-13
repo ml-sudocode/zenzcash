@@ -9,6 +9,7 @@ import { loadProcessingPolicy } from './processing-policy.mjs';
 import { readJsonStrict } from './fsio.mjs';
 import { workerFailure, postSamples, choosePostSamples, reportStatus, REASON_TEXT } from './pull-report-details.mjs';
 import { explainCalls, renderCall, PREVENTION, MAX_CALL_DETAILS, MAX_TOPIC_PROBLEMS } from './pull-call-details.mjs';
+import { scanDetails,renderScanDetails } from './pull-scan-details.mjs';
 
 const DAY=86400000;
 export const reportInteger=(n,max=Number.MAX_SAFE_INTEGER)=>{
@@ -118,7 +119,7 @@ export function collectPullReport(work,now,quota) {
       const file=join(root,'source-scan.json');
       if(existsSync(file)){
         const scan=read(file);if(scan.format!=='zforum-source-scan-1')throw new Error('Report scan invalid');
-        scans.push({threads:topics.flatMap(t=>t.threadIds),status:enumeration(scan.status,['running','complete','incomplete','failed']),count:scan.finding_count===null?null:reportInteger(scan.finding_count)});
+        scans.push({run,threads:topics.flatMap(t=>t.threadIds),status:enumeration(scan.status,['running','complete','incomplete','failed']),count:scan.finding_count===null?null:reportInteger(scan.finding_count),details:scanDetails(root,scan,run)});
       }
       const holdFile=join(root,'spending-holds.json');
       if(existsSync(holdFile)){
@@ -173,7 +174,7 @@ export function renderPullReport(r,{initial=false,alert=false}={}) {
       'Validation retries receive the failed checks and previous output to correct. Each retry is another AI call. Usage totals count each call once; retry references below describe those same calls.',
       ...calls.slice(0,MAX_CALL_DETAILS).map(c=>`${links(c.threads)} — ${renderCall(c.detail)}`),
       ...(calls.length>MAX_CALL_DETAILS?[`Showing ${MAX_CALL_DETAILS} of ${number(calls.length)} problematic calls; all remain included in the usage totals.`]:[]),
-      '', '**Ways to reduce repeat failures — suggestions, not changes already made**',
+      '', '**Failure prevention — current behavior and suggested next steps**',
       ...reasons.map(reason=>PREVENTION[reason])]:[]),
     '', '**Posts to spot-check from the latest publications**',
     ...r.samples.map(p=>`[Thread ${reportInteger(p.thread)}, post ${reportInteger(p.post)} — view on Zenzcash](https://zenzcash.com/#/topic/${p.topic}/post/${p.thread}/${p.post}) · [Original forum post](https://forum.zcashcommunity.com/t/${p.thread}/${p.post}). Posted ${date(p.created)}; published ${date(p.publishedAt)}. ${p.cited?'Cited in the topic summary or recap. ':''}${p.score!==null&&p.score>=2?'Existing analysis rated it as adding information.':'Included for a varied spot-check.'}`),
@@ -193,7 +194,7 @@ export function renderPullReport(r,{initial=false,alert=false}={}) {
   text.push('', '**Security and development review**');
   const findings=r.scans.reduce((n,s)=>n+(s.count??0),0),incomplete=r.scans.filter(s=>s.status!=='complete').length;
   if(findings)text.push(`${number(findings)} suspicious-pattern scan findings across this reporting day's active imports. These are review cues, not confirmed attacks; benign discussions can match. Automatic publication does not wait for human review.`);
-  for(const scan of r.scans.filter(s=>s.count>0).slice(0,5))text.push(`${links(scan.threads)}: ${number(scan.count)} scan findings.`);
+  text.push(...renderScanDetails(r.scans));
   if(incomplete)text.push(`${number(incomplete)} source scans incomplete or running; inspect before diagnosing a security issue.`);
   if(t.rejected||t.failed)text.push('AI-call problems are explained above. Partially valid results are retained; rejected content must pass validation before publication.');
   if(r.holds)text.push(`${number(r.holds)} active spending holds. Accepted work is retained; additional work is deferred under the automatic budget policy.`);

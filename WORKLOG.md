@@ -9273,3 +9273,85 @@ Its original D-181 identifier overlaps the independently maintained server log.
   `retain-imported-v1`. The daily timer is enabled; its next run is December 14,
   2026 at 06:00 UTC. No pull was started, no model calls were spent, and no live
   content or existing preparation was rewritten during activation.
+
+- **D-285 — Use source references for evidence and explain scan findings.**
+  User requests implementation of the quotation reliability suggestion and easier
+  inspection of suspicious-pattern findings. The edited-post UI stays on staging
+  at the user's explicit request; its branch is feat/edited-post-versions, head
+  8104531, and is not part of this change. New work starts from current main.
+  For newly frozen reply jobs, present deterministic numbered authored passages
+  and require evidence references instead of model-transcribed quotation strings.
+  Resolve only valid references into exact frozen source text before existing
+  validation, retaining original model output and verifiable derivation evidence.
+  Preserve historical jobs, paid partial results, retry limits and canonical
+  quotation checks; do not repair rejected quotes or invent source evidence.
+  Test Unicode transport and reference selection offline, including partial repair,
+  cache/replay, malformed references, hidden and quoted source exclusions. Do not
+  claim measured live failure reduction before future pulls establish it.
+
+  Extend the existing ClickUp digest with fixed scan-rule explanations, unique
+  affected-post counts and numeric post links, distinguishing duplicate scan
+  matches from separate posts and heuristic cues from proven attacks. Bind details
+  to the exact scan report; never copy raw excerpts or arbitrary diagnostics into
+  automated messages. Provide a private human-readable local review of exact
+  findings for closer inspection. Preserve notification cadence and policy; no
+  extra paid model calls or unsolicited messages for development verification.
+
+- **D-286 — Correct fresh-checkout automation test setup.**
+  User reports daily GitHub CI failure emails. Run 49090047403 shows five
+  automation integration scenarios failing at mkdtemp because ignored work/ is
+  absent on a fresh runner, with 344 other Node tests passing and Rust gates green.
+  The local checkout masked this missing fixture setup. Create the required test
+  parent explicitly and verify in a fresh checkout without copying work/. Keep
+  all recovery/publication assertions. This test also needs its simulated model
+  output updated for D-285's new reference contract; do not bypass that contract.
+
+- **F-356 — Verify deterministic evidence selection and recovery offline.**
+  Added source-passages-v1 for new frozen imports, closed numeric reference schemas,
+  exact source copying and replay-checked raw-selection provenance. Invalid
+  references reject their post while partial repair retains valid results; old
+  jobs keep their original contract. Generated Unicode and all contiguous-range
+  checks cover splitting, byte preservation, boundaries and the evidence length
+  cap. Simulated VM transport and complete importer/publication recovery tests
+  pass without model calls. All 357 Node tests passed. Initial new-test fixture
+  defects and the old simulated model contract were reported before correction;
+  canonical validators, assertions, attempt limits and source policy stayed intact.
+  The automation fixture now creates work/ explicitly, addressing the observed
+  GitHub ENOENT; fresh-checkout verification follows the commit. Live failure-rate
+  improvement remains unmeasured, and activation/publication has not occurred.
+
+- **F-357 — Verify grouped scan reports and fresh-checkout CI setup.**
+  Added digest categories, fixed explanations, unique-post counts and up to six
+  grouped post/category links while retaining complete match totals. Report details
+  require the exact scan hash/identity and strictly parsed numeric IDs and rule
+  enums. Raw text remains excluded from ClickUp; the existing final-digest/alert
+  cadence is unchanged. Flagged scans also write a readable private text companion
+  with per-post excerpts and offsets. Invalid evidence selections have a separate
+  failure explanation, and prevention notes distinguish implemented new-job
+  behavior from further suggestions and legacy frozen jobs.
+
+  Live December 13 data projects 20 scan matches to four posts in three imports:
+  four credential/tool-language matches and 16 control/formatting matches. Saved
+  digest and human review previews under staging work/notifications; no message was
+  sent. Full scripts/check.sh passed 69 Rust and 362 Node tests, builds and Clippy;
+  scripts/build-auth.sh passed. A fresh clone with no work/ directory passed all
+  13 automation tests, using the already-built Rust binary. The first fresh-clone
+  trial under tmpfs hit the unchanged 8 GiB preparation-space requirement; moving
+  the unchanged checkout to the main disk passed. No live model calls, production
+  data changes or activation. The edited-post UI remains on its separate staging
+  branch/image as requested. Review and push this branch for GitHub CI verification.
+
+- **D-287 — Merge and deploy PR 20 after self-review.**
+  In response to the request to merge and deploy PR 20, the user approves:
+  "yes you can merge it after reviewing it yourself". Reviewed the complete code
+  and tests at 79f66dc, including authored-source ownership, numeric reference
+  validation, partial repair/replay provenance, report hash binding, typed links,
+  exclusion of arbitrary source text from ClickUp, and fresh-checkout CI setup.
+  No blocking findings. GitHub run 49094080857 passed the complete CI gate on
+  that head; this entry changes documentation only. Merge PR 20, deploy clean
+  main through deployer with the existing release gate and startup backup, and
+  verify production health, unchanged published content/accounts, matching host
+  and production importer code, and enabled daily pull/notifier timers. The
+  edited-post display remains on its separate staging image/branch. Do not start
+  a new pull or spend model calls for release verification. Existing frozen work
+  retains its original evidence contract; new preparations use source passages.

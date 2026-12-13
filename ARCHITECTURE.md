@@ -101,6 +101,19 @@ requested concurrency. Each job receives a closed output schema; canonical
 importer validation still checks references, evidence, target coverage and
 provenance. Historical outputs remain reusable without model calls.
 
+New imports freeze `source-passages-v1` for reply evidence. Authored text is split
+deterministically into numbered passages of at most 600 UTF-16 code units, using
+explicit sentence/newline boundaries without splitting surrogate pairs. Each
+evidence field in the model transport selects an inclusive `{first,last}` range
+within one authored segment of its own post. Code copies those original characters
+before the unchanged canonical validators run; quoted and hidden text cannot be
+selected. Invalid references reject the affected post, preserving other valid
+batch results. Raw selections remain in private attempt/repair provenance, and
+replay rederives the accepted text from the frozen source. Existing frozen jobs
+retain their original quotation contract and accepted results. This reduces the
+need for model transcription; it does not prove evidence is relevant or that a
+future call will succeed. No quotation normalization or guessed correction occurs.
+
 The runner requires the dedicated ChatGPT subscription in `/etc/sandvm/codex`.
 It invokes the host-only `sandvm-auth refresh` helper before each job; the helper
 uses Codex's account RPC and creates no model turn. The guest receives only the
@@ -201,14 +214,26 @@ Old quota observations and passed reset times are labeled, not extrapolated.
 Security/development review includes numeric source-scan findings, rejection and
 failure counts, spending holds, pending publication receipts, stale worker status
 and the existing identity holds. These are operational cues, not a security audit.
+Scan details are bound to the scan's exact report hash and identity, then projected
+to numeric thread/post IDs, counts and five fixed rule categories. The digest
+distinguishes total matches from unique posts, groups duplicate source/analysis
+matches and links to the current forum post. It shows up to six post/category
+groups and complete category totals. Raw excerpts and arbitrary rule explanations
+never enter the message. Each flagged scan also writes a private human-readable
+`suspicious-content-review.txt` beside the authoritative JSON, grouped by post
+with fixed explanations, escaped control characters and field offsets. The text
+file is a convenience view, not publication authorization. Scanner feedback can
+identify a post/category as ordinary discussion, suspicious instructions or unclear;
+these labels are review judgments, and scanner matches do not spend model calls.
 Closed diagnostic categories explain citation order, inaccurate quotations,
 connection failures and other blockers without copying raw errors into messages.
 Bounded per-call details show task/attempt number, tokens, partial results and the
 next retry's scope/outcome. A stored result is attributed to a call only when its
 job, task, request hash and usage identify one artifact. Validated citation IDs and
 numeric Unicode code points explain specific evidence failures without reproducing
-source/model prose. Fixed prevention suggestions are proposals, not claims that a
-root cause has been proven or a fix deployed. Missing or ambiguous artifacts are
+source/model prose. Prevention notes distinguish the source-passage behavior of
+new frozen jobs from further suggestions; historical failures do not establish
+where quotation corruption originated. Missing or ambiguous artifacts are
 explicitly unclassified; unknown usage is not treated as free.
 The latest publication receipts select up to three newly analyzed visible posts
 for spot-checking, prioritizing recent substantive posts cited in summaries and

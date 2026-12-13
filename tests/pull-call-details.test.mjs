@@ -48,6 +48,17 @@ test('runtime failure is separate from returned-invalid output and unknown usage
   assert.match(text,/No later attempt is recorded/);assert.equal(text.includes('PRIVATE'),false);
 });
 
+test('invalid passage selections get a distinct explanation and checked affected-post links',t=>{
+  const raw=[attempt({job:'marks-123-1-2',task:'marks',requested_posts:[1,2],accepted_posts:[1]})],f=fixture(t,raw);
+  const record=artifact(raw[0],'marks: validation failed: posts[1] (#2): unexpected key(s) invalid_evidence_reference',
+    {posts:[{post_number:1},{post_number:2,invalid_evidence_reference:true}]});
+  f.write('reference',record);
+  const [d]=f.read();assert.equal(d.reason,'evidence_reference');assert.deepEqual(d.evidence,{citations:[],affected:[2],controls:[]});
+  assert.match(renderCall(d),/invalid source-passage selection/);assert.match(renderCall(d),/https:\/\/forum.zcashcommunity.com\/t\/123\/2/);
+  assert.throws(()=>validationEvidence(record,{requested:[1]},[123]),{message:'Diagnostic post differs from requested output'});
+  for(const number of ['2',0,1.5,null,Infinity])assert.throws(()=>validationEvidence({...record,output:{posts:[{post_number:number,invalid_evidence_reference:true}]}},{requested:[2]},[123]),{message:'Invalid call detail integer'});
+});
+
 test('ambiguous artifacts and missing artifacts do not invent per-call evidence',t=>{
   const raw=[attempt()],f=fixture(t,raw);assert.equal(f.read()[0].reason,'unknown');
   const record=artifact(raw[0],'validation failed: points[0].cites: the first cite must be the earliest post making the point',{points:[{cites:['123/2','123/1']}]});
@@ -85,4 +96,5 @@ test('prevention suggestions remain proposals and preserve validation',()=>{
   assert.match(PREVENTION.citation_order,/sort valid citations in code/);assert.match(PREVENTION.citation_order,/would not add or invent evidence/);
   assert.match(PREVENTION.quotation_mismatch,/does not establish where the corruption originated/);
   assert.match(PREVENTION.quotation_mismatch,/Do not silently rewrite/);
+  assert.match(PREVENTION.quotation_mismatch,/Older frozen jobs keep their previous quotation contract/);
 });
