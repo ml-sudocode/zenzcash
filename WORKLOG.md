@@ -9228,3 +9228,18 @@ Its original D-181 identifier overlaps the independently maintained server log.
   the timer remains enabled. No model calls, new pull, website deployment or
   validation/pipeline changes were performed. Citation sorting and Unicode handling
   remain clearly labeled investigation/improvement suggestions.
+
+- **D-283 — Do not reanalyze later edits to imported posts.**
+  User requests a policy against reanalyzing edited posts. Default implementation
+  retains the previously imported visible wording and matching accepted analysis;
+  new posts continue through analysis, and current hiding/deletion remains effective.
+  A preference question offered importing edits without analysis as the alternative;
+  the stated recommended default is used pending any correction. Freeze this policy
+  in new import settings and apply it before source hashing and job planning so
+  edit-only changes do not invalidate summaries or reply results. Preserve identity
+  checks, evidence validation, provenance and immutable historical artifacts.
+  Inspect queued preparations for old-policy edited sources and ensure those cannot
+  schedule reanalysis under the new standing policy. Test locally without model
+  spending, activate the host pipeline, and deploy only if production validation
+  requires matching code. Today's recorded quotation mismatches do not establish
+  live edits as their cause: validation uses frozen inputs.
