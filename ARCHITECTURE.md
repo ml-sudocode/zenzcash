@@ -101,6 +101,19 @@ requested concurrency. Each job receives a closed output schema; canonical
 importer validation still checks references, evidence, target coverage and
 provenance. Historical outputs remain reusable without model calls.
 
+New imports freeze `source-passages-v1` for reply evidence. Authored text is split
+deterministically into numbered passages of at most 600 UTF-16 code units, using
+explicit sentence/newline boundaries without splitting surrogate pairs. Each
+evidence field in the model transport selects an inclusive `{first,last}` range
+within one authored segment of its own post. Code copies those original characters
+before the unchanged canonical validators run; quoted and hidden text cannot be
+selected. Invalid references reject the affected post, preserving other valid
+batch results. Raw selections remain in private attempt/repair provenance, and
+replay rederives the accepted text from the frozen source. Existing frozen jobs
+retain their original quotation contract and accepted results. This reduces the
+need for model transcription; it does not prove evidence is relevant or that a
+future call will succeed. No quotation normalization or guessed correction occurs.
+
 The runner requires the dedicated ChatGPT subscription in `/etc/sandvm/codex`.
 It invokes the host-only `sandvm-auth refresh` helper before each job; the helper
 uses Codex's account RPC and creates no model turn. The guest receives only the

@@ -144,6 +144,7 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
           checkpoint: async value => { writeJsonAtomic(join(topicDirectory,"fetch-progress.json"),value); if (value.cursor) progress(`  ${topic.id}: ${value.cursor.fetched}/${value.cursor.total} source posts fetched`); },
         });
         snapshot.modelInputFormat=MODEL_INPUT_FORMAT;
+        if(settings.evidencePolicy!==undefined)snapshot.evidencePolicy=settings.evidencePolicy;
         if (settings.prompts.recap !== undefined) {
           snapshot.recapThrough = snapshot.pulls.map(pull => pull.pulled_at).sort((a,b) => Date.parse(a)-Date.parse(b))[0];
         }

@@ -9305,3 +9305,17 @@ Its original D-181 identifier overlaps the independently maintained server log.
   parent explicitly and verify in a fresh checkout without copying work/. Keep
   all recovery/publication assertions. This test also needs its simulated model
   output updated for D-285's new reference contract; do not bypass that contract.
+
+- **F-356 — Verify deterministic evidence selection and recovery offline.**
+  Added source-passages-v1 for new frozen imports, closed numeric reference schemas,
+  exact source copying and replay-checked raw-selection provenance. Invalid
+  references reject their post while partial repair retains valid results; old
+  jobs keep their original contract. Generated Unicode and all contiguous-range
+  checks cover splitting, byte preservation, boundaries and the evidence length
+  cap. Simulated VM transport and complete importer/publication recovery tests
+  pass without model calls. All 357 Node tests passed. Initial new-test fixture
+  defects and the old simulated model contract were reported before correction;
+  canonical validators, assertions, attempt limits and source policy stayed intact.
+  The automation fixture now creates work/ explicitly, addressing the observed
+  GitHub ENOENT; fresh-checkout verification follows the commit. Live failure-rate
+  improvement remains unmeasured, and activation/publication has not occurred.
