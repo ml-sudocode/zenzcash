@@ -140,7 +140,7 @@ export async function runImport({ stage = "fetch", since, thread, maxCalls = 0, 
         snapshot = readJsonStrict(snapshotPath);
         if (snapshot.topic !== topic.id || snapshot.source_sha256 !== sha256(JSON.stringify(snapshot.threads))) throw new Error(`Frozen snapshot mismatch: ${topic.id}`);
       } else {
-        snapshot = await fetchSnapshot({get,profile,previous:before,topic,history:state.selection?.choices.find(choice=>choice.id===topic.id).history,retainForumIds:true,clock,
+        snapshot = await fetchSnapshot({get,profile,previous:before,topic,history:state.selection?.choices.find(choice=>choice.id===topic.id).history,postEditPolicy:settings.postEditPolicy,retainForumIds:true,clock,
           checkpoint: async value => { writeJsonAtomic(join(topicDirectory,"fetch-progress.json"),value); if (value.cursor) progress(`  ${topic.id}: ${value.cursor.fetched}/${value.cursor.total} source posts fetched`); },
         });
         snapshot.modelInputFormat=MODEL_INPUT_FORMAT;

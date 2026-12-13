@@ -69,7 +69,7 @@ export async function automaticPull({directory=join(WORK_DIR,'automatic'),root=j
       if(!automaticSelection(review,baselineStore,()=>0).length){ledger.remove(queued.id);continue;}
       if(!ledger.reserveTopic(queued.id))continue;
       let preparation=preparations.get(queued.id);
-      if(preparation&&(preparation.baseline!==candidate.baseline_release||preparation.cutoff!==baselineStore.cutoff())){
+      if(preparation&&(preparation.edited||preparation.baseline!==candidate.baseline_release||preparation.cutoff!==baselineStore.cutoff())){
         discardAutomaticDraft(directory,preparation);preparation=undefined;
       }
       const location=preparation??{cycle,slot},topicRoot=automaticTopicRoot(directory,location);

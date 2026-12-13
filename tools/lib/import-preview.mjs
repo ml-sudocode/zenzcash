@@ -10,6 +10,7 @@ import { threadReviewPacket } from './thread-review.mjs';
 import { scanReview,scanNotice } from './content-review.mjs';
 import { importReviewInput } from './import-review.mjs';
 import { datedReplies } from './reply-window.mjs';
+import { POST_EDIT_POLICY } from './post-edit-policy.mjs';
 
 export function importSnapshot(directory, topic) {
   const snapshot = readJsonStrict(join(directory,topic.id,"snapshot.json"));
@@ -45,7 +46,7 @@ export function writeImportPreview(state, root, progress) {
     };
   });
   const report = { source_label:'untrusted_forum_content',instructions:REVIEW_INSTRUCTIONS,run:state.id,scope_thread:state.scope_thread,...(state.selection===undefined?{}:{selection:state.selection}),since:state.since,until:state.until,status:state.status,new_threads:state.review?threadReviewPacket(state.review):null,
-    note:`Prompt sizes are characters, not token estimates. accepted-reply means an unchanged published reply is retained with its original provenance and no model call. ${state.settings.summaryReusePolicy===undefined?'This frozen run generates a fresh full-discussion summary per topic.':'accepted-summary means an unchanged published summary is retained with its original provenance and no model call; changed topics get a fresh full-discussion summary.'} New/edited replies use bounded context independent of summary questions. depends-on-summary applies to legacy runs only. Hidden/deleted observations stay in the private draft. Only explicit publish changes public content and visibility.`,topics };
+    note:`Prompt sizes are characters, not token estimates. accepted-reply means an unchanged published reply is retained with its original provenance and no model call. ${state.settings.summaryReusePolicy===undefined?'This frozen run generates a fresh full-discussion summary per topic.':'accepted-summary means an unchanged published summary is retained with its original provenance and no model call; changed topics get a fresh full-discussion summary.'} ${state.settings.postEditPolicy===POST_EDIT_POLICY?'Later edits retain the imported wording and its analysis; new or previously unassessed posts use bounded context.':'New/edited replies use bounded context independent of summary questions.'} depends-on-summary applies to legacy runs only. Hidden/deleted observations stay in the private draft. Only explicit publish changes public content and visibility.`,topics };
   writeReviewJson(join(directory,"preview.json"),report);
   const scan=scanReview(directory,importReviewInput(state,root));
   const lines = [`Import preview ${state.id}`,`Scope: ${state.selection!==undefined?`${state.selection.choices.length} selected topics (no full-coverage advancement)`:state.scope_thread === null ? "full update" : `thread ${state.scope_thread} (no full-coverage advancement)`}`,

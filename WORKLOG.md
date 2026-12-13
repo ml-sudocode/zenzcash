@@ -9243,3 +9243,25 @@ Its original D-181 identifier overlaps the independently maintained server log.
   spending, activate the host pipeline, and deploy only if production validation
   requires matching code. Today's recorded quotation mismatches do not establish
   live edits as their cause: validation uses frozen inputs.
+
+- **F-352 — Verify retained post versions before analysis planning.**
+  Added the frozen `retain-imported-v1` setting to the import configuration and a
+  shared source-version policy before source hashes are computed. Visible imported
+  posts retain raw/authored text, segments and reply relationship; current visibility
+  wins, new/restored posts remain eligible and conflicting post identity fails.
+  Existing reply/summary reuse and exact-evidence validation stay unchanged. The
+  import preview describes the retained-version policy. Historical frozen runs keep
+  their original semantics; automatic recovery detects old preparations containing
+  edits and refetches them rather than resuming edited-post analysis. Historical
+  artifacts/usage remain available, and unaffected paid preparations still resume.
+
+  Integration coverage verifies zero new model jobs for edit-only pulls, unchanged
+  analysis/provenance, new-post analysis, hiding/removal, summary invalidation for
+  genuine source changes and prepared transfer/publication. All 349 Node tests
+  passed; the subsequently added recovery test and affected automation suite passed
+  all 18 tests. Two test-fixture setup failures (undefined settings serialized away,
+  missing database migration) were reported before correcting the fixtures; no
+  production checks were weakened. Read-only inspection found one current queued
+  preparation and no imported-post edits, so no existing paid work needs discarding.
+  Activate by merging to the host checkout used by the daily timer. Publication
+  validators and the website require no deployment; no real model calls were made.

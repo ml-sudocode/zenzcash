@@ -4,12 +4,15 @@ import { accountProfile } from "./forum-client.mjs";
 import { sha256 } from "./jobs.mjs";
 import { assertLocalPreparation } from "./preparation-boundary.mjs";
 import { selectedPostStream } from './source-coverage.mjs';
-export async function fetchSnapshot({ get, previous, checkpoint, profile = username=>accountProfile(get,username), topic = TOPIC, history, clock = () => new Date().toISOString(), retainForumIds = false }) {
+import { checkPostEditPolicy, retainedPostVersion } from './post-edit-policy.mjs';
+export async function fetchSnapshot({ get, previous, checkpoint, profile = username=>accountProfile(get,username), topic = TOPIC, history, postEditPolicy, clock = () => new Date().toISOString(), retainForumIds = false }) {
   assertLocalPreparation();
+  checkPostEditPolicy(postEditPolicy);
   const threads = [], pulls = [];
   for (const id of topic.threadIds) {
     const result = await get(`/t/${id}.json?include_raw=true`);
     const old = previous.threads.find((thread) => thread.id === id);
+    const oldPosts=new Map((old?.posts??[]).map(post=>[post.number,post]));
     if (result.unavailable) {
       if (!old) throw new Error(`thread ${id} is unavailable and has no previous metadata`);
       threads.push({ ...old, posts: old.posts.map((post) => ({ ...post, hidden: true, raw: null, own_text: null, segments: null })) });
@@ -22,7 +25,7 @@ export async function fetchSnapshot({ get, previous, checkpoint, profile = usern
     if (available.length > 10000 || new Set(available).size !== available.length || available.some((key) => !Number.isSafeInteger(key) || key <= 0)) throw new Error(`thread ${id}: invalid or oversized post-id stream (${available.length})`);
     const {stream,coverage}=selectedPostStream(available,old,history,id);
     const records = new Map();
-    // Re-fetch every batch, including older posts. Creation timestamps cannot detect edits.
+    // Re-fetch older posts to honor hiding/deletion even when text edits are ignored.
     for (let offset = 0; offset < stream.length; offset += 20) {
       const ids = stream.slice(offset, offset + 20);
       const query = new URLSearchParams({ include_raw: "true" }); for (const key of ids) query.append("post_ids[]", String(key));
@@ -35,7 +38,7 @@ export async function fetchSnapshot({ get, previous, checkpoint, profile = usern
         if (raw.hidden === true || raw.deleted_at) { normalized.hidden = true; delete normalized.raw; }
         const post = parsePost(normalized, id);
         if (retainForumIds) post.forum_id = raw.id;
-        records.set(raw.id, post);
+        records.set(raw.id, retainedPostVersion(post,oldPosts.get(post.number),postEditPolicy));
       }
       if (ids.some((key) => !records.has(key))) throw new Error(`thread ${id}: missing post in requested batch; retry the pull`);
       await checkpoint({ threads, pulls, cursor: { thread: id, fetched: records.size, total: stream.length } });

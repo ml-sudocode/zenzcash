@@ -60,7 +60,13 @@ full-poll checkpoint and the reader's search or interest filters.
    without an individual assessment. Newly imported topics use a six-calendar-month
    cutoff for individual assessments; older originals still inform the summary.
    The cutoff is frozen with the import and retained on subsequent pulls. Existing
-   accepted assessments remain available.
+   accepted assessments remain available. New pulls use `retain-imported-v1`: later
+   edits to visible imported posts retain their earlier wording, reply relationship
+   and matching assessments. Edit-only changes therefore do not trigger new reply
+   analysis or invalidate an otherwise reusable summary. New posts are imported
+   normally; hidden/deleted posts remain unavailable. Post identity changes fail
+   explicitly. Old queued preparations containing edits are refetched under this
+   policy; their historical artifacts and usage records remain intact.
 3. **Validate and publish.** The tools check output structure, source references
    and quoted evidence. Accepted results retain their model and prompt provenance
    and can be reused. Automation takes a production backup, stages the prepared

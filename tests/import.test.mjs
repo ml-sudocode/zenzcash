@@ -27,6 +27,7 @@ import { readDownloadSelection } from '../tools/lib/download-selection.mjs';
 import { historicalAttempts } from '../tools/lib/import-audit.mjs';
 import { releaseSpendingHold } from '../tools/lib/spending-guard.mjs';
 import { updateProcessingPolicy } from '../tools/lib/processing-policy.mjs';
+import { POST_EDIT_POLICY } from '../tools/lib/post-edit-policy.mjs';
 
 function harness({reviews=false}={}) {
   const root=mkdtempSync(join(tmpdir(),"zforum-import-")),path=join(root,"db.sqlite");
@@ -569,13 +570,13 @@ test("optimized imports summarize afresh, preserve accepted replies, and analyze
   } finally {h.close();}
 });
 
-test('future pulls reuse checked summaries only for unchanged source and matching prompts',async()=>{
+for(const postEditPolicy of [undefined,POST_EDIT_POLICY])test(`future pulls reuse checked summaries only for unchanged source and matching prompts (${postEditPolicy??'historical edit processing'})`,async()=>{
   const h=harness();let round=0,release=0;
   const scenarios=[
     {count:3,expected:['summary-thread-7','marks-7-1-3']},
     {count:3,profile:true,expected:[]},
     {count:4,expected:['summary-thread-7','marks-7-4-4']},
-    {count:4,edit:true,expected:['summary-thread-7','marks-7-2-2']},
+    {count:4,edit:true,expected:postEditPolicy===POST_EDIT_POLICY?[]:['summary-thread-7','marks-7-2-2']},
     {count:4,edit:true,hidden:true,expected:['summary-thread-7']},
     {count:4,edit:true,removed:true,expected:['summary-thread-7']},
     {count:4,edit:true,removed:true,title:'Renamed',expected:['summary-thread-7']},
@@ -586,7 +587,7 @@ test('future pulls reuse checked summaries only for unchanged source and matchin
     let previous=null;
     for(const scenario of scenarios) {
       const m=miniOptions(h,1,scenario.count),date=new Date(Date.parse(end)+(round++)*86400000).toISOString();
-      const options={...m.options,clock:()=>date,settings:{...m.options.settings,analysisPolicy:REPLY_ANALYSIS_POLICY,summaryReusePolicy:SUMMARY_REUSE_POLICY,batchRepairPolicy:BATCH_REPAIR_POLICY,
+      const options={...m.options,clock:()=>date,settings:{...m.options.settings,...(postEditPolicy===undefined?{}:{postEditPolicy}),analysisPolicy:REPLY_ANALYSIS_POLICY,summaryReusePolicy:SUMMARY_REUSE_POLICY,batchRepairPolicy:BATCH_REPAIR_POLICY,
         prompts:{...m.options.settings.prompts,summary:scenario.summaryPrompt??settings.prompts.summary}},
         get:async path=>{
           const result=await m.options.get(path);
@@ -618,6 +619,13 @@ test('future pulls reuse checked summaries only for unchanged source and matchin
       const directory=join(h.root,state.id,'thread-7','candidate'),data=readJsonStrict(join(directory,'site.json'));
       const audit=readJsonStrict(join(h.root,state.id,'audit.json'));
       assert.equal(audit.savings.retained_summaries,scenario.expected.length===0?1:0);
+      if(postEditPolicy===POST_EDIT_POLICY&&scenario.edit&&!scenario.hidden&&!scenario.removed){
+        const post=data.topic.threads[0].posts.find(p=>p.number===2),old=previous.topic.threads[0].posts.find(p=>p.number===2);
+        assert.equal(post.raw,old.raw);
+        assert.deepEqual(post.analysis,old.analysis);
+        assert.deepEqual(post.analysis_run,old.analysis_run);
+        assert.deepEqual(state.topics[0].changes,{added:[],changed:[],unavailable:[]});
+      }
       if(scenario.expected.length===0) {
         assert.deepEqual(data.topic.overview,previous.topic.overview);
         assert.deepEqual(data.analysis_runs.find(r=>r.job==='summary-thread-7'),previous.analysis_runs.find(r=>r.job==='summary-thread-7'));
@@ -657,7 +665,7 @@ test('profile requests are shared across topics and counted separately from cach
 
 test("prepared optimized import stages without models, network, personal replacement or cutoff advancement",async()=>{
   const draft=harness(),production=harness(),m=miniOptions(draft,1,2);
-  const options={...m.options,settings:{...m.options.settings,analysisPolicy:REPLY_ANALYSIS_POLICY},modelRun:async args=>{
+  const options={...m.options,settings:{...m.options.settings,postEditPolicy:POST_EDIT_POLICY,analysisPolicy:REPLY_ANALYSIS_POLICY},modelRun:async args=>{
     const result=await m.options.modelRun(args);if(result.output.task==='marks')result.output.posts.forEach(post=>{post.issue_ids=[];});return result;
   }};
   try {

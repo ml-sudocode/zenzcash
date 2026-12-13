@@ -1,6 +1,7 @@
 {
   "model": "gpt-6.1-sol",
   "analysisPolicy": "reply-reuse-v1",
+  "postEditPolicy": "retain-imported-v1",
   "summaryReusePolicy": "unchanged-source-v1",
   "batchRepairPolicy": "invalid-posts-v1",
   "newTopicReplyAnalysisPolicy": "new-topics-six-months-v1",

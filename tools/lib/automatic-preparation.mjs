@@ -4,6 +4,7 @@ import { ImportStore } from './import-store.mjs';
 import { readJsonStrict } from './fsio.mjs';
 import { importTimestamp } from './import-time.mjs';
 import { AUTOMATIC_POLICY } from './automatic-policy.mjs';
+import { checkPostEditPolicy, hasImportedPostEdits, POST_EDIT_POLICY } from './post-edit-policy.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export function automaticTopicRoot(directory,{cycle,slot}) {
@@ -38,7 +39,11 @@ export function automaticPreparations(directory,root,ledger) {
         if(!ledger.has(topic.id))continue;
         const until=importTimestamp(state.until),old=result.get(topic.id);
         if(old&&old.until<=until)continue;
-        result.set(topic.id,{...location,until,baseline:topic.baseline_release,cutoff:store.cutoff()});
+        const topicDirectory=join(root,state.id,topic.id);
+        checkPostEditPolicy(state.settings.postEditPolicy);
+        const edited=state.settings.postEditPolicy!==POST_EDIT_POLICY&&hasImportedPostEdits(
+          readJsonStrict(join(topicDirectory,'snapshot.json')),readJsonStrict(join(topicDirectory,'before.json')));
+        result.set(topic.id,{...location,until,baseline:topic.baseline_release,cutoff:store.cutoff(),edited});
       }finally{store.close();}
     }
   }
