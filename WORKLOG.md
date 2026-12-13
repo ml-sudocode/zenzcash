@@ -9273,3 +9273,26 @@ Its original D-181 identifier overlaps the independently maintained server log.
   `retain-imported-v1`. The daily timer is enabled; its next run is December 14,
   2026 at 06:00 UTC. No pull was started, no model calls were spent, and no live
   content or existing preparation was rewritten during activation.
+
+- **D-285 — Use source references for evidence and explain scan findings.**
+  User requests implementation of the quotation reliability suggestion and easier
+  inspection of suspicious-pattern findings. The edited-post UI stays on staging
+  at the user's explicit request; its branch is feat/edited-post-versions, head
+  8104531, and is not part of this change. New work starts from current main.
+  For newly frozen reply jobs, present deterministic numbered authored passages
+  and require evidence references instead of model-transcribed quotation strings.
+  Resolve only valid references into exact frozen source text before existing
+  validation, retaining original model output and verifiable derivation evidence.
+  Preserve historical jobs, paid partial results, retry limits and canonical
+  quotation checks; do not repair rejected quotes or invent source evidence.
+  Test Unicode transport and reference selection offline, including partial repair,
+  cache/replay, malformed references, hidden and quoted source exclusions. Do not
+  claim measured live failure reduction before future pulls establish it.
+
+  Extend the existing ClickUp digest with fixed scan-rule explanations, unique
+  affected-post counts and numeric post links, distinguishing duplicate scan
+  matches from separate posts and heuristic cues from proven attacks. Bind details
+  to the exact scan report; never copy raw excerpts or arbitrary diagnostics into
+  automated messages. Provide a private human-readable local review of exact
+  findings for closer inspection. Preserve notification cadence and policy; no
+  extra paid model calls or unsolicited messages for development verification.
