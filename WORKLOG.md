@@ -9340,3 +9340,18 @@ Its original D-181 identifier overlaps the independently maintained server log.
   the unchanged checkout to the main disk passed. No live model calls, production
   data changes or activation. The edited-post UI remains on its separate staging
   branch/image as requested. Review and push this branch for GitHub CI verification.
+
+- **D-287 — Merge and deploy PR 20 after self-review.**
+  In response to the request to merge and deploy PR 20, the user approves:
+  "yes you can merge it after reviewing it yourself". Reviewed the complete code
+  and tests at 79f66dc, including authored-source ownership, numeric reference
+  validation, partial repair/replay provenance, report hash binding, typed links,
+  exclusion of arbitrary source text from ClickUp, and fresh-checkout CI setup.
+  No blocking findings. GitHub run 49094080857 passed the complete CI gate on
+  that head; this entry changes documentation only. Merge PR 20, deploy clean
+  main through deployer with the existing release gate and startup backup, and
+  verify production health, unchanged published content/accounts, matching host
+  and production importer code, and enabled daily pull/notifier timers. The
+  edited-post display remains on its separate staging image/branch. Do not start
+  a new pull or spend model calls for release verification. Existing frozen work
+  retains its original evidence contract; new preparations use source passages.
