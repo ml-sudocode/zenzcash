@@ -9315,3 +9315,22 @@ Its original D-181 identifier overlaps the independently maintained server log.
   wording. The full staging database was backed up first; publication review found
   zero cues. No model calls or production changes. Staging deployment/verification
   follows; production merge/deployment awaits review of the finished preview.
+
+- **F-355 — Publish and verify the edited-post staging preview.**
+  Commit c0dc05f security review found no blocking source injection, metadata
+  validation, hidden-content leakage or credential issue. Pushed the feature branch.
+  BuildKit repeatedly failed its session health check ("only one connection
+  allowed"); the same Dockerfile built successfully with the legacy builder.
+  Preserved rollback image `zenzcash-sandlab:before-edited-posts-20261213` and the
+  full staging database backup. Deployed the app and published only the prepared
+  staging example, release 5ce21f189d73844fcd1570f6d2028314584820cde54e294112bece22e7d96eca.
+  Verified the API and real app at desktop/phone sizes: both exact versions,
+  retained analysis/provenance, no horizontal overflow. Browser inspection used
+  a temporary localhost connection because the container's plain-HTTP IP is not a
+  secure browser context; the proxy was closed afterward. Screenshots and typed
+  verification are in work/post-edits/. Counts remain 2 accounts, 479 topics and
+  17,136 posts. App health is good and unauthenticated public HTTPS remains 401.
+  Preview: https://sandlab.zenzcash.com/#/topic/thread-50960/post/50960/1.
+  Production/main remain unchanged pending staging review. The user subsequently
+  requested implementing the quotation-reliability suggestion and making suspicious
+  pattern findings easier to inspect; those are the next work items.
