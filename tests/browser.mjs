@@ -24,6 +24,7 @@ import { checkSummaryUsability } from './summary-usability-browser.mjs';
 import { checkFilterInfo } from './filter-info-browser.mjs';
 import { checkSavedHistory } from './saved-history-browser.mjs';
 import { buildRuntime } from '../tools/build-runtime.mjs';
+import { checkPostEdits } from './post-edits-browser.mjs';
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 buildRuntime(join(root,'site'));
@@ -60,6 +61,7 @@ const delay = () => new Promise((resolve) => setTimeout(resolve, 100));
 const passkeyMode = process.argv[2] === "--passkeys";
 const catalogMode = process.argv[2] === "--catalog";
 const savedHistoryMode = process.argv[2] === '--saved-history';
+const postEditsMode = process.argv[2] === '--post-edits';
 // Test fixtures are explicit; normal server startup must keep an empty DB empty.
 async function publishFixture(file) {
   const directory=join(scratch,'fixture-review'),input=fileReviewInput(file),scan=scanReview(directory,input);
@@ -68,7 +70,13 @@ async function publishFixture(file) {
   await runProcess(join(root,'server/target/debug/zforum-server'),['publish','--db',join(scratch,'zforum.sqlite'),'--file',file,'--review',directory]);
 }
 const fixtureFile=join(scratch,'zcg.json');
-writeFileSync(fixtureFile,JSON.stringify(corpusData()));
+const fixtureData=corpusData();
+if(postEditsMode){
+  const key=fixtureData.topic.overview[0].cites[0];
+  const post=fixtureData.topic.threads.flatMap(t=>t.posts).find(p=>p.key===key);
+  post.latest_edit={raw:'Browser test edit: the author corrected the proposal.\n\n<script id="edit-injection">throw new Error("unsafe")</script>',observed_at:new Date(fixtureData.snapshot_at).toISOString()};
+}
+writeFileSync(fixtureFile,JSON.stringify(fixtureData));
 await publishFixture(fixtureFile);
 if (savedHistoryMode) {
   const remap = value => {
@@ -146,6 +154,9 @@ try {
   if (passkeyMode) {
     await checkPasskeys({send, evaluate, waitFor, click, capture, downloads});
     assert.deepEqual(errors, []);
+  } else if (postEditsMode) {
+    await checkPostEdits({send,evaluate,waitFor,capture,data:fixtureData});
+    assert.deepEqual(errors,[]);
   } else if (savedHistoryMode) {
     await checkSavedHistory({send,evaluate,waitFor,capture,authenticate:async()=>{
       const db=new DatabaseSync(join(scratch,'zforum.sqlite'));

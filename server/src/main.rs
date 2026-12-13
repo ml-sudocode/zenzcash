@@ -8,6 +8,7 @@ mod verifier_tests;
 #[cfg(test)]
 mod progress_tests;
 mod content;
+mod post_edits;
 mod listing;
 mod discussion_search;
 mod publication_review;

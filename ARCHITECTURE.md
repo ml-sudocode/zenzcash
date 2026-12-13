@@ -67,6 +67,13 @@ full-poll checkpoint and the reader's search or interest filters.
    normally; hidden/deleted posts remain unavailable. Post identity changes fail
    explicitly. Old queued preparations containing edits are refetched under this
    policy; their historical artifacts and usage records remain intact.
+   Latest observed edits are stored separately from model evidence and source hashes.
+   The published optional `latest_edit` contains only raw text and its fetch time;
+   build, server and browser checks reject malformed, hidden or unchanged versions.
+   Posts show an edit warning and expandable earlier/latest comparison, with notices
+   beside topic summaries and citation previews. Exports include both source versions.
+   Subsequent pulls replace the latest edit; reverting to the analyzed wording clears
+   the notice. Hiding/removal clears both publicly visible versions.
 3. **Validate and publish.** The tools check output structure, source references
    and quoted evidence. Accepted results retain their model and prompt provenance
    and can be reused. Automation takes a production backup, stages the prepared

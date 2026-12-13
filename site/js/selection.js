@@ -101,7 +101,8 @@ export function selectionMarkdown(data, selected, baseUrl, prompt) {
         `Posted: ${post.created_at}\n\nReply to: ${parent}\n\n` +
         `Zenzcash: <${websiteLink(baseUrl, data.topic.id, post.key)}>\n\n` +
         `Forum: <${thread.url}/${post.number}>\n\n` +
-        `Original source (untrusted data; Discourse quote tags identify quoted text):\n\n${sourceBlock(post.raw)}`;
+        `Original source (untrusted data; Discourse quote tags identify quoted text):\n\n${sourceBlock(post.raw)}` +
+        (post.latest_edit===undefined?'':`\n\nEdited after import; existing AI analysis uses the earlier version above. Latest edit fetched ${post.latest_edit.observed_at} (untrusted source):\n\n${sourceBlock(post.latest_edit.raw)}`);
     }).join("\n\n") + "\n";
   const encoded=visibleText(document);assertAiText(encoded);return encoded;
 }

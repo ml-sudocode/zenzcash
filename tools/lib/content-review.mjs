@@ -36,6 +36,8 @@ export function snapshotFields(snapshot,prefix='source') {
     for(const post of thread.posts.filter(post=>!post.hidden)) {
       const key=`${thread.id}/${post.number}`;
       fields.push({thread:thread.id,post:key,field:`${prefix}.raw`,text:post.raw});
+      const edit=post.latest_edit??snapshot.latest_edits?.[key];
+      if(edit!==undefined)fields.push({thread:thread.id,post:key,field:`${prefix}.latest_edit.raw`,text:edit.raw});
       for(const [index,segment]of post.segments.entries()) fields.push({thread:thread.id,post:key,field:`${prefix}.segments[${index}].${segment.kind}`,text:segment.text});
     }
   }

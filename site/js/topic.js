@@ -8,6 +8,7 @@ import { filterInfo } from "./filter-info.js";
 import { cites, citationLegend } from "./citations.js";
 import { orientation, questionCards, exploreArguments } from "./summary.js";
 import { topicSaveButton } from './saved.js';
+import { topicEditNotice } from './post-edit-view.js';
 export const THREAD_TABS_ID = "thread-tabs";
 
 function sinceRow(view) {
@@ -131,7 +132,7 @@ export function renderTopic(data, state, actions, searchPanel) {
   const questions = questionCards(topic, view);
   return h("div", { class: "topic" }, heading,
     h("div", { class: "reading-layout" }, h("div", { class: "reading-content" },
-      h("section", { class: "topic-summary card" }, h("h2", {}, "Topic summary"), orientation(topic, view),
+      h("section", { class: "topic-summary card" }, h("h2", {}, "Topic summary"), topicEditNotice(topic,view), orientation(topic, view),
         citationLegend(),
         h("div", { class: "summary-actions" }, exploreArguments(view, questions), h("button", { class: "linkish small", on: { click: () => actions.listenOverview() } }, "Listen to summary"),
           h("button", { class: "linkish small", on: { click: () => document.getElementById('discussion').scrollIntoView({block:'start',behavior:'instant'}) } }, "Read posts ↓")),

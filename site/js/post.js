@@ -13,6 +13,7 @@ import { wordDiff } from "./diff.js";
 import { postRoute } from "./selection.js";
 import { postBrief } from './analysis-state.js';
 import { originalContent, quoteBlock } from './post-content.js';
+import { postEditNotice } from './post-edit-view.js';
 
 export const postElementId = (key) => `post-${key.replace("/", "-")}`;
 
@@ -173,12 +174,13 @@ function postArticle(post, view) {
   head = authorHead(post, view, reveal);
   const id = postElementId(post.key);
   if (post.hidden) return h("article", { class: "post hidden-post", id, tabindex: -1 }, h("div", { class: "post-main" }, head, h("p", { class: "muted" }, "Hidden by the forum community.")));
-  if(view.state.data.visibility_pending)return h("article",{class:"post original-pending",id,tabindex:-1},h("div",{class:"post-main"},head,h("div",{class:"post-body"},originalContent(post,view))));
+  if(view.state.data.visibility_pending)return h("article",{class:"post original-pending",id,tabindex:-1},h("div",{class:"post-main"},head,postEditNotice(post,view),h("div",{class:"post-body"},originalContent(post,view))));
   const reasons = greyReasons(post, view.state.settings, view.snapshotAt);
   const filtered = reasons.length > 0 && !view.state.shownFiltered.has(post.key);
   if (filtered) return h("article", { class: "post compact-post", id, tabindex: -1 },
     h("span", { class: "compact-summary" }, `${view.letterOf.get(view.threadOf.get(post.key).id)}#${post.number} · ${view.transform(postBrief(post))}`),
     h("span", { class: "small muted" }, reasons.join(" · ")),
+    postEditNotice(post,view),
     forumPostLink(post, view),
     h("button", { class: "chip", on: { click: () => view.actions.showFiltered(post.key) } }, "Show"));
   const content = h("div", { class: filtered ? "post-content greyed" : "post-content" });
@@ -229,6 +231,7 @@ function postArticle(post, view) {
     h("div", { class: "post-main" },
       head,
       selection,
+      postEditNotice(post,view),
       brief,
       content,
       h("footer", { class: "post-actions zf", 'aria-label': `Actions for post ${view.letterOf.get(view.threadOf.get(post.key).id)}#${post.number}` },

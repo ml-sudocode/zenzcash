@@ -624,6 +624,7 @@ for(const postEditPolicy of [undefined,POST_EDIT_POLICY])test(`future pulls reus
         assert.equal(post.raw,old.raw);
         assert.deepEqual(post.analysis,old.analysis);
         assert.deepEqual(post.analysis_run,old.analysis_run);
+        assert.deepEqual(post.latest_edit,{raw:old.raw+' A correction.',observed_at:date});
         assert.deepEqual(state.topics[0].changes,{added:[],changed:[],unavailable:[]});
       }
       if(scenario.expected.length===0) {

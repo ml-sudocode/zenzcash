@@ -138,6 +138,7 @@ impl Database {
             return Err("unsupported content format".into());
         }
         self.check_visibility(&data)?;
+        let snapshot_at=data["snapshot_at"].clone();
         let models = data["models"].to_string();
         let threads = data["topic"]["threads"]
             .as_array_mut()
@@ -155,6 +156,7 @@ impl Database {
                     return Err(format!("duplicate post {key}"));
                 }
                 let hidden = post["hidden"].as_bool().ok_or("hidden must be boolean")?;
+                crate::post_edits::check(post,&snapshot_at)?;
                 let dated=check_analysis_omission(post,&key,hidden)?;
                 if hidden
                     && (!post["raw"].is_null()

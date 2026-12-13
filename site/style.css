@@ -469,3 +469,13 @@ main { max-width: 1440px; padding-right: 130px; }
 .search-hit h2, .search-hit p { margin: 0 0 .4rem; }
 .search-pages { margin-top: 1.25rem; }
 .search-sources { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .9rem; }
+
+.post-edit-notice { margin: .75rem 0; padding: .8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--mid); border-radius: 6px; scroll-margin-top: calc(var(--header-height, 0px) + var(--controls-height, 0px) + 65px); }
+.post-edit-notice > summary { font-weight: 600; cursor: pointer; }
+.post-edit-notice p { margin: .6rem 0; }
+.post-edit-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.post-edit-versions section { min-width: 0; }
+.post-edit-versions h3 { font-size: .95rem; margin: .6rem 0; }
+.post-edit-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.compact-post .post-edit-notice { flex-basis: 100%; }
+@media (max-width: 700px) { .post-edit-versions { grid-template-columns: minmax(0, 1fr); } }

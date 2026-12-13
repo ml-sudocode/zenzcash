@@ -20,6 +20,22 @@ const B: &str = "22222222-2222-4222-8222-222222222222";
 fn fixture() -> Value {
     json!({"format":SITE_DATA_FORMAT,"models":["test"],"topic":{"id":"zcg","threads":[{"posts":[{"key":"7/1","hidden":false,"raw":"original","reply_to":null,"author":"alice","created_at":"2026-11-01T00:00:00Z","analysis":{"neutral_rendition":"rendition"}}]}]}})
 }
+#[test]
+fn edited_metadata_publishes_without_changing_analyzed_source_or_rendition() {
+    let mut database=db();database.publish(fixture()).unwrap();
+    let before=database.published("zcg").unwrap();
+    let mut data=fixture();data["snapshot_at"]=json!("2026-12-13T00:00:00.000Z");
+    data["topic"]["threads"][0]["posts"][0]["latest_edit"]=json!({"raw":"latest edited wording","observed_at":"2026-12-13T00:00:00.000Z"});
+    database.publish(data.clone()).unwrap();
+    let after=database.published("zcg").unwrap();
+    let old=&before["topic"]["threads"][0]["posts"][0];let post=&after["topic"]["threads"][0]["posts"][0];
+    for field in ["raw","analysis","source_revision","rendition_version"] { assert_eq!(post[field],old[field]); }
+    assert_eq!(post["latest_edit"]["raw"],"latest edited wording");
+    data["topic"]["threads"][0]["posts"][0]["latest_edit"]["extra"]=json!(true);
+    assert!(database.publish(data).is_err());assert_eq!(database.published("zcg").unwrap(),after);
+    database.restrict(&["7/1".into()]).unwrap();
+    assert!(!database.published("zcg").unwrap().to_string().contains("latest edited wording"));
+}
 fn db() -> Database {
     let db = Database::open(FsPath::new(":memory:")).unwrap();
     db.create_account(A).unwrap();

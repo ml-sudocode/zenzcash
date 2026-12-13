@@ -19,6 +19,7 @@ import { editionPublication } from './lib/scheduled-recap.mjs';
 import { publishedRecaps } from './lib/recent-recap.mjs';
 import { datedReplies } from './lib/reply-window.mjs';
 import { visibleText } from '../site/js/source-characters.js';
+import { snapshotEdits } from '../site/js/post-edits.js';
 
 const RESULT_KEYS = ["task", "job", "backend", "model", "prompt_sha256", "view_sha256", "output"];
 
@@ -40,7 +41,7 @@ export function loadResult(job, view, threads, historicalView) {
 }
 
 export function buildSiteData(snapshot, accounts, results) {
-  const {snapshotAt,threads}=snapshot,dated=datedReplies(snapshot);
+  const {snapshotAt,threads}=snapshot,dated=datedReplies(snapshot),edits=snapshotEdits(snapshot);
   const marks = new Map();
   const runs = new Map();
   for (const result of results.filter((entry) => entry.task === "marks")) {
@@ -103,6 +104,7 @@ export function buildSiteData(snapshot, accounts, results) {
             own_text: post.own_text,
             segments: post.segments,
             analysis: entry,
+            ...(edits.has(key)?{latest_edit:edits.get(key)}:{}),
             ...(omitted===undefined?{}:{analysis_omitted:omitted}),
             ...(runs.has(key) ? { analysis_run: runs.get(key) } : {}),
           };

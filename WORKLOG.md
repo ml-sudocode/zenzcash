@@ -9289,3 +9289,29 @@ Its original D-181 identifier overlaps the independently maintained server log.
   preview using the existing application/database and authentication. Production
   deployment follows the repository's reviewed staging workflow; no model spending
   or forum write is necessary for development.
+
+- **F-354 — Verify edited-version capture, disclosure and unchanged analysis.**
+  Captured latest observed raw edits in a snapshot sidecar outside model source
+  hashes; published posts carry optional strict `latest_edit` text/fetch-time data.
+  Builds, Rust publication and browser parsing validate the metadata. Reversions
+  clear the notice; hiding/removal strips the edit, including visibility overlays.
+  Source review scans cover both versions. Selection exports label/include both.
+  Posts retain a visible "Edited · analysis not rerun" comparison control when
+  collapsed, with earlier/latest text side by side on desktop and stacked on phones.
+  Topic summaries and citation previews warn that analysis uses earlier wording.
+
+  `scripts/check.sh` passed debug/release builds, Clippy, 71 Rust tests and 354
+  Node tests. A final boundary tightening passed all 41 affected Node tests.
+  The new desktop/mobile browser mode passed; screenshots were visually inspected.
+  Its first run revealed the test toggling a restored-open disclosure closed on
+  the second viewport, corrected after reporting the finding. The broad browser
+  suite initially exceeded its unchanged 90-second deadline during a simultaneous
+  container build (also interrupted); isolated reruns passed both the broad suite
+  and all passkey checks. No assertions or production checks were weakened.
+
+  Prepared a real staging example for thread 50960/post 1: compared the existing
+  staging release with a newly fetched public forum post, retaining its original
+  analysis/provenance and 1,357-byte analyzed wording alongside the 2,016-byte latest
+  wording. The full staging database was backed up first; publication review found
+  zero cues. No model calls or production changes. Staging deployment/verification
+  follows; production merge/deployment awaits review of the finished preview.

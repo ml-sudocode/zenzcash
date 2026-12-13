@@ -1,6 +1,7 @@
 import { searchRoute } from './discussion-search.js';
 import { SITE_DATA_FORMAT } from "./vocab.js";
 import { validatePostAnalysisState } from './analysis-state.js';
+import { validateLatestEdit } from './post-edits.js';
 import { isCanonicalTimestamp, recapWindows } from './logic.js';
 import { recapProblems, recapPeriod, periodPosts, PULL_DAYS } from './recap.js';
 
@@ -44,6 +45,7 @@ export function parseTopicContent(data, id) {
       if (!Number.isSafeInteger(post.number) || post.number <= 0 || post.key !== `${thread.id}/${post.number}` || keys.has(post.key)) throw new Error(`Invalid or duplicate topic post ${post.key}`);
       keys.add(post.key);
       validatePostAnalysisState(post,{originalsOnly:data.visibility_pending===true});
+      validateLatestEdit(post,data.snapshot_at);
     }
   }
   if (data.recaps !== undefined || data.recap_editions !== undefined) {

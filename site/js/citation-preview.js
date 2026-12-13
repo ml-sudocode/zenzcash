@@ -2,6 +2,7 @@ import { h, link } from './dom.js';
 import { originalContent } from './post-content.js';
 import { pseudonym, shortDate } from './logic.js';
 import { postRoute } from './selection.js';
+import { postEditNotice } from './post-edit-view.js';
 
 let active = null;
 export function closeCitationPreview() {
@@ -19,6 +20,7 @@ export function showCitationPreview(key, view, trigger) {
       h('h2', { id: 'citation-title' }, `Original post ${label}`),
       h('button', { class: 'chip', 'aria-label': 'Close citation preview', on: { click: closeCitationPreview } }, 'Close ✕')),
     h('p', { class: 'small muted' }, `${author} · ${shortDate(post.created_at)}`),
+    postEditNotice(post,view),
     h('div', { class: 'citation-body post-body' }, post.hidden ? 'This post is no longer public.' : originalContent(post, view)),
     h('footer', { class: 'citation-actions' },
       h('button', { class: 'chip', on: { click: () => { closeCitationPreview(); view.actions.openPost(key); } } }, 'Read in discussion'),

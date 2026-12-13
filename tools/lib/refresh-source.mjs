@@ -8,7 +8,7 @@ import { checkPostEditPolicy, retainedPostVersion } from './post-edit-policy.mjs
 export async function fetchSnapshot({ get, previous, checkpoint, profile = username=>accountProfile(get,username), topic = TOPIC, history, postEditPolicy, clock = () => new Date().toISOString(), retainForumIds = false }) {
   assertLocalPreparation();
   checkPostEditPolicy(postEditPolicy);
-  const threads = [], pulls = [];
+  const threads = [], pulls = [], latestEdits = {};
   for (const id of topic.threadIds) {
     const result = await get(`/t/${id}.json?include_raw=true`);
     const old = previous.threads.find((thread) => thread.id === id);
@@ -38,7 +38,9 @@ export async function fetchSnapshot({ get, previous, checkpoint, profile = usern
         if (raw.hidden === true || raw.deleted_at) { normalized.hidden = true; delete normalized.raw; }
         const post = parsePost(normalized, id);
         if (retainForumIds) post.forum_id = raw.id;
-        records.set(raw.id, retainedPostVersion(post,oldPosts.get(post.number),postEditPolicy));
+        const retained=retainedPostVersion(post,oldPosts.get(post.number),postEditPolicy);
+        if(!post.hidden&&retained.raw!==post.raw)latestEdits[`${id}/${post.number}`]={raw:post.raw,observed_at:clock()};
+        records.set(raw.id, retained);
       }
       if (ids.some((key) => !records.has(key))) throw new Error(`thread ${id}: missing post in requested batch; retry the pull`);
       await checkpoint({ threads, pulls, cursor: { thread: id, fetched: records.size, total: stream.length } });
@@ -49,7 +51,8 @@ export async function fetchSnapshot({ get, previous, checkpoint, profile = usern
   }
   const accounts = {};
   for (const username of [...new Set(threads.flatMap((thread) => thread.posts.map((post) => post.username)))].sort()) accounts[username] = await profile(username);
-  return { topic: topic.id, snapshotAt: clock(), threads, source_sha256: sha256(JSON.stringify(threads)), accounts, pulls };
+  return { topic: topic.id, snapshotAt: clock(), threads, source_sha256: sha256(JSON.stringify(threads)), accounts, pulls,
+    ...(Object.keys(latestEdits).length?{latest_edits:latestEdits}:{}) };
 }
 
 export function sourceChanges(previous, snapshot) {
