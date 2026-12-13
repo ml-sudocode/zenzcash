@@ -9296,3 +9296,12 @@ Its original D-181 identifier overlaps the independently maintained server log.
   automated messages. Provide a private human-readable local review of exact
   findings for closer inspection. Preserve notification cadence and policy; no
   extra paid model calls or unsolicited messages for development verification.
+
+- **D-286 — Correct fresh-checkout automation test setup.**
+  User reports daily GitHub CI failure emails. Run 49090047403 shows five
+  automation integration scenarios failing at mkdtemp because ignored work/ is
+  absent on a fresh runner, with 344 other Node tests passing and Rust gates green.
+  The local checkout masked this missing fixture setup. Create the required test
+  parent explicitly and verify in a fresh checkout without copying work/. Keep
+  all recovery/publication assertions. This test also needs its simulated model
+  output updated for D-285's new reference contract; do not bypass that contract.
