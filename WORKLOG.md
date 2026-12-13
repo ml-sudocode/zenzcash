@@ -9319,3 +9319,24 @@ Its original D-181 identifier overlaps the independently maintained server log.
   The automation fixture now creates work/ explicitly, addressing the observed
   GitHub ENOENT; fresh-checkout verification follows the commit. Live failure-rate
   improvement remains unmeasured, and activation/publication has not occurred.
+
+- **F-357 — Verify grouped scan reports and fresh-checkout CI setup.**
+  Added digest categories, fixed explanations, unique-post counts and up to six
+  grouped post/category links while retaining complete match totals. Report details
+  require the exact scan hash/identity and strictly parsed numeric IDs and rule
+  enums. Raw text remains excluded from ClickUp; the existing final-digest/alert
+  cadence is unchanged. Flagged scans also write a readable private text companion
+  with per-post excerpts and offsets. Invalid evidence selections have a separate
+  failure explanation, and prevention notes distinguish implemented new-job
+  behavior from further suggestions and legacy frozen jobs.
+
+  Live December 13 data projects 20 scan matches to four posts in three imports:
+  four credential/tool-language matches and 16 control/formatting matches. Saved
+  digest and human review previews under staging work/notifications; no message was
+  sent. Full scripts/check.sh passed 69 Rust and 362 Node tests, builds and Clippy;
+  scripts/build-auth.sh passed. A fresh clone with no work/ directory passed all
+  13 automation tests, using the already-built Rust binary. The first fresh-clone
+  trial under tmpfs hit the unchanged 8 GiB preparation-space requirement; moving
+  the unchanged checkout to the main disk passed. No live model calls, production
+  data changes or activation. The edited-post UI remains on its separate staging
+  branch/image as requested. Review and push this branch for GitHub CI verification.

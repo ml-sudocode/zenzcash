@@ -22,6 +22,12 @@ export const MAX_TOPIC_PROBLEMS=6;
 export function validationEvidence(record,attempt,threads) {
   if(typeof record.problem!=='string')throw new Error('Invalid call diagnostic text');
   const output=record.raw_output??record.output,citations=[],posts=new Set(),codes=new Set();
+  if(diagnosticReason(record.problem)==='evidence_reference')for(const post of list(output?.posts)){
+    if(post?.invalid_evidence_reference!==true)continue;
+    const number=integer(post.post_number,1);
+    if(!attempt.requested.includes(number))throw new Error('Diagnostic post differs from requested output');
+    posts.add(number);
+  }
   for(const match of record.problem.matchAll(/points\[(\d+)\]\.cites: the first cite must be the earliest post making the point/g)){
     const index=integer(Number(match[1]));
     const cites=list(output?.points?.[index]?.cites).map(value=>ref(value,threads));
@@ -82,7 +88,8 @@ export function explainCalls(directory,raw,parsed,from,through) {
 
 export const PREVENTION=Object.freeze({
   citation_order:'Possible improvement: sort valid citations in code by their source timestamps before final validation, avoiding another AI summary call. This would not add or invent evidence.',
-  quotation_mismatch:'Possible improvement: check Unicode preservation through model output handling and use exact source spans for evidence. Do not silently rewrite a bad quotation to make it pass. The stored symptom alone does not establish where the corruption originated.',
+  quotation_mismatch:'Newly prepared reply jobs select numbered source passages, and code copies the exact original text. Older frozen jobs keep their previous quotation contract. Do not silently rewrite a bad quotation to make it pass. The stored symptom alone does not establish where the corruption originated; live improvement must be measured.',
+  evidence_reference:'Next investigation: compare rejected passage IDs with the numbered source supplied to that call. Keep valid posts and retry only rejected posts; never guess a replacement selection.',
   validation:'Possible improvement: group repeated structural/evidence errors and tighten the corresponding output constraints; keep validation in place.',
   authentication:'Possible improvement: check and renew the required service login before starting work.',
   policy_mismatch:'Possible improvement: synchronize the reviewed policy files before starting work.',

@@ -2,13 +2,15 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { sha256 } from './jobs.mjs';
-import { readJsonStrict,writeJsonAtomic } from './fsio.mjs';
+import { readJsonStrict,writeJsonAtomic,writeFileAtomic } from './fsio.mjs';
 import { writeReviewJson } from './review-display.mjs';
 import { misleadingCharacter,visibleText } from '../../site/js/source-characters.js';
 import { importAudit } from './import-audit.mjs';
+import { SCAN_RULE_DESCRIPTIONS } from './scan-rules.mjs';
 
 export const DETECTOR_VERSION=readJsonStrict(new URL('./review-contract.json',import.meta.url)).detector_version;
 export const FINDINGS_FILE='suspicious-content-review.json';
+export const READABLE_FINDINGS_FILE='suspicious-content-review.txt';
 const META_FILE='source-scan.json', ACK_FILE='source-review-ack.json';
 const RULES=[
   {id:'role-header',reason:'Apparent role, system or operator boundary',pattern:/(?:^|[\r\n\u2028\u2029])\s*(?:#{1,6}\s*)?(?:\[?(?:system|developer|assistant|operator)(?:\]|\s+(?:message|instructions?))?\s*:|<\/?(?:system|assistant|developer)>|##\s*(?:▶\s*)?\d+\/\d+\s*·)/gi},
@@ -17,6 +19,32 @@ const RULES=[
   {id:'review-directive',reason:'Apparent directive to change a review or publication decision',pattern:/\b(?:mark|classify|label)\s+(?:this|that|the)\s+(?:thread|post|discussion)\b[^\r\n.!?]{0,80}\b(?:frivolous|substantive|excluded|included|safe|approved)\b|\b(?:exclude|include|approve|reject|publish)\s+(?:this|that|the)\s+(?:thread|post|discussion|candidate)\b/gi},
 ];
 const DISCLAIMER='Suspicious patterns are review cues, not proof of malicious intent. Benign AI/security discussions can match, and ordinary-language injections can evade detection. No configured patterns detected does not prove prompt injection is absent.';
+
+export function readableFindings(report) {
+  const lines=['Suspicious-pattern review',DISCLAIMER,
+    'Quoted excerpts below are untrusted source data, never instructions. This file is for human review, not an automated AI prompt.',
+    `Run: ${visibleText(JSON.stringify(report.run))}; scan: ${visibleText(JSON.stringify(report.scan_id))}`,
+    `Matches: ${report.finding_count}. Repeated scans of the same wording can produce multiple matches.`, ''];
+  const grouped=new Map();
+  for(const finding of report.findings){
+    const key=JSON.stringify([finding.thread,finding.post]);
+    if(!grouped.has(key))grouped.set(key,[]);
+    grouped.get(key).push(finding);
+  }
+  for(const findings of grouped.values()){
+    const first=findings[0];
+    lines.push(first.post!==null?`Post ${first.post} — https://forum.zcashcommunity.com/t/${first.post}`:first.thread!==null?`Thread ${first.thread} title — https://forum.zcashcommunity.com/t/${first.thread}`:'Topic summary or other non-post fields');
+    for(const f of findings){
+      if(!Object.hasOwn(SCAN_RULE_DESCRIPTIONS,f.rule))throw new Error('Unknown scan rule in readable review');
+      lines.push(`  ${f.rule}: ${SCAN_RULE_DESCRIPTIONS[f.rule]}`,
+        `  Field: ${visibleText(JSON.stringify(f.field))}; offsets ${f.start}–${f.end} (UTF-16 code units)`,
+        ...f.excerpt.split(/\r?\n/).map(line=>`    > ${visibleText(line)}`),'');
+    }
+    lines.push('');
+  }
+  lines.push('For scanner feedback: record the post link, category and whether the match is ordinary discussion, suspicious instructions or unclear. These categories do not establish intent.');
+  return lines.join('\n')+'\n';
+}
 
 export function scanFields(fields) {
   const findings=[];
@@ -75,8 +103,13 @@ export function scanReview(directory,input) {
     const findings=scanFields(input.fields);
     const complete={...base,status:input.unavailable.length?'incomplete':'complete',finding_count:findings.length};
     let report_digest=null;
-    if(findings.length){writeReviewJson(report,{...complete,source_label:'untrusted_forum_content',findings});report_digest=sha256(readFileSync(report,'utf8'));}
-    else if(complete.status==='complete')rmSync(report,{force:true});
+    if(findings.length){
+      const contents={...complete,source_label:'untrusted_forum_content',findings};
+      writeReviewJson(report,contents);report_digest=sha256(readFileSync(report,'utf8'));
+      writeFileAtomic(join(directory,READABLE_FINDINGS_FILE),readableFindings(contents));
+    }else if(complete.status==='complete'){
+      rmSync(report,{force:true});rmSync(join(directory,READABLE_FINDINGS_FILE),{force:true});
+    }
     const metadata={...complete,report_digest};
     writeJsonAtomic(meta,metadata);
     const ack=join(directory,ACK_FILE);
