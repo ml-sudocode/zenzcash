@@ -9420,3 +9420,20 @@ Its original D-181 identifier overlaps the independently maintained server log.
   messages retained, no pending delivery, one current weekly reading, no completed
   week fabricated. Private previews are in staging work/weekly-quota-review/;
   the 82% example is explicitly synthetic. Activation follows reviewed commit.
+
+- **F-360 — Activate the weekly recap in the host notifier.**
+  Reviewed committed implementation 1cc5deb with no blocking security findings:
+  numeric-only quota input, parameterized writes, atomic observation/delivery
+  updates, fixed report prose, and unchanged credential handling. Fast-forwarded
+  clean main and pushed to GitHub. Under the notifier lock, saved and integrity-
+  checked a private SQLite backup before migration, retained all 16 outbox
+  messages and existing state byte-for-byte, and seeded the current weekly
+  reading. There were no pending deliveries and no completed windows to report.
+  Evidence and backup are in work/weekly-quota-release/.
+
+  The existing enabled notifier timer loads the new code on its next check;
+  the daily pull timer also remains enabled. No extra ClickUp message, model
+  call or website deployment was started. The edited-post staging container
+  remains on image 5bb660a2d35d. GitHub CI for 1cc5deb is running as 49586283334;
+  local validation is recorded in F-359. Historical exact weekly totals remain
+  unavailable; new recaps will explicitly identify their last observation time.
