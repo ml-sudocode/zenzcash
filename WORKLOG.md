@@ -9400,3 +9400,23 @@ Its original D-181 identifier overlaps the independently maintained server log.
   Preview using local saved data, then activate this requested host-only notifier
   enhancement. No website deployment, forum pull, model call or extra test message
   is required; preserve the edited-post staging preview and the current outbox.
+
+- **F-359 — Retain weekly quota readings and recap completed windows.**
+  Added validated numeric weekly history to the private notification SQLite
+  database. History updates are transactional, preserve cached observation times,
+  and supersede reset forecasts changed before expiry. The next final digest
+  includes up to four completed windows with last observed used/remaining
+  percentages and the gap before reset; further overdue windows remain queued.
+  Verified delivery marks recaps reported in the existing outbox transaction.
+  Alerts do not consume them, and checks record readings before ClickUp delivery.
+  There are no additional messages, model calls or quota refresh requests.
+
+  All 369 Node tests passed. After tightening the history read/write transaction,
+  all 22 notifier tests passed again. Seven new tests cover weekly boundaries,
+  numeric input rejection, stale/missing readings, changing reset forecasts,
+  last-versus-highest usage, uncertain delivery/restart, old outbox entries,
+  unchanged alert cadence and retained overdue batches. No test failures.
+  Previewed migration against a private SQLite snapshot: all 16 existing outbox
+  messages retained, no pending delivery, one current weekly reading, no completed
+  week fabricated. Private previews are in staging work/weekly-quota-review/;
+  the 82% example is explicitly synthetic. Activation follows reviewed commit.

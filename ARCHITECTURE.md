@@ -210,6 +210,20 @@ records are not charged again. Tokens are guest-reported advisory accounting;
 the dedicated account's quota windows are separately sampled on the host during
 login renewal by sandvm `d8f87e9`, then read via `sudo sandvm-auth quota`.
 Old quota observations and passed reset times are labeled, not extrapolated.
+The notifier retains the latest numeric reading for each reported weekly reset
+in `work/notifications/delivery.sqlite`, including checks that send no message.
+Sampling is recorded before ClickUp delivery so transport failures do not prevent
+history retention. These are cached host readings, not new model calls or a
+claim of fresh quota sampling every fifteen minutes. A deadline changed before
+its expected reset supersedes the old forecast. After a recorded deadline passes,
+the next final daily digest includes its last observed used/remaining percentage
+and the observation-to-reset gap; it does not claim an exact final total. Up to
+four overdue windows are included per final digest, with the remainder retained.
+Verified delivery atomically marks those windows reported alongside the outbox
+receipt, preventing routine repeats or loss on restart. Quota alerts do not
+consume weekly recaps. Missing historical readings are not reconstructed from
+token totals or interpreted as zero use. Tracking begins when this feature is
+activated; earlier reset changes in old message prose are not imported as facts.
 
 Security/development review includes numeric source-scan findings, rejection and
 failure counts, spending holds, pending publication receipts, stale worker status

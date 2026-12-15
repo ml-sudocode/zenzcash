@@ -12,6 +12,7 @@ import { explainCalls, renderCall, PREVENTION, MAX_CALL_DETAILS, MAX_TOPIC_PROBL
 import { scanDetails,renderScanDetails } from './pull-scan-details.mjs';
 
 const DAY=86400000;
+export const WEEKLY_QUOTA_MINUTES=7*24*60;
 export const reportInteger=(n,max=Number.MAX_SAFE_INTEGER)=>{
   if(!Number.isSafeInteger(n)||n<0||n>max)throw new Error('Report numeric field invalid');return n;
 };
@@ -152,7 +153,7 @@ export function quotaAlerts(report) {
 const number=n=>reportInteger(n).toLocaleString('en-US');
 const date=ms=>new Date(ms).toISOString().replace('T',' ').slice(0,16)+' UTC';
 const links=ids=>ids.slice(0,6).map(id=>`[Thread ${reportInteger(id)}](https://forum.zcashcommunity.com/t/${reportInteger(id)})`).join(', ');
-export function renderPullReport(r,{initial=false,alert=false}={}) {
+export function renderPullReport(r,{initial=false,alert=false,weeklyQuota=[]}={}) {
   const t=r.today,w=r.week,total=t.input_tokens+t.output_tokens;
   const calls=r.diagnostics.flatMap(d=>d.details.map(detail=>({threads:d.threads,detail})));
   const reasons=[...new Set(calls.map(c=>c.detail.reason))].sort();
@@ -189,7 +190,18 @@ export function renderPullReport(r,{initial=false,alert=false}={}) {
   if(!q.windows.length)text.push('Quota reading unavailable; token totals cannot establish the percentage of the weekly allowance.');
   else{
     text.push(`Observed ${date(q.observed_at*1000)}${r.now-q.observed_at*1000>30*60000?' — stale; current remaining allowance is unknown':''}.`);
-    for(const v of q.windows)text.push(`${v.minutes===10080?'Weekly':v.minutes===300?'5-hour':v.minutes===null?'Unspecified window':`${number(v.minutes)}-minute window`}: ${number(v.used_percent)}% used, ${number(Math.max(0,100-v.used_percent))}% remaining at observation; reset ${v.resets_at===null?'unknown':date(v.resets_at*1000)}${v.resets_at!==null&&v.resets_at*1000<=r.now?' (reset has passed; refresh needed)':''}.`);
+    for(const v of q.windows)text.push(`${v.minutes===WEEKLY_QUOTA_MINUTES?'Weekly':v.minutes===300?'5-hour':v.minutes===null?'Unspecified window':`${number(v.minutes)}-minute window`}: ${number(v.used_percent)}% used, ${number(Math.max(0,100-v.used_percent))}% remaining at observation; reset ${v.resets_at===null?'unknown':date(v.resets_at*1000)}${v.resets_at!==null&&v.resets_at*1000<=r.now?' (reset has passed; refresh needed)':''}.`);
+  }
+  if(weeklyQuota.length){
+    text.push('', '**Completed weekly allowance**');
+    for(const week of weeklyQuota){
+      if(!week||Object.keys(week).sort().join(',')!=='observed_at,resets_at,used_percent')throw new Error('Weekly recap fields invalid');
+      const reset=reportInteger(week.resets_at,32503680000),observed=reportInteger(week.observed_at,32503680000),used=reportInteger(week.used_percent,10000);
+      if(reset<WEEKLY_QUOTA_MINUTES*60||observed<reset-WEEKLY_QUOTA_MINUTES*60||observed>=reset||reset*1000>r.now)throw new Error('Weekly recap interval invalid');
+      text.push(`Week ending ${date(reset*1000)}: last recorded usage was ${number(used)}% of the weekly allowance; ${number(Math.max(0,100-used))}% remained at that reading.`,
+        `Reading taken ${date(observed*1000)}, ${number(Math.ceil((reset-observed)/60))} minutes before reset. This is the last observed percentage, not a confirmed final total; later use may be missing.`);
+    }
+    text.push('This measures the dedicated subscription account, not just forum pulls. Reported token totals are separate and are not converted into quota percentages.');
   }
   text.push('', '**Security and development review**');
   const findings=r.scans.reduce((n,s)=>n+(s.count??0),0),incomplete=r.scans.filter(s=>s.status!=='complete').length;

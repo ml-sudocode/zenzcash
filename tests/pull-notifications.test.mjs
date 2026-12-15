@@ -214,3 +214,113 @@ test('ClickUp transport reads token per request, rejects redirects, paginates an
   const bad=clickUpClient({tokenFile,fetcher:async()=>new Response('SECRET',{status:401})});await assert.rejects(bad.send('body'),{message:'ClickUp HTTP 401'});
   const network=clickUpClient({tokenFile,fetcher:async()=>{throw new Error('SECRET');}});await assert.rejects(network.send('body'),{message:'ClickUp network request uncertain'});
 });
+
+const weekSeconds=7*86400;
+const weeklyReading=(observed,reset,used)=>({format:1,observed_at:observed,windows:[{window:'primary',minutes:10080,resets_at:reset,used_percent:used}]});
+
+test('weekly recap appears once in the next final digest, using the last observation rather than the highest',async t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'weekly.sqlite'));t.after(()=>box.close());
+  const reset=now/1000+3600;
+  box.observeQuota(weeklyReading(now/1000,reset,70),now);
+  box.observeQuota(weeklyReading(reset-600,reset,68),(reset-600)*1000);
+  const r={...f.report(),now:reset*1000,statusAt:reset*1000,statusAge:0,quota:weeklyReading(reset,reset+weekSeconds,1)};
+  assert.equal(box.enqueue(r),false);assert.equal(box.pending(),undefined);
+  assert.deepEqual(box.weeklyRecaps(r.now),[{resets_at:reset,observed_at:reset-600,used_percent:68}]);
+  r.stage='complete';assert.equal(box.enqueue(r),true);
+  const body=box.pending().body;
+  assert.match(body,/Week ending 2026-12-10 05:00 UTC: last recorded usage was 68% of the weekly allowance; 32% remained/);
+  assert.match(body,/10 minutes before reset/);assert.match(body,/not a confirmed final total/);
+  assert.equal((body.match(/\*\*Completed weekly allowance\*\*/g)??[]).length,1);
+  assert.equal(box.weeklyRecaps(r.now).length,1);
+  await box.deliver({async send(){return '123';},async find(){return '123';}},r.now);
+  assert.deepEqual(box.weeklyRecaps(r.now),[]);assert.equal(box.enqueue(r),false);
+  const next={...r,day:'2026-12-11',now:r.now+86400000,statusAt:r.now+86400000};
+  assert.equal(box.enqueue(next),true);assert.equal(box.pending().body.includes('Completed weekly allowance'),false);
+});
+
+test('weekly recap survives uncertain delivery and process restart without a second message',async t=>{
+  const f=fixture(t),file=join(f.work,'weekly.sqlite'),reset=now/1000;
+  let box=new PullNotifications(file),sends=0,stored;
+  box.observeQuota(weeklyReading(reset-60,reset,91),now);
+  const r={...f.report(),stage:'complete',statusAt:now,quota:unknown};
+  assert.equal(box.enqueue(r),true);
+  const client={async send(body){sends++;stored=body;throw new Error('lost response');},async find(marker){return stored.includes(marker)?'123':null;}};
+  await assert.rejects(box.deliver(client,now),{message:'lost response'});assert.equal(box.weeklyRecaps(now).length,1);box.close();
+  box=new PullNotifications(file);t.after(()=>box.close());
+  // Sampling continues even while the old digest is pending delivery.
+  box.observeQuota(weeklyReading(reset+900,reset+weekSeconds,2),now+900000);
+  assert.equal(await box.deliver(client,now+900000),'123');assert.equal(sends,1);
+  assert.deepEqual(box.weeklyRecaps(now+900000),[]);assert.equal(box.enqueue({...r,now:now+900000}),false);
+});
+
+test('deadline changes before reset supersede forecasts instead of manufacturing completed weeks',t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'weekly.sqlite'));t.after(()=>box.close());
+  const reset=now/1000+3600;
+  box.observeQuota(weeklyReading(reset-1200,reset,60),(reset-1200)*1000);
+  box.observeQuota(weeklyReading(reset-600,reset+86400,5),(reset-600)*1000);
+  assert.deepEqual(box.weeklyRecaps(reset*1000),[]);
+  assert.deepEqual(box.weeklyRecaps((reset+86400)*1000),[{resets_at:reset+86400,observed_at:reset-600,used_percent:5}]);
+  // A stale old cached report cannot resurrect the superseded deadline.
+  box.observeQuota(weeklyReading(reset-1200,reset,60),(reset+86400)*1000);
+  assert.equal(box.weeklyRecaps((reset+86400)*1000).length,1);
+});
+
+test('missing, nonweekly, expired and cached readings cannot invent usage or freshness',t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'weekly.sqlite'));t.after(()=>box.close());
+  const reset=now/1000;
+  for(const value of [unknown,weeklyReading(reset,reset,0),weeklyReading(reset-weekSeconds-1,reset,50),
+    {format:1,observed_at:reset,windows:[{window:'primary',minutes:300,resets_at:reset+300,used_percent:30}]},
+    {format:1,observed_at:reset,windows:[{window:'primary',minutes:10080,resets_at:null,used_percent:30}]}])box.observeQuota(value,now);
+  assert.deepEqual(box.weeklyRecaps(now),[]);
+  box.observeQuota(weeklyReading(reset-3600,reset,37),now);
+  box.observeQuota(weeklyReading(reset-3600,reset,37),now+86400000);
+  assert.deepEqual(box.weeklyRecaps(now),[{resets_at:reset,observed_at:reset-3600,used_percent:37}]);
+  assert.match(renderPullReport(f.report(),{weeklyQuota:box.weeklyRecaps(now)}),/60 minutes before reset/);
+});
+
+test('weekly boundaries and numeric inputs reject coercion; observations never become premature recaps',t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'weekly.sqlite'));t.after(()=>box.close());
+  const reset=now/1000;
+  for(const bad of ['50',-1,.5,10001,NaN,Infinity,true,null,{},[]])assert.throws(()=>box.observeQuota(weeklyReading(reset-1,reset,bad),now),/Report numeric field invalid/);
+  assert.throws(()=>box.observeQuota(weeklyReading(reset+1,reset+weekSeconds,1),now),{message:'Quota observation is in the future'});
+  assert.throws(()=>box.observeQuota({format:1,observed_at:reset-1,windows:[...weeklyReading(reset-1,reset,1).windows,{window:'secondary',minutes:10080,resets_at:reset,used_percent:2}]},now),{message:'Multiple weekly quota windows are ambiguous'});
+  for(let used=0;used<=100;used++){
+    const end=reset+used*weekSeconds,observed=end-1;
+    box.observeQuota(weeklyReading(observed,end,used),end*1000);
+    assert.equal(box.weeklyRecaps(end*1000-1).some(w=>w.resets_at===end),false);
+    const rows=box.weeklyRecaps(end*1000);
+    assert.deepEqual(rows.at(-1),{resets_at:end,observed_at:observed,used_percent:used});
+    box.db.prepare('UPDATE weekly_quota SET reported=1 WHERE resets_at=?').run(end);
+  }
+  const last=reset+100*weekSeconds;
+  assert.throws(()=>box.observeQuota(weeklyReading(last-1,last,99),last*1000),{message:'Conflicting quota readings at the same observation time'});
+  for(const bad of [{resets_at:reset,observed_at:reset-1,used_percent:'10'},{resets_at:reset+1,observed_at:reset-1,used_percent:10},{resets_at:reset,observed_at:reset,used_percent:10}])
+    assert.throws(()=>renderPullReport(f.report(),{weeklyQuota:[bad]}),/Report numeric field invalid|Weekly recap interval invalid/);
+});
+
+test('quota alerts do not consume weekly recaps and old outbox metadata still delivers',async t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'weekly.sqlite'));t.after(()=>box.close());
+  const reset=now/1000;
+  box.observeQuota(weeklyReading(reset-1,reset,80),now);
+  const r={...f.report(),quota:weeklyReading(reset,reset+weekSeconds,90)};
+  assert.equal(box.enqueue(r),true);assert.equal(box.pending().body.includes('Completed weekly allowance'),false);
+  const old=JSON.parse(box.pending().metadata);delete old.weeklyQuotaResets;
+  box.db.prepare('UPDATE outbox SET metadata=?').run(JSON.stringify(old));
+  await box.deliver({async send(){return '123';},async find(){return '123';}},now);
+  assert.equal(box.weeklyRecaps(now).length,1);
+  assert.equal(box.enqueue({...r,stage:'complete',statusAt:now}),true);
+  assert.match(box.pending().body,/80% of the weekly allowance/);
+});
+
+test('overdue weeks are delivered in bounded batches without dropping the remainder',async t=>{
+  const f=fixture(t),box=new PullNotifications(join(f.work,'weekly.sqlite'));t.after(()=>box.close());
+  const end=now/1000;
+  for(let n=5;n>=0;n--){const reset=end-n*weekSeconds;box.observeQuota(weeklyReading(reset-1,reset,100+n),now);}
+  const r={...f.report(),stage:'complete',statusAt:now};
+  assert.equal(box.enqueue(r),true);assert.equal((box.pending().body.match(/Week ending/g)??[]).length,4);
+  assert.match(box.pending().body,/105% of the weekly allowance; 0% remained/);
+  await box.deliver({async send(){return '123';},async find(){return '123';}},now);
+  assert.deepEqual(box.weeklyRecaps(now).map(w=>w.resets_at),[end-weekSeconds,end]);
+  assert.equal(box.enqueue({...r,day:'2026-12-11',now:now+86400000,statusAt:now+86400000}),true);
+  assert.equal((box.pending().body.match(/Week ending/g)??[]).length,2);
+});
