@@ -9377,3 +9377,26 @@ Its original D-181 identifier overlaps the independently maintained server log.
   release. Staging still runs image 5bb660a2d35d with the edited-post display;
   that feature branch was not merged. Private deployment evidence is retained
   in work/pr20-release/. Live model-failure reduction remains to be measured.
+
+- **D-288 — Include completed weekly quota windows in daily digests.**
+  User requests a recap of last week's subscription allowance when a week has
+  ended. Use the provider-reported 10,080-minute window and reset timestamp, not
+  calendar weeks or token-to-quota estimates. Persist validated numeric readings
+  in the existing private notification database on every notifier check, including
+  checks that send no message. Preserve the actual observation time; repeated
+  cached readings do not become newer observations. A changed reset deadline
+  observed before the previous deadline supersedes that forecast rather than
+  manufacturing a completed week. Do not infer historical totals from missing
+  readings or from the rolling token count.
+
+  Add each completed, unreported window to the next final daily digest with its
+  last recorded usage percentage, remaining percentage and observation-to-reset
+  gap, explicitly distinguishing the reading from an exact final total. Mark it
+  reported only with verified delivery in the existing outbox transaction; keep
+  pending recaps across failures/restarts and do not create extra weekly messages.
+  Record quota before attempting delivery so a ClickUp outage cannot erase the
+  last week's readings. Test resets, changed deadlines, missing/stale readings,
+  numeric boundaries, delivery reconciliation and unchanged notification cadence.
+  Preview using local saved data, then activate this requested host-only notifier
+  enhancement. No website deployment, forum pull, model call or extra test message
+  is required; preserve the edited-post staging preview and the current outbox.
